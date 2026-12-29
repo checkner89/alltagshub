@@ -1,9 +1,9 @@
 // What every view of the pets shares: names, pictures, the duties of today and the note to keep a dog on the lead.
 // The page itself is in pets-ui.js. The start page, the wall display and the child view only need this file.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {uploadedAvatar} from './person-photo.js?v=0.92.0';
-import {serverMessage} from './server-messages.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {uploadedAvatar} from './person-photo.js?v=0.92.1';
+import {serverMessage} from './server-messages.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.92.1';
 
 export const SPECIES=[['dog','Hund','Dog','🐶'],['cat','Katze','Cat','🐱'],['rabbit','Kaninchen','Rabbit','🐰'],['rodent','Nager','Rodent','🐹'],['bird','Vogel','Bird','🐦'],['fish','Fisch','Fish','🐟'],['reptile','Reptil','Reptile','🦎'],['horse','Pferd','Horse','🐴'],['other','Anderes Tier','Other animal','🐾']];
 export const DUTIES=[['food','Futter','Feeding'],['walk','Gassi','Walk'],['medicine','Tablette','Pill'],['other','Sonstiges','Other']];
@@ -104,7 +104,7 @@ export function petWall(p,t,{allowed=false,extra=()=>({}),people=null}={}){
   text.append(name,own(el(p,'span',[x.time,pet.name,x.amount].filter(Boolean).join(' · '),'wall-task-minutes')));if(x.at)text.append(el(p,'span',t(...DONE[x.kind])+' '+x.at.slice(11,16)+(x.by?' · '+x.by:''),'wall-task-minutes wall-task-by'));
   b.append(mark,text);list.append(b);
  }
- card.append(list.childElementCount?list:el(p,'div',t('Heute steht nichts an','Nothing planned today'),'wall-empty'));return card;
+ card.append(list.childElementCount?list:el(p,'div',t('Heute steht nichts an','Nothing planned today'),'wall-empty'));if(!list.childElementCount&&Array.isArray(p.data?.pets))card.dataset.wallQuiet='';return card;
 }
 
 // ---- child view ----------------------------------------------------------------------------------------------------

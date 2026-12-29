@@ -6,7 +6,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|trip-due|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -744,7 +744,7 @@ for(const lang of ['de','en'])await test(lang+' header and toolbar indicators ar
 for(const lang of ['de','en'])await test(lang+' mobile navigation keyboard, exclusive menus and outside dismissal',async()=>{const page=await browser.newPage({viewport:{width:320,height:640}});try{await open(page,lang,false);const nav=page.locator('nav.group-nav'),group=nav.locator('.nav-group').first(),summary=group.locator('summary'),items=group.locator('.nav-dropdown button');await summary.focus();await page.keyboard.press('ArrowDown');assert.equal(await group.getAttribute('open'),'');assert.ok(await items.first().evaluate(el=>el.getRootNode().activeElement===el));await page.keyboard.press('End');assert.ok(await items.last().evaluate(el=>el.getRootNode().activeElement===el));await page.keyboard.press('Escape');assert.equal(await group.getAttribute('open'),null);assert.ok(await summary.evaluate(el=>el.getRootNode().activeElement===el));await summary.click();await page.locator('.header-more summary').click();assert.equal(await group.getAttribute('open'),null);await summary.click();await page.evaluate(()=>{const el=document.createElement('button');el.id='outside';el.textContent='Outside';document.body.prepend(el);el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true}));el.remove()});assert.equal(await group.getAttribute('open'),null);await summary.click();const bounds=await group.locator('.nav-dropdown').evaluate(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,height:el.clientHeight,view:innerWidth,viewport:innerHeight}));assert.ok(bounds.left>=0&&bounds.right<=bounds.view&&bounds.height<=bounds.viewport*.48+2);await noOverflow(page)}finally{await page.close()}});
 for(const lang of ['de','en'])await test(lang+' unified editor prevents unchanged writes and accidental navigation',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);await route(page,'shopping');const edit=page.locator('[data-action="shopping-edit"]').first(),name=page.locator('[data-shopping-field="name"]'),save=page.locator('[data-action="shopping-save"]'),cancel=page.locator('[data-action="shopping-cancel"]');await edit.click();const before=await page.evaluate(()=>window.calls.filter(x=>x.type.endsWith('/change')).length);await save.click();assert.equal(await page.evaluate(()=>window.calls.filter(x=>x.type.endsWith('/change')).length),before);await name.fill('Unsaved item');await route(page,'week');assert.equal(await page.evaluate(()=>window.panel.tab),'shopping');assert.equal(await name.inputValue(),'Unsaved item');await cancel.click();const modal=page.locator('dialog.app-dialog');await modal.locator('[data-dialog-cancel]').click();assert.equal(await name.inputValue(),'Unsaved item');await cancel.click();await modal.locator('[data-dialog-confirm]').click();assert.equal(await name.inputValue(),'');assert.equal(await page.evaluate(()=>window.calls.filter(x=>x.type.endsWith('/change')).length),before);await noOverflow(page)}finally{await page.close()}});
 
-for(const lang of ['de','en'])await test(lang+' module empty states recover filters on small screens',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);await route(page,'pantry');const query=page.locator('[data-pantry-query]');await query.fill('not-found');const empty=page.locator('[data-pantry-results] .module-empty');await empty.waitFor({state:'visible'});await empty.locator('[data-action="pantry-reset"]').click();assert.equal(await query.inputValue(),'');assert.match(await page.locator('[data-pantry-results]').textContent(),/Rice/);await noOverflow(page);await route(page,'recipes');assert.equal(await page.locator('.recipe-pagination').count(),0);await page.locator('[data-recipe-query]').fill('not-found');const recipes=page.locator('[data-recipe-list] .module-empty');await recipes.locator('[data-action="recipe-reset"]').click();assert.equal(await page.locator('[data-recipe-query]').inputValue(),'');assert.ok(await recipes.locator('[data-action="recipe-new"]').isVisible());await noOverflow(page);await route(page,'maintenance');assert.ok(await page.locator('.module-empty').isVisible());const maintenanceNew=page.locator('[data-action="maintenance-new"]');assert.equal(await maintenanceNew.count(),1);assert.ok(await maintenanceNew.isVisible());await maintenanceNew.click();assert.ok(await page.locator('[data-maintenance-field="name"]').isVisible());await page.locator('[data-action="maintenance-cancel"]').click();await noOverflow(page);await route(page,'catalog');assert.ok(await page.locator('.pageintro h2').isVisible());await noOverflow(page);await route(page,'stats');assert.ok(await page.locator('.pageintro h2').isVisible());assert.ok(await page.locator('.module-empty').isVisible());await noOverflow(page);}finally{await page.close()}});
+for(const lang of ['de','en'])await test(lang+' module empty states recover filters on small screens',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);await route(page,'pantry');const query=page.locator('[data-pantry-query]');await query.fill('not-found');const empty=page.locator('[data-pantry-results] .module-empty');await empty.waitFor({state:'visible'});await empty.locator('[data-action="pantry-reset"]').click();assert.equal(await query.inputValue(),'');assert.match(await page.locator('[data-pantry-results]').textContent(),/Rice/);await noOverflow(page);await route(page,'recipes');assert.equal(await page.locator('.recipe-pagination').count(),0);await page.locator('[data-recipe-query]').fill('not-found');const recipes=page.locator('[data-recipe-list] .module-empty');await recipes.locator('[data-action="recipe-reset"]').click();assert.equal(await page.locator('[data-recipe-query]').inputValue(),'');assert.ok(await page.locator('[data-recipes-none] [data-action="recipe-new"]').isVisible());await noOverflow(page);await route(page,'maintenance');assert.ok(await page.locator('.module-empty').isVisible());const maintenanceNew=page.locator('[data-action="maintenance-new"]');assert.equal(await maintenanceNew.count(),1);assert.ok(await maintenanceNew.isVisible());await maintenanceNew.click();assert.ok(await page.locator('[data-maintenance-field="name"]').isVisible());await page.locator('[data-action="maintenance-cancel"]').click();await noOverflow(page);await route(page,'catalog');assert.ok(await page.locator('.pageintro h2').isVisible());await noOverflow(page);await route(page,'stats');assert.ok(await page.locator('.pageintro h2').isVisible());assert.ok(await page.locator('.module-empty').isVisible());await noOverflow(page);}finally{await page.close()}});
 
 for(const lang of ['de','en'])await test(lang+' dashboard and gamification hierarchy at small viewport',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);await page.evaluate(()=>{const p=window.panel,v={points:4,target:5,possible:6,completed:1,goal_met:false};p.data.preferences.challenges_enabled=true;p.data.challenges={household:v,personal:{...v,achievements:['first']},profile:{name:'Alex',xp:104,level:2,level_xp:4,next_level_xp:100,completed:3,catalog:[{id:'tasks_1',category:'tasks',rarity:0,current:1,target:1,unlocked:true,date:p.data.today,shared:false},{id:'tasks_5',category:'tasks',rarity:0,current:3,target:5,unlocked:false,date:null,shared:false}]},team:[{id:'p',name:'Alex',...v}],goals:[{id:'xp',current:4,target:5,complete:false}],history:[]};p.data.rows=[{id:'x',date:p.data.today,name:'Today',done:true,person:'p'}];p.render()});assert.ok(await page.locator('.dashboard-card .goal-progress').first().isVisible());await noOverflow(page);await route(page,'challenges');assert.ok(await page.locator('.challenge-profile .level-pill').isVisible());assert.match(await page.locator('.challenge-profile').textContent(),/96 Hubits/);assert.ok(await page.locator('.badge-shelf [data-badge=tasks_1] .hub-badge[data-earned=true]').isVisible());assert.match(await page.locator('.badge-shelf [data-badge=tasks_5]').innerText(),/3 \/ 5/);await noOverflow(page);}finally{await page.close()}});
 
@@ -1173,7 +1173,9 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    },lang);
    const week=page.locator('.smart-week-outlook');await week.locator('summary').click();assert.match(await week.innerText(),/25 min/i);await noOverflow(page);
    await page.evaluate(()=>{const p=window.panel;p.tab='pantry';p.render()});
-   const stock=page.locator('.smart-stock-review');await stock.locator('summary').click();assert.match(await stock.innerText(),/400 g/);assert.match(await stock.innerText(),/Rice/);await noOverflow(page);
+   // One item says it in its own row, several get an overview.
+   const stock=page.locator('.smart-stock-review');assert.equal(await stock.count(),0);assert.match(await page.locator('.pantry-row').innerText(),lang==='de'?/Steht schon auf einer offenen Einkaufsliste/:/Already on an open shopping list/);
+   await page.evaluate(()=>{const p=window.panel;p.data.pantry.push({id:'oats',name:'Oats',quantity:0,minimum:100,unit:'g'});p.render()});await stock.locator('summary').click();assert.match(await stock.innerText(),/400 g/);assert.match(await stock.innerText(),/Rice/);await noOverflow(page);
    const result=await page.evaluate(async()=>{
     const p=window.panel;p.tab='meals';p.mealWeek=p.data.week;p.ingredientReport={revision:p.data.revision,items:[],manual:[],manual_count:0,missing_recipes:[]};
     const original=p.askDialog,request=p.request.bind(p);p.request=async(type,payload)=>payload?.action==='preview_shopping'?{revision:p.data.revision,week:p.mealWeek,list_id:payload.list_id,added:[{name:'Rice',quantity:'100 g'}],updated:[],removed:[],added_count:1,updated_count:0,removed_count:0}:request(type,payload);let prompted=false;p.askDialog=async()=>{prompted=true;p.data.revision++;return true};
@@ -1614,8 +1616,8 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    }
    const close=()=>main.getByText(t('Schließen','Close'),{exact:true}).click();
    await page.locator('[data-scan-section="2"]').click();
-   await main.locator('details[open] input[inputmode="numeric"]').first().waitFor();
-   await close();
+   // The tile opens the window for one product after the other, the older list for several stays under the tools.
+   const single=page.locator('dialog.product-scan');await single.waitFor();await page.keyboard.press('Escape');await single.waitFor({state:'detached'});
    await launch('shopping');
    await main.getByText(t('Kassenbon übernehmen','Import Receipt')).click();
    // A made-up receipt as a photo, read by the real reader on this device. Nothing may go to Home Assistant.
@@ -2134,6 +2136,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     assert.ok(Math.abs(result.top)<=1&&result.padding<=10&&result.buttonGap<=12&&result.buttonHeight>=44,JSON.stringify(result));await noOverflow(page);
    }
    await page.locator('.header-more summary').click();const link=page.locator('[data-beta-feedback]');await link.waitFor({state:'visible'});const u=new URL(await link.getAttribute('href'));assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/checkner89/alltagshub/issues/new');assert.equal(u.searchParams.get('template'),'beta-feedback.yml');assert.match(u.searchParams.get('version'),/^\d+\.\d+\.\d+(?:-beta\.\d+)?$/);assert.deepEqual([...u.searchParams.keys()].sort(),['template','version']);assert.equal(await link.getAttribute('target'),'_blank');
+   assert.match(await page.locator('.header-more-menu [data-contact-mail]').getAttribute('href'),/^mailto:info@alltagshub\.app\?subject=Alltagshub%20\d+\.\d+\.\d+(-beta\.\d+)?$/);assert.equal(await page.locator('.header-more-menu [data-contact-mail]').isVisible(),true);
   }finally{await page.close()}
  });
 
@@ -2613,6 +2616,8 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    const editor=page.locator('dialog.wall-editor');await editor.waitFor();
    const layout=()=>page.evaluate(()=>window.panel.draft.preferences.wall_layout||{});
    const card=id=>editor.locator('[data-wall-item="'+id+'"]');
+   // The usual display is the finished page. Moving things starts with the choice "Cards".
+   await editor.locator('[data-wall-choice="cards"]').click();await card('tasks').waitFor();
    assert.equal(await card('progress').count(),0);
    await editor.locator('[data-wall-show="wall_progress"]').check();await card('progress').waitFor();
    assert.equal(await page.evaluate(()=>window.panel.draft.preferences.wall_progress),true);
@@ -2907,7 +2912,8 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    const pick=card.locator('[data-year-pick]');assert.deepEqual(await pick.locator('option').allInnerTexts(),['2026','2025']);await pick.selectOption('2025');await page.waitForFunction(()=>window.yearCalls.at(-1)===2025);assert.equal(await pick.inputValue(),'2025');await noOverflow(page);
    await page.evaluate(()=>{window.year={...window.year,year:2027}});await open('2027-12-31');assert.equal(await card.count(),1,'comes back every year');
    // Nothing worth telling: no card on the start page. A first look waits in the statistics.
-   await page.evaluate(()=>{window.year={...window.year,ready:false,preview:false,year:2028}});await open('2028-12-31');assert.equal(await card.count(),0);await page.evaluate(()=>{window.year={...window.year,preview:true}});await open('2028-12-30','stats');assert.match(await card.innerText(),de?/Ein erster Blick/:/A first look/);
+   await page.evaluate(()=>{window.year={...window.year,ready:false,preview:false,year:2028}});await open('2028-12-31');assert.equal(await card.count(),0);await page.evaluate(()=>{const main={...window.year.household,total:84,first:'2028-03-04'};window.year={...window.year,preview:true,household:main}});await open('2028-12-30','stats');const line=card.locator('.year-card-copy small');
+   await page.waitForFunction(()=>/84/.test(window.panel.shadowRoot.querySelector('.year-card-copy small')?.textContent));assert.equal(await line.innerText(),de?'Seit März habt ihr 84 Aufgaben erledigt.':'You have finished 84 tasks together since March.');
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
@@ -3483,7 +3489,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   assert.equal(quickLogin.person,'s');assert.equal('pin' in quickLogin,false);
   const switcher=page.locator('.wall-profile-switch');await switcher.waitFor();
   const profileBox=await switcher.boundingBox(),exitBox=await page.locator('.wall-exit').boundingBox();
-  assert.ok(Math.abs(profileBox.x+profileBox.width+8-exitBox.x)<1,'the profile stays next to the exit');
+  assert.ok(Math.abs(profileBox.x+profileBox.width+8-exitBox.x)<1,'the profile stays next to the exit '+JSON.stringify([profileBox,exitBox]));
   assert.ok(Math.abs(profileBox.y+profileBox.height/2-exitBox.y-exitBox.height/2)<1);
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-wall-switch.png',import.meta.url)),animations:'disabled'});
   assert.match(await switcher.getAttribute('aria-label'),lang==='de'?/Profil wechseln, aktiv: Sam/:/Switch profile, active: Sam/);
@@ -3531,7 +3537,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    document.getElementById('mount').append(h);window.host=h;
   },{fixture});
   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel;window.panel.openSettings('edit-general')});await openAreas(page);
-  const group=page.locator('[data-settings-group="import"]');await group.locator('summary').click();
+  const group=page.locator('[data-settings-group="import"]');await group.locator(':scope>summary').click();
   assert.equal(await group.locator('[data-import-list] option').count(),2);
   await group.locator('[data-import-list]').selectOption('todo.bring_einkauf');await group.locator('[data-import-todo]').click();
   await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.entity==='todo.bring_einkauf'));
@@ -4732,7 +4738,8 @@ for(const [lang,width] of [['de',1280],['en',1280],['de',430],['en',430]])await 
    const block=page.locator('[data-star-support]');await block.scrollIntoViewIfNeeded();
    assert.match(await block.innerText(),lang==='de'?/Gefällt dir Alltagshub\?[\s\S]*Weitere Möglichkeiten/:/Enjoying Alltagshub\?[\s\S]*More ways to help/);
    assert.equal(await block.locator('a.support-star').getAttribute('href'),'https://github.com/checkner89/alltagshub');
-   assert.equal(await block.locator('a').count(),5);
+   // The email address comes first, then the star and four more ways to help.
+   assert.match(await block.locator('a').first().getAttribute('href'),/^mailto:info@alltagshub\.app\?/);assert.equal(await block.locator('a').count(),6);
    assert.ok(await block.locator('a.support-star').evaluate(a=>getComputedStyle(a).whiteSpace==='nowrap'&&a.getBoundingClientRect().height<=48));
    await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'&&width>=600){const b=await block.boundingBox();await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-support-star.png',import.meta.url)),animations:'disabled',clip:{x:Math.max(0,b.x-32),y:Math.max(0,b.y-40),width:b.width+64,height:Math.max(320,b.height+80)}})}
@@ -5871,7 +5878,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 to-dos: first list, quick e
  }finally{await page.close()}
 });
 // Moving from another household app. The preview is what moving.py answers, with fictional people.
-const movingPreview=de=>({id:'kidschores:kidschores_data',app:'KidsChores',stamp:'s1',done:3,about:1,
+const movingPreview=de=>({id:'kidschores',app:'KidsChores',stamp:'s1',done:3,about:1,
  people:[{id:'k1',name:'Mila',points:42,adult:false,choice:'new',moved:false},{id:'k2',name:'Ben',points:0,adult:false,choice:'new',moved:false},{id:'p1',name:'Robin',points:0,adult:true,choice:'skip',moved:false}],
  tasks:[{id:'c1',name:de?'Tisch decken':'Set the table',who:['k1'],people:['Mila'],share:'one',points:5,task:{planned:true,mode:'daily',days:[0,1,2,3,4,5,6],every:1},state:'new'},
   {id:'c2',name:de?'Zimmer aufräumen':'Tidy the room',who:['k2'],people:['Ben'],share:'one',points:10,task:{planned:true,mode:'weekly',days:[5],count:1,every:1,start_date:'2026-12-05'},state:'new'},
@@ -5880,19 +5887,21 @@ const movingPreview=de=>({id:'kidschores:kidschores_data',app:'KidsChores',stamp
   {id:'c5',name:de?'Fahrrad putzen':'Clean the bike',who:['k2'],people:['Ben'],share:'one',points:0,task:{planned:false},state:'new'},
   {id:'c6',name:de?'Schon drüben':'Already moved',who:['k2'],people:['Ben'],share:'one',points:0,task:{planned:false},state:'moved'}],
  rewards:[{id:'r1',title:de?'Kinoabend':'Movie night',cost:80,new:true}],recipes:0,recipes_new:0,switch_on:['rewards_enabled']});
-async function movingHousehold(page,lang,{data={},sources=[{id:'kidschores:kidschores_data',app:'KidsChores'}]}={}){
+// The file as the other app stores it, with a history that has to stay on this device.
+const movingFile={name:'kidschores_data',mimeType:'application/octet-stream',buffer:Buffer.from(JSON.stringify({version:1,key:'kidschores_data',data:{kids:{k1:{name:'Mila',points:42,chore_data:{c1:{periods:'history'}}}},chores:{c1:{name:'Tisch decken'}},rewards:{},history:['old']}}))};
+async function movingHousehold(page,lang,{data={}}={}){
  await page.goto(url);
- await page.evaluate(async({fixture,lang,extra,preview,sources})=>{
+ await page.evaluate(async({fixture,lang,extra,preview})=>{
   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');window.moves=[];
   const data={...structuredClone(fixture),rows:[],overdue:[],next_rows:[],preferences:{...fixture.preferences,guide_done:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']},...extra};
   h.hass={user:{id:'moving-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{
    if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/wall'))return {pin:false,wait:0};
    if(v.type.endsWith('/import')&&v.payload.source==='move'){window.moves.push(structuredClone(v.payload));
-    if(v.payload.action==='sources')return {sources};if(v.payload.action==='preview')return structuredClone(preview);
-    if(window.moveError){const m=window.moveError;window.moveError='';throw Error(m)}return {people:2,tasks:3,rewards:1,points:1,recipes:0}}
+    if(window.moveError){const m=window.moveError;window.moveError='';throw Error(m)}if(v.payload.action==='preview')return structuredClone(preview);
+    return {people:2,tasks:3,rewards:1,points:1,recipes:0}}
    return {items:[],total:0}}};
   document.getElementById('mount').append(h);window.host=h;
- },{fixture,lang,extra:data,preview:movingPreview(lang==='de'),sources});
+ },{fixture,lang,extra:data,preview:movingPreview(lang==='de')});
  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
 }
 for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: preview, people, single tasks and result',async()=>{
@@ -5900,7 +5909,17 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: pr
  try{
   await movingHousehold(page,lang);await page.evaluate(()=>window.panel.openSettings('edit-general'));await openAreas(page);
   const group=page.locator('[data-settings-group="import"]');await group.locator(':scope>summary').click();const box=group.locator('[data-moving]');
-  await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('.moving-person').first().waitFor();
+  // Nothing is looked up in Home Assistant. The way to the file is explained for every app.
+  assert.deepEqual(await page.evaluate(()=>window.moves),[]);assert.equal(await box.locator('[data-moving-way]').count(),3);
+  for(const [app,file] of [['KidsChores','kidschores_data'],['ChoreOps','choreops_data'],['Family Hub','family_hub_rewards']]){const way=box.locator('[data-moving-way="'+app+'"]');await way.locator('summary').click();assert.match(await way.innerText(),new RegExp(file));assert.ok((await way.locator('summary').boundingBox()).height>=44)}
+  for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+  await page.setViewportSize({width:430,height:1000});await box.locator('[data-moving-way="ChoreOps"] summary').click();await box.locator('[data-moving-way="Family Hub"] summary').click();await box.evaluate(x=>{x.style.scrollMarginTop='80px';x.scrollIntoView({block:'start'})});await shoot(page,lang+'-moving-file');await page.setViewportSize({width:390,height:844});
+  // Something else than such a file is explained before anything is sent, by the server otherwise.
+  const files=box.locator('[data-moving-files]');await files.setInputFiles({name:'notes.txt',mimeType:'text/plain',buffer:Buffer.from('hello')});await box.locator('.moving-error').waitFor();
+  assert.equal(await box.locator('.moving-error').innerText(),tr('Die Daten der anderen App lassen sich nicht lesen.','The data of the other app cannot be read.'));assert.deepEqual(await page.evaluate(()=>window.moves),[]);
+  await page.evaluate(()=>{window.moveError='In dieser Datei stehen keine Daten aus KidsChores, ChoreOps oder Family Hub.'});await files.setInputFiles(movingFile);await box.locator('.moving-error').getByText(tr('keine Daten aus','has no data from')).waitFor();
+  await files.setInputFiles(movingFile);await box.locator('.moving-person').first().waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.moves.at(-1)),{source:'move',unlock:'',action:'preview',files:[{name:'kidschores_data',key:'kidschores_data',data:{kids:{k1:{name:'Mila',points:42}},chores:{c1:{name:'Tisch decken'}},rewards:{}}}]});
   // Parents are not added by themselves, known tasks are left out, moved ones are not offered again.
   assert.deepEqual(await box.locator('.moving-person select').evaluateAll(n=>n.map(x=>x.value)),['new','new','skip']);
   assert.match(await box.locator('.moving-tasks>summary').innerText(),/4 \/ 5/);await page.setViewportSize({width:360,height:844});assert.ok(await box.locator('.moving-person select').first().evaluate(n=>{const c=document.createElement('canvas').getContext('2d'),s=getComputedStyle(n);c.font=s.font;return c.measureText(n.selectedOptions[0].text).width<=n.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)+1}),'the choice is readable on a small phone');await page.setViewportSize({width:390,height:844});await box.locator('.moving-tasks>summary').click();
@@ -5915,24 +5934,23 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: pr
   await page.evaluate(()=>{window.moveError='Die andere App hat ihre Daten geändert. Bitte noch einmal prüfen.'});const go=box.locator('[data-moving-apply]');await go.click();
   assert.equal(await box.locator('.moving-error').innerText(),tr('Die andere App hat ihre Daten geändert. Bitte noch einmal prüfen.','The other app has changed its data. Please check again.'));
   await go.click();await box.locator('.moving-done').waitFor();const sent=await page.evaluate(()=>window.moves.at(-1));
-  assert.deepEqual({...sent,skip_tasks:[...sent.skip_tasks].sort()},{source:'move',unlock:'',action:'apply',id:'kidschores:kidschores_data',stamp:'s1',people:{k1:'new',k2:'skip',p1:'skip'},parts:['tasks','points'],skip_tasks:['c1','c4'],confirmed:true,language:lang});
+  assert.equal(sent.files[0].name,'kidschores_data');delete sent.files;
+  assert.deepEqual({...sent,skip_tasks:[...sent.skip_tasks].sort()},{source:'move',unlock:'',action:'apply',stamp:'s1',people:{k1:'new',k2:'skip',p1:'skip'},parts:['tasks','points'],skip_tasks:['c1','c4'],confirmed:true,language:lang});
   assert.match(await box.locator('.moving-done').innerText(),de?/Übernommen · Personen: 2 · Aufgaben: 3/:/Brought over · People: 2 · Tasks: 3/);
   await page.waitForTimeout(400);assert.equal(await box.locator('.moving-done').evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=60&&r.bottom<=innerHeight-90}),true,'the result is in view');
   // Unsaved settings are never thrown away by moving.
-  await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('[data-moving-apply]').waitFor();const before=await page.evaluate(()=>{const n=window.moves.length;window.panel.draft.preferences.planned_time=!window.panel.draft.preferences.planned_time;return n});
+  await files.setInputFiles(movingFile);await box.locator('[data-moving-apply]').waitFor();const before=await page.evaluate(()=>{const n=window.moves.length;window.panel.draft.preferences.planned_time=!window.panel.draft.preferences.planned_time;return n});
   await box.locator('[data-moving-apply]').click();assert.match(await box.locator('.moving-error').innerText(),de?/offenen Änderungen/:/open changes/);assert.equal(await page.evaluate(()=>window.moves.length),before);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
-for(const lang of ['de','en'])await test(lang+' 0.89 moving from the setup assistant and nothing to move',async()=>{
+for(const lang of ['de','en'])await test(lang+' 0.89 moving from the setup assistant',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
  try{
   await movingHousehold(page,lang,{data:{people:[],tasks:[]}});await page.evaluate(()=>{window.panel.setupState=null;window.panel.tab='setup';window.panel.render()});
-  const start=page.locator('.setup-moving');await start.waitFor();assert.match(await start.innerText(),/KidsChores/);await noOverflow(page);await start.click();
-  const box=page.locator('[data-moving]');await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('[data-moving-apply]').click();await box.locator('.moving-done').waitFor();
+  const start=page.locator('.setup-moving');await start.waitFor();assert.match(await start.innerText(),/KidsChores, ChoreOps, Family Hub/);assert.deepEqual(await page.evaluate(()=>window.moves),[]);await noOverflow(page);await start.click();
+  const box=page.locator('[data-moving]');assert.ok(await box.getByRole('button',{name:tr('Dateien auswählen','Choose Files')}).isVisible());await noOverflow(page);await box.locator('[data-moving-files]').setInputFiles(movingFile);await box.locator('[data-moving-apply]').click();await box.locator('.moving-done').waitFor();
   await page.locator('.setup-foot button').first().click();assert.equal(await page.evaluate(()=>window.panel.setupState.at),'home');
-  await movingHousehold(page,lang,{sources:[]});await page.evaluate(()=>window.panel.openSettings('edit-general'));await openAreas(page);await page.locator('[data-settings-group="import"]>summary').click();
-  await page.locator('[data-moving]').getByText(tr('Nichts gefunden.','Nothing found.')).waitFor();
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
@@ -6175,7 +6193,7 @@ for(const scheme of ['light','dark'])await test('recipe search shows a single fo
  const page=await browser.newPage({viewport:{width:1100,height:800},colorScheme:scheme});
  try{
   await openSettingsPanel(page,'de',{recipes_enabled:true});await page.evaluate(()=>{window.panel.data.recipes=[{id:'r',name:'Pfannkuchen',ingredients:[],instructions:'',tags:[]}];window.panel.render()});
-  await route(page,'recipes');const field=page.locator('.recipe-search-field'),input=field.locator('input');await input.click();
+  await route(page,'recipes');await page.evaluate(()=>{const p=window.panel;p.recipeItems=[{id:'r',title:'Pfannkuchen',yield:'2',categories:[],images:[],favorite:false,totalTime:''}];p.recipeTotal=1;p.recipeKnown=true;p.render()});const field=page.locator('.recipe-search-field'),input=field.locator('input');await input.click();
   const rings=()=>field.evaluate(n=>{const i=n.querySelector('input'),f=getComputedStyle(n),g=getComputedStyle(i);return {frame:f.outlineStyle!=='none'&&parseFloat(f.outlineWidth),field:g.outlineStyle==='none'?0:parseFloat(g.outlineWidth),shadow:g.boxShadow,border:parseFloat(g.borderTopWidth)}});
   const mouse=await rings();assert.ok(mouse.frame>=2,'the frame shows the focus');assert.deepEqual([mouse.field,mouse.shadow,mouse.border],[0,'none',0]);
   await input.press('Shift+Tab');await page.keyboard.press('Tab');const keys=await rings();assert.ok(keys.frame>=2);assert.equal(keys.field,0);
@@ -6654,6 +6672,36 @@ for(const lang of ['de','en'])await test(lang+' 0.91 wall display setup: templat
   await back();await wall.locator('[data-wall-open="tablet"]').click();await code.locator('img').waitFor();assert.equal(await page.evaluate(()=>window.qr),3,'known codes come at once');await back();await back();
   assert.equal(await wall.locator('[data-wall-open]').filter({hasText:name}).count(),1);await wall.locator('[data-wall-open="all"]').click();await wall.locator('[data-wall-pin]').waitFor();await noOverflow(page);await back();
   assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// The one page is a choice everybody can see. It never needs anybody to take cards back to their places one by one.
+for(const lang of ['de','en'])await test(lang+' 0.92.1 wall display setup: one page, cards or calendar with one tap, and back again',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ const own={wall_layout:{order:['shopping','calendar'],side:'left',card_sizes:{shopping:'large'}},wall_background:{mode:'scene',scene:'sea',dim:0},wall_season:false,wall_shopping:false,wall_weather:false};
+ try{
+  await openSettingsPanel(page,lang,{wall_idle:0,...own});const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator(':scope > summary').click();
+  const prefs=()=>page.evaluate(()=>window.panel.draft.preferences),mode=x=>wall.locator('[data-wall-set="mode-'+x+'"]'),on=x=>mode(x).getAttribute('aria-pressed'),drawn=()=>wall.locator('.wall-setup-preview .wall').getAttribute('data-wall-layout-view');
+  await wallPages(wall,'default');assert.equal(await on('cards'),'true');assert.equal(await drawn(),null);
+  await mode('page').click();assert.equal(await on('page'),'true');assert.equal(await drawn(),'household');let now=await prefs();assert.deepEqual([now.wall_layout,now.wall_background],[{},{mode:'theme'}]);
+  // What the page could show as well stands there by name, and one tap adds it.
+  const more=wall.locator('.wall-setup-missing');assert.match(await more.innerText(),de?/Jahreszeiten/:/Seasonal Effects/);await more.locator('[data-wall-fill]').click();await more.waitFor({state:'detached'});now=await prefs();assert.deepEqual([now.wall_season,now.wall_shopping],[true,true]);
+  for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:844});await adapted(page);await noOverflow(page)}
+  await page.setViewportSize({width:430,height:1000});await wall.evaluate(n=>n.scrollIntoView({block:'start'}));await shoot(page,lang+'-wall-setup-page');await page.setViewportSize({width:390,height:844});
+  // The page keeps its places: the live view says so, and switching a card on does not move anything.
+  await wall.locator('[data-wall-live]').click();const editor=page.locator('dialog.wall-editor');await editor.waitFor();assert.equal(await editor.locator('.wall').getAttribute('data-wall-layout-view'),'household');assert.equal(await editor.locator('[data-wall-item]').count(),0);
+  await editor.locator('[data-wall-show="wall_countdown"]').check();await editor.locator('[data-wall-show="wall_countdown"]').uncheck();assert.equal(await editor.locator('[data-wall-choice="page"]').getAttribute('aria-pressed'),'true');await noOverflow(page);
+  await editor.locator('[data-wall-choice="cards"]').click();await editor.locator('[data-wall-item="tasks"]').waitFor();assert.equal((await prefs()).wall_layout.width_percent,30);await editor.locator('[data-wall-undo]').click();assert.equal(await editor.locator('[data-wall-choice="page"]').getAttribute('aria-pressed'),'true');
+  await editor.locator('[data-wall-done]').click();await editor.waitFor({state:'detached'});
+  // Back to the cards: everything stands where somebody had put it.
+  await mode('cards').click();now=await prefs();assert.deepEqual([now.wall_layout,now.wall_background],[own.wall_layout,own.wall_background]);assert.equal(await drawn(),null);
+  await mode('calendar').click();assert.equal(await on('calendar'),'true');assert.equal((await prefs()).wall_calendar_view.mode,'calendar');await mode('page').click();assert.equal(await on('page'),'true');assert.equal(await drawn(),'household');
+  // A background of its own needs cards. The page says it before anybody picks one.
+  await wall.locator('[data-wall-open="look"]').click();assert.ok(await wall.getByText(tr('Mit eigenem Hintergrund zeigt das Display einzelne Karten.','With a background of your own the display shows single cards.')).isVisible());await wall.locator('[data-wall-back]').click();
+  // A new display for the family is the page right away, also when the default has a picture behind its cards.
+  await wall.locator('[data-wall-back]').click();await wall.locator('[data-wall-new]').click();assert.equal(await wall.locator('[data-wall-template][aria-checked="true"]').getAttribute('data-wall-template'),'family');assert.equal(await wall.locator('.wall-setup-sample .wall').getAttribute('data-wall-layout-view'),'household');
+  await wall.locator('[data-wall-next]').click();assert.equal(await on('page'),'true');assert.equal(await drawn(),'household');const [made]=(await prefs()).wall_profiles;await mode('cards').click();assert.equal((await prefs()).wall_profiles[0].width_percent,30);await mode('page').click();assert.deepEqual((await prefs()).wall_profiles[0],made);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
@@ -7281,8 +7329,8 @@ for(const lang of ['de','en'])await test(lang+' 0.91 an event is added from ever
    const old=p._hass.callWS;p._hass.callWS=async v=>{
     if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return v.payload?.layout||p.dashboardLayout;if(v.type.endsWith('/calendar_read'))return {events,failed:[]};
     if(v.type.endsWith('/calendar_plan')){const x=v.payload;window.plans.push(structuredClone(x));
-     // A calendar like iCloud: single events can be changed, series cannot.
-     if(x.action==='read')return {start:x.start,end:x.end,events,tasks:[],incomplete:[],capabilities:{'calendar.home':{create:true,update:true,delete:true,series:false}}};
+     // window.createOnly: a calendar like iCloud, where Home Assistant only adds events.
+     if(x.action==='read')return {start:x.start,end:x.end,events,tasks:[],incomplete:[],capabilities:{'calendar.home':{create:true,update:!window.createOnly,delete:!window.createOnly}}};
      if(x.action==='create')events=[...events,event('new',x.event.start,x.event.end,x.event.summary)];
      if(x.action==='update')events=events.map(e=>e.uid===x.uid?{...e,...x.event}:e);
      if(x.action==='delete')events=events.filter(e=>e.uid!==x.uid);return {saved:true}}
@@ -7304,9 +7352,11 @@ for(const lang of ['de','en'])await test(lang+' 0.91 an event is added from ever
   const open=text=>page.locator('[data-calendar-open]').filter({hasText:text}).first();
   await open(de?'Zahnarzt':'Dentist').click();await form.waitFor();await form.locator('input').first().fill(de?'Zahnarzt Mia':'Dentist Mia');await save.click();await page.waitForFunction(()=>window.plans.some(x=>x.action==='update'));
   assert.equal(await page.evaluate(()=>window.plans.find(x=>x.action==='update').uid),'dentist');
-  // A series is shown with the reason and without a button that cannot work.
-  await open(de?'Turnen':'Gymnastics').click();await form.waitFor();assert.equal(await save.count(),0);assert.match(await form.innerText(),de?/wiederholt sich/:/repeats/);assert.equal(await form.locator('[data-calendar-plan-delete]').count(),0);
-  assert.equal(await form.locator('input').first().isDisabled(),true);await cancel.click();
+  // A calendar that only takes new events says so and shows no button that cannot work.
+  await page.evaluate(()=>{window.createOnly=true;window.panel.setCalendarSelection([],false);window.panel.render();window.panel.setCalendarSelection(['calendar.home'],false);window.panel.render()});
+  await open(de?'Turnen':'Gymnastics').click();await form.waitFor();await form.getByText(de?'Neue Termine kannst du hier eintragen.':'You can add new events here.').waitFor();assert.equal(await save.count(),0);assert.equal(await form.locator('[data-calendar-plan-delete]').count(),0);
+  assert.equal(await form.locator('input').first().isDisabled(),true);for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}await cancel.click();
+  await add.click();await form.waitFor();assert.equal(await save.isVisible(),true);await cancel.click();
   // Without a calendar the button explains how to connect one.
   await page.evaluate(()=>{const p=window.panel;p.setCalendarSelection([],false);p.render()});await add.click();const way=page.locator('[data-connect-way="apple"]');await way.waitFor();await way.locator('summary').click();
   assert.match(await way.innerText(),/caldav\.icloud\.com/);assert.equal(await page.locator('[data-connect-way]').count(),3);await noOverflow(page);assert.deepEqual(page.pageErrors,[]);
@@ -7615,20 +7665,59 @@ for(const lang of ['de','en','pl'])await test(lang+' 0.92 someone who lives alon
   const days=sent.tasks.map(x=>x.start_date);assert.equal(days.filter(x=>x==='2027-01-12').length,2);assert.equal(new Set(days).size,days.length-1);assert.ok(sent.tasks.some(x=>x.name===({de:'Müll rausbringen',en:'Take out the trash',pl:'Wynieś śmieci'})[lang]),JSON.stringify(sent.tasks.map(x=>x.name)));assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
+// Found in the design check of 0.92.1-beta.2: a shared flat without a name had a shortcut that did nothing.
+for(const lang of ['de','en'])await test(lang+' 0.92.1 a shared flat is asked for a name before the setup goes on',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',guide_done:false}});await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,states:{}};p.setupState=null;p.tab='setup';p.render()});
+  await page.locator('.setup-where [data-value=apartment]').click();await page.locator('.setup-home[data-household=flat]').click();await page.locator('.setup-assistant[data-step=people]').waitFor();
+  const skip=page.locator('.setup-skip'),need=page.locator('#setup-need'),next=page.locator('.setup-foot .setup-next'),name=page.locator('.setup-add input');
+  assert.equal(await skip.isVisible(),false);assert.match(await need.innerText(),lang==='de'?/Trag zuerst deinen Namen ein und tippe auf „Hinzufügen“/:/Enter your name first, then tap “Add”/);
+  await next.click();assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.matches('.setup-add input')),true);await flatSizes(page,async()=>assert.ok(await need.isVisible()));
+  await name.fill('Alex');await page.locator('.setup-add button').click();await page.locator('.setup-assistant[data-step=people]').waitFor();assert.equal(await need.isVisible(),false);await skip.click();await page.locator('.setup-assistant[data-step=overview]').waitFor();assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+// A young household: what is there stands first, and nothing asks for data that does not exist yet.
+for(const lang of ['de','en'])await test(lang+' 0.92.1 pages with little on them stay short and show the next step',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang,{data:{tasks:[],rows:[],overdue:[],calendar_rows:[],shopping:[{id:'m',name:'Milch',quantity:'2 l',category:'dairy',done:false}],pantry:[],meals:[],recipes:[]},prefs:{recipes_enabled:true,meals_enabled:true,shopping_enabled:true,pantry_enabled:true,maintenance_enabled:true,guide_done:true}});
+  const open=tab=>page.evaluate(tab=>{const p=window.panel;p.tab=tab;p.render()},tab);
+  await page.evaluate(()=>{const p=window.panel;p.data.people=p.data.people.slice(0,1);p.data.self_person=p.data.people[0].id;p.calendarTodayPreview=()=>({count:0,entries:[]})});await open('dashboard');
+  const top=async s=>(await page.locator(s).first().boundingBox())?.y;assert.equal(await page.locator('.workspace-family').count(),0,'one person reads the tasks once');assert.ok(await top('.experience-today-tasks')<await top('.experience-today-shopping'));assert.ok(await top('.experience-today-shopping')<await top('.experience-today-calendar'),'an open list comes before the calendar');
+  const hero=await page.locator('.dashboard-hero').boundingBox();assert.ok(hero.height>=120&&hero.height<=150,String(hero.height));await page.setViewportSize({width:1280,height:900});assert.ok((await page.locator('.experience-today-tasks').boundingBox()).height<200);await noOverflow(page);
+  // Two people and an arranged page keep every card where it was put.
+  await page.evaluate(()=>{const p=window.panel;p.data.people=[p.data.people[0],{...p.data.people[0],id:'zz',name:'Mia'}];p.render()});assert.equal(await page.locator('.workspace-family').count(),1);
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{const p=window.panel;p.recipeItems=[];p.recipeTotal=0;p.recipeKnown=true});await open('recipes');
+  const start=page.locator('[data-recipes-none]');assert.equal(await page.locator('[data-recipe-query]').isVisible(),false);assert.equal(await page.locator('.kitchen-statistics').isVisible(),false);assert.equal(await page.locator('[data-action="recipe-new"]:visible').count(),1);assert.equal(await start.locator('.recipe-start-samples button').count(),3);
+  const card=start.locator('.recipe-import-card');assert.equal(await card.isVisible(),false);await shoot(page,lang+'-recipes-start');await start.locator('[data-recipe-start-import]').click();assert.equal(await start.locator('[data-recipe-import]').count(),1);assert.ok(await card.isVisible());assert.equal(await card.locator('summary').first().isVisible(),false,'the button above is the only heading');await flatSizes(page,async()=>{});await shoot(page,lang+'-recipes-start-import');
+  // A search without a hit is something else: the filters and the way back stay.
+  await page.evaluate(()=>{const p=window.panel;p.recipeQuery='xyz';p.render()});assert.equal(await start.count(),0);assert.ok(await page.locator('[data-recipe-query]').isVisible());assert.ok(await page.locator('[data-action="recipe-reset"]').last().isVisible());await page.evaluate(()=>{window.panel.recipeQuery=''});
+  await open('shopping');assert.equal(await page.locator('.kitchen-followup').count(),0);await page.locator('.pageintro .row-more>summary').first().click();assert.ok(await page.locator('.pageintro .row-more-list').getByText(de?'Vorräte aktualisieren':'Update Pantry').isVisible(),'still there in the menu');await page.keyboard.press('Escape');
+  await page.evaluate(()=>{const p=window.panel;p.data.shopping[0].done=true;p.render()});assert.equal(await page.locator('.kitchen-followup').count(),1);
+  await open('meals');const day=page.locator('.meal-day-empty').last();assert.equal(await day.locator('.meal-slot-add').count(),2);const boxes=await day.locator('.meal-slot-add').evaluateAll(list=>list.map(x=>x.getBoundingClientRect()).map(r=>[Math.round(r.y),r.height]));assert.equal(boxes[0][0],boxes[1][0]);assert.ok(boxes.every(x=>x[1]>=44));assert.match(await day.locator('.meal-slot-add').first().getAttribute('aria-label'),de?/Mittagessen/:/Lunch/);await flatSizes(page,async()=>{});
+  await open('maintenance');assert.match(await page.locator('.workspace-main').innerText(),de?/Für den Filterwechsel/:/For a filter change/);
+  await page.evaluate(()=>{const p=window.panel;delete p.data.self_person});await open('my-tasks');assert.match(await page.locator('.workspace-main').innerText(),de?/Welches Profil gehört dir\?/:/Which Profile Is Yours\?/);assert.equal(await page.locator('main [data-action="edit-people"]').count(),1);
+  await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,user:{...p.hass.user,is_admin:false}};p.render()});assert.equal(await page.locator('main [data-action="edit-people"]').count(),0);assert.match(await page.locator('.workspace-main').innerText(),de?/euren Haushalt verwaltet/:/manages your household/);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
 // Found in the audit of beta.9: who is chosen, two people with one name, and calendars that come back.
 for(const lang of ['de','en'])await test(lang+' 0.92 the setup takes exactly who and what was chosen',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=page.locator('.setup-foot .setup-next'),on=()=>page.evaluate(()=>window.panel.setupState.people.filter(x=>x.on).map(x=>x.name));
- const begin=async states=>{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('alltagshub:setup-'))localStorage.removeItem(k)}).catch(()=>{});await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',guide_done:false}});await page.evaluate(states=>{const p=window.panel;p.hass={...p.hass,states:Object.fromEntries(Object.entries(states).map(([id,name])=>[id,{entity_id:id,state:'home',attributes:{friendly_name:name}}]))};p.setupState=null;p.tab='setup';p.render()},states);await at('home')};
+ // The page keeps the answers a moment after a tap. Letting go of them first means nothing is written after the clearing.
+ const begin=async states=>{await page.evaluate(()=>{if(window.panel)window.panel.setupState=null;for(const k of Object.keys(localStorage))if(k.startsWith('alltagshub:setup-'))localStorage.removeItem(k)}).catch(()=>{});await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',guide_done:false}});await page.evaluate(states=>{const p=window.panel;p.hass={...p.hass,states:Object.fromEntries(Object.entries(states).map(([id,name])=>[id,{entity_id:id,state:'home',attributes:{friendly_name:name}}]))};p.setupState=null;p.tab='setup';p.render()},states);await at('home')};
  try{
   // Two people in Home Assistant and neither is linked to this account: living alone needs one answer.
-  await begin({'person.alex':'Alex','person.sam':'Sam'});await page.locator('.setup-where [data-value=apartment]').click();await page.locator('.setup-home[data-household=single]').click();await at('people');assert.deepEqual(await on(),[]);assert.ok(await next.isDisabled());
-  await page.locator('.setup-skip').click();await at('people');const me=page.locator('.setup-person input[type=radio]');assert.equal(await me.count(),2);await me.nth(1).check();assert.deepEqual(await on(),['Sam']);await me.nth(0).check();assert.deepEqual(await on(),['Alex']);await flatSizes(page,async()=>assert.ok(await next.isVisible()));
+  await begin({'person.alex':'Alex','person.sam':'Sam'});await page.locator('.setup-where [data-value=apartment]').click();await page.locator('.setup-home[data-household=single]').click();await at('people');assert.deepEqual(await on(),[]);
+  // Without a name the way on leads to the field, and there is no shortcut that does nothing.
+  assert.equal(await page.locator('.setup-skip').isVisible(),false);await next.click();await at('people');assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.closest('.setup-add')!==null),true);const me=page.locator('.setup-person input[type=radio]');assert.equal(await me.count(),2);await me.nth(1).check();assert.deepEqual(await on(),['Sam']);await me.nth(0).check();assert.deepEqual(await on(),['Alex']);await flatSizes(page,async()=>assert.ok(await next.isVisible()));
   await page.locator('.setup-skip').click();await at('overview');await next.click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='configure'));assert.deepEqual(await page.evaluate(()=>window.careCalls.find(x=>x.action==='configure').people.map(x=>x.entity)),['person.alex']);
   // Nobody in Home Assistant: the typed name is enough, and the setup goes on instead of back.
   await begin({});await page.locator('.setup-where [data-value=apartment]').click();await page.locator('.setup-home[data-household=single]').click();await at('people');await page.locator('.setup-add input').fill('Alex');await page.locator('.setup-add input').press('Enter');await at('life');await page.locator('.setup-back').click();await at('people');assert.deepEqual(await on(),['Alex']);
   // Two people with the same name both stay, with a name that tells them apart.
-  await begin({'person.alex':'Alex','person.alex_2':' alex'});await page.locator('.setup-where [data-value=house]').click();await page.locator('.setup-home[data-household=couple]').click();await at('people');assert.ok(await next.isDisabled());const nick=page.locator('.setup-twice:visible input');assert.equal(await nick.count(),2);await nick.nth(1).fill('Lexi');assert.equal(await next.isDisabled(),false);await noOverflow(page);await next.click();await at('life');
+  await begin({'person.alex':'Alex','person.alex_2':' alex'});await page.locator('.setup-where [data-value=house]').click();await page.locator('.setup-home[data-household=couple]').click();await at('people');await next.click();await at('people');const nick=page.locator('.setup-twice:visible input');assert.equal(await nick.count(),2);assert.equal(await page.evaluate(()=>!!window.panel.shadowRoot.activeElement?.closest('.setup-twice')),true);assert.equal(await page.locator('.setup-skip').isVisible(),false);await nick.nth(1).fill('Lexi');assert.equal(await page.locator('.setup-skip').isVisible(),true);await noOverflow(page);await next.click();await at('life');
   await page.locator('.setup-skip').click();await at('overview');await next.click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='configure'));assert.deepEqual(await page.evaluate(()=>window.careCalls.filter(x=>x.action==='configure').pop().people.map(x=>[x.name,x.entity])),[['Alex','person.alex'],['Lexi','person.alex_2']]);
   // A calendar carries a person's name. Taken out, it stays out, for the page and for the person.
   await begin({'person.alex':'Alex','person.sam':'Sam','calendar.alex':'Alex','calendar.home':'Home'});await page.evaluate(()=>{window.kept=null;window.panel.setCalendarSelection=(...x)=>{window.kept=x}});await page.locator('.setup-where [data-value=house]').click();await page.locator('.setup-home[data-household=couple]').click();await at('people');await next.click();
@@ -7680,6 +7769,8 @@ for(const lang of ['de','en'])await test(lang+' 0.92 the others get a short hell
 const tripsExample=JSON.parse(await readFile(new URL('./fixtures/trips-example.json',import.meta.url),'utf8')),vitalsExample=JSON.parse(await readFile(new URL('./fixtures/vitals-example.json',import.meta.url),'utf8'));
 // Map pictures come from Home Assistant. Here from a small set of files, and any other place gets one of them.
 const mapFiles=page=>page.route('**/api/map_tiles/raster/**',async r=>{const [z,x,y]=new URL(r.request().url()).pathname.replace('.png','').split('/').slice(-3),read=(a,b)=>readFile(new URL('./fixtures/map/15-'+a+'-'+b+'.png',import.meta.url));r.fulfill({contentType:'image/png',body:await (z==='15'?read(x,y).catch(()=>read(17401,10522)):read(17403,10522))})});
+// The name of the trip opens all of them.
+const pickTrip=async(page,n)=>{await page.locator('.trips-view [data-trip-open=trips]').click();const w=page.locator('dialog.trip-window');await w.locator('[data-trip-pick]').nth(n).click();await w.waitFor({state:'detached'})};
 const lifeHousehold=async(page,lang,{role='admin',data={},prefs={},vitals='alex',country='DE'}={})=>{
  await mapFiles(page);
  await page.clock.install({time:new Date('2027-06-24T17:30:00+02:00')});const child=role==='child',x=tripsExample[lang],names={p:'Alex',m:'Kim',k:'Mia'};
@@ -7786,7 +7877,7 @@ for(const lang of ['de','en'])await test(lang+' 0.92 trips: exact address, a map
   // The corner of the open side bar belongs to the side bar, also on a wide screen.
   for(const width of [1200,1460,1500,1920]){await page.setViewportSize({width,height:900});await page.waitForTimeout(300);const w=await page.evaluate(()=>{const r=window.panel.shadowRoot,a=r.querySelector('.workspace-sidebar').getBoundingClientRect(),b=[...r.querySelectorAll('.brand')].find(x=>x.offsetParent).getBoundingClientRect();return [a.right,b.right]});assert.ok(Math.abs(w[0]-w[1])<=1,width+': '+w)}
   // Looking for an address: nothing is sent before the tap, several places are a choice.
-  await answer(hits);await page.setViewportSize({width:390,height:844});await page.locator('[data-flat-add]').click();const form=view.locator('.care-editor'),address=form.locator('[data-kit=address]');await form.waitFor();await form.locator('[data-kit=title]').fill('Meer');await form.locator('[data-kit=start]').fill('2027-07-10');await form.locator('[data-kit=end]').fill('2027-07-12');await address.fill('Strandweg 12');assert.deepEqual(await page.evaluate(()=>window.asked),[]);
+  await answer(hits);await page.setViewportSize({width:390,height:844});await page.locator('[data-flat-add]').click();const form=view.locator('.care-editor'),address=form.locator('[data-kit=address]');await form.waitFor();await form.locator('[data-trip-later=stay]>summary').click();await form.locator('[data-kit=title]').fill('Meer');await form.locator('[data-kit=start]').fill('2027-07-10');await form.locator('[data-kit=end]').fill('2027-07-12');await address.fill('Strandweg 12');assert.deepEqual(await page.evaluate(()=>window.asked),[]);
   await form.locator('[data-place-find]').click();await form.locator('[data-place-hit]').first().waitFor();assert.deepEqual(await page.evaluate(()=>window.asked),['Strandweg 12']);await flatSizes(page,async()=>assert.equal(await form.locator('[data-place-hit]').count(),2));await form.locator('[data-place-hit]').first().click();await form.locator('.trip-map').waitFor();assert.deepEqual([await address.inputValue(),await form.locator('[data-kit=stay]').inputValue()],['Strandweg 12, 23946 Boltenhagen','Haus Seestern']);
   // Another address has no pin, also when the answer for the first one comes late.
   await address.pressSequentially('0');assert.equal(await form.locator('.trip-map').count(),0);await answer([hits[0]]);await page.evaluate(()=>{window.wait=new Promise(r=>window.go=r)});await form.locator('[data-place-find]').click();await address.fill('Bergweg 1');await page.evaluate(()=>{window.go();window.wait=null});await page.waitForTimeout(150);assert.equal(await form.locator('.trip-map').count(),0);assert.equal(await address.inputValue(),'Bergweg 1');
@@ -7833,9 +7924,11 @@ for(const lang of ['de','en'])await test(lang+' 0.92 trips: a course with stopov
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view'),win=page.locator('dialog.trip-window');
  const part=id=>page.evaluate(id=>window.panel.shadowRoot.querySelector('[data-trip-part='+id+']').click(),id),open=async key=>{await view.locator('[data-trip-open='+key+']').click();await win.waitFor()},save=async(name,action)=>{const n=await page.evaluate(()=>window.careCalls.length);await button(win,name).click();await page.waitForFunction(([n,a])=>window.careCalls.length>n&&window.careCalls.at(-1).action===a,[n,action]);await win.waitFor({state:'detached'});return last()},fill=(k,v)=>win.locator('[data-kit='+k+']').fill(v),chip=name=>win.locator('.care-chips button',{hasText:name}).first().click(),sizes=async()=>{await flatSizes(page,async()=>assert.ok(await win.isVisible()));await page.setViewportSize({width:1440,height:1000})};
  try{
-  await lifeHousehold(page,lang);await route(page,'trips');await view.locator('[data-trip-pick]').nth(2).click();const box=view.locator('[data-trip-course]');await box.locator('[data-trip-station]').nth(2).waitFor();await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('.trip-leg-main').length===3);
+  await lifeHousehold(page,lang);await route(page,'trips');await pickTrip(page,2);const box=view.locator('[data-trip-course]');await box.locator('[data-trip-station]').nth(2).waitFor();await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('.trip-leg-main').length===3);
   // In the order of the journey: home, one night on the way, the cabin, one night on the way back, home.
   assert.deepEqual(await box.locator('[data-trip-station] .trip-place-title>strong').allInnerTexts(),[tr('Gasthof Zur Linde','Linden Inn'),tr('Hütte am Fjord','Cabin by the fjord'),'Malmö']);assert.equal(await box.locator('[data-trip-leg]').count(),4);assert.match(await box.locator('.trip-point').first().innerText(),/^\d\d:\d\d/);
+  // The way home is in the menu of the last point as long as it is not the next drive.
+  await box.locator('[data-trip-return] .trip-place-head summary').click();await page.getByRole('button',{name:/^Route: /}).waitFor();await page.keyboard.press('Escape');
   assert.equal(await box.locator('.trip-routes>.is-main').count(),1);assert.deepEqual(await box.locator('[data-trip-unfold]').evaluateAll(l=>l.map(b=>b.getAttribute('aria-expanded'))),['false','true','false']);await box.locator('[data-trip-unfold]').first().click();assert.match(await box.innerText(),/Lindenallee 4/);
   // The list stands beside it on a wide screen, a phone shows one part at a time.
   const place=()=>page.evaluate(()=>{const r=window.panel.shadowRoot,a=r.querySelector('.trip-course').getBoundingClientRect(),b=r.querySelector('.trip-pack').getBoundingClientRect();return [a.right<=b.left,Math.abs(a.top-b.top)<=1]});assert.deepEqual(await place(),[true,true]);await box.locator('[data-trip-unfold]').first().click();
@@ -7847,13 +7940,175 @@ for(const lang of ['de','en'])await test(lang+' 0.92 trips: a course with stopov
   await open('rental');await chip(tr('Leihräder','Rental Bikes'));await fill('start','2027-09-06');await fill('start_at','10:00');await fill('end','2027-09-05');await button(win,tr('Speichern','Save')).click();assert.equal(await win.locator('[role=alert]').count(),1);await fill('end','2027-09-08');await fill('host','Radhaus');await sizes();await flatPicture(page,lang,'trip-rental',430,1000);await page.setViewportSize({width:1440,height:1000});x=await save(tr('Speichern','Save'),'trip_rental_save');assert.deepEqual([x.kind,x.start,x.start_at,x.end,x.host],['bike','2027-09-06','10:00','2027-09-08','Radhaus']);
   // Payments: add several in a row, tick one off, with the kitty the question is who paid.
   await open('pay');await fill('amount','x');await button(win,tr('Hinzufügen','Add')).click();assert.equal(await win.locator('[role=alert]').count(),1);await chip(tr('Kaution','Security Deposit'));await fill('amount',tr('150,50','150.50'));await fill('due','2027-09-01');await sizes();await win.locator('[data-trip-next]').click();await win.locator('[role=status]').filter({hasText:tr('Kaution','Security Deposit')}).waitFor();x=await last();assert.deepEqual([x.action,x.kind,x.cents,x.due,x.place,x.remind],['trip_pay_save','security',15050,'2027-09-01','main',true]);await page.keyboard.press('Escape');await win.waitFor({state:'detached'});
-  await view.locator('[data-trip-paid]').first().click();await win.waitFor();assert.deepEqual(await win.locator('[data-kit=payer] option').allInnerTexts(),['Alex','Kim','Mia','Tom','Eva']);await win.locator('[data-kit=payer]').selectOption({label:'Tom'});await sizes();x=await save(tr('Als bezahlt eintragen','Enter as Paid'),'trip_pay_done');assert.equal(x.kitty,true);assert.match(x.payer,/^g/);assert.match(x.title,tr(/^Rundreise Schweden: Anzahlung$/,/^Tour of Sweden: Down Payment$/));
+  await view.locator('[data-trip-paid]').first().click();await win.waitFor();assert.deepEqual(await win.locator('[data-kit=payer] option').allInnerTexts(),['Alex','Kim','Mia','Tom','Eva']);await win.locator('[data-kit=payer]').selectOption({label:'Tom'});await sizes();x=await save(tr('Als bezahlt markieren','Mark as Paid'),'trip_pay_done');assert.equal(x.kitty,true);assert.match(x.payer,/^g/);assert.match(x.title,tr(/^Rundreise Schweden: Anzahlung$/,/^Tour of Sweden: Down Payment$/));
   // The kitty of the trip: friends by name only, everybody can pay and be left out.
   const purse=view.locator('[data-trip-purse]');assert.match(await purse.innerText(),tr(/330,00[\s\S]*174,00[\s\S]*Eva[\s\S]*Ihr/,/330[\s\S]*174[\s\S]*Eva[\s\S]*You/));await open('spend');await fill('title',tr('Einkauf','Groceries'));await fill('amount','50');await win.locator('.care-chips').first().getByText('Eva').click();await win.locator('.care-chips').nth(1).getByText('Mia').click();assert.match(await win.innerText(),tr(/Je Person 12,50/,/Each .*12\.50/));await sizes();await flatPicture(page,lang,'trip-spend',430,900);await page.setViewportSize({width:1440,height:1000});x=await save(tr('Hinzufügen','Add'),'trip_spend_save');assert.equal(x.cents,5000);assert.match(x.payer,/^g/);assert.equal(Object.keys(x.people).length,4);assert.equal(x.people.k,undefined);
   await purse.locator('[data-trip-settle]').first().click();await page.locator('dialog button',{hasText:tr('OK','OK')}).or(page.locator('dialog .dialog-actions button').last()).first().click();await page.waitForFunction(()=>window.careCalls.at(-1).action==='trip_settle');x=await last();assert.equal(x.to,'@home');
   await purse.locator('details.row-more>summary').first().click();await page.getByText(tr('Mitreisende und Abrechnung','Fellow Travellers and Settling Up'),{exact:true}).last().click();await fill('names','Jo, tom');await win.locator('.trip-guest-add button').click();assert.equal(await win.locator('.care-chips button').count(),3);await sizes();x=await save(tr('Speichern','Save'),'trip_purse_set');assert.deepEqual(x.guests.map(y=>y.name),['Tom','Eva','Jo']);assert.deepEqual([x.on,x.together,x.guests[2].id],[true,true,undefined]);
   // Another trip has no kitty yet: one tap away, and nothing of it in the way.
-  await view.locator('[data-trip-pick]').first().click();assert.equal(await view.locator('[data-trip-purse]').count(),0);assert.match(await box.innerText(),tr(/Leihräder\s+Abholen: [\s\S]*Leihräder\s+Zurückgeben: /,/Rental Bikes\s+Collect: [\s\S]*Rental Bikes\s+Bring back: /));await open('purse');await fill('names','Tom');x=await save(tr('Einschalten','Turn On'),'trip_purse_set');assert.deepEqual([x.on,x.guests],[true,[{name:'Tom'}]]);assert.deepEqual(errors,[]);
+  await pickTrip(page,0);assert.equal(await view.locator('[data-trip-purse]').count(),0);assert.match(await box.innerText(),tr(/Leihräder\s+Abholen: [\s\S]*Leihräder\s+Zurückgeben: /,/Rental Bikes\s+Collect: [\s\S]*Rental Bikes\s+Bring back: /));await open('purse');await fill('names','Tom');x=await save(tr('Einschalten','Turn On'),'trip_purse_set');assert.deepEqual([x.on,x.guests],[true,[{name:'Tom'}]]);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 trips: an invoice is read, kept and paid by transfer or debit',async()=>{
+ const page=await browser.newPage({viewport:{width:430,height:900}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view'),win=page.locator('dialog.trip-window'),pay=view.locator('[data-trip-pays]');
+ const sizes=async()=>{await flatSizes(page,async()=>assert.ok(await win.isVisible()));await page.setViewportSize({width:430,height:900})},upload=(name,mimeType,buffer)=>win.locator('[data-trip-file]').setInputFiles({name,mimeType,buffer});
+ try{
+  await lifeHousehold(page,lang);await route(page,'trips');await view.locator('[data-trip-part=money]').click();
+  await page.evaluate(qr=>{const p=window.panel,was=p.request.bind(p);window.homeCalls=[];p.request=async(t,v)=>{
+   if(t!=='home'||!['trip_invoice','trip_file','trip_transfer'].includes(v.action))return was(t,v);window.homeCalls.push(v);if(window.invoiceFail)throw {message:window.invoiceFail};
+   if(v.action==='trip_file')return {mime:window.fileMime||'application/pdf',name:'x',data:window.fileData||btoa('%PDF-1.4')};if(v.action==='trip_transfer')return {qr};
+   return structuredClone(window.invoice)}},(await readFile(new URL('./fixtures/transfer-code.txt',import.meta.url),'utf8')).trim());
+  // How it is paid stands with each payment. A debit is never late, a transfer has its details one tap away.
+  assert.match(await pay.innerText(),tr(/Auf Rechnung/,/By Invoice/));await flatPicture(page,lang,'trip-payments',430,1000);
+  await pay.locator('[data-trip-open^=bank-]').click();await win.waitFor();assert.match(await win.innerText(),/DE89 3704 0044 0532 0130 00[\s\S]*840[\s\S]*FH-4821/);await win.locator('.trip-code img').waitFor();await sizes();await flatPicture(page,lang,'trip-transfer',430,900);await button(win,tr('Schließen','Close')).click();await win.waitFor({state:'detached'});
+  // A PDF of the booking: two payments on one page, both are taken over after a look at them.
+  await page.evaluate(()=>{window.invoice={rows:[{kind:'deposit',cents:18000,due:'2027-07-01'},{kind:'rest',cents:72000,due:'2027-08-01'}],due:'2027-07-01',iban:'DE89370400440532013000',ref:'FH-118',currency:''}});
+  await view.locator('[data-trip-open=pay]').click();await win.waitFor();await upload('Rechnung.pdf','application/pdf',Buffer.from('%PDF-1.4 fictional'));await win.locator('.trip-invoice-file').waitFor();
+  assert.deepEqual(await win.locator('[data-kit=amount],[data-kit=due],[data-kit=iban],[data-kit=ref]').evaluateAll(l=>l.map(x=>x.value)),['180','2027-07-01','DE89 3704 0044 0532 0130 00','FH-118']);assert.match(await win.innerText(),tr(/Ausgelesen[\s\S]*Auch eintragen: Restzahlung, 720/,/Read\.[\s\S]*Also enter: Remaining Payment, .?720/));await sizes();await flatPicture(page,lang,'trip-invoice',430,1300);await page.setViewportSize({width:430,height:900});
+  const n=await page.evaluate(()=>window.careCalls.length);await button(win,tr('Hinzufügen','Add')).click();await win.waitFor({state:'detached'});let sent=(await page.evaluate(()=>window.careCalls)).slice(n);
+  assert.deepEqual(sent.map(x=>[x.action,x.kind,x.cents,x.due,x.method,x.iban,x.upload?.name]),[['trip_pay_save','deposit',18000,'2027-07-01','transfer','DE89370400440532013000','Rechnung.pdf'],['trip_pay_save','rest',72000,'2027-08-01','transfer','DE89370400440532013000',undefined]]);
+  // What somebody typed is not overwritten, another currency is only named, and a file can be taken away again.
+  await page.evaluate(()=>{window.invoice={rows:[],due:'',iban:'',ref:'',currency:'DKK'}});await view.locator('[data-trip-open=pay]').click();await win.waitFor();await win.locator('[data-kit=amount]').fill('99');await upload('Bill.pdf','application/pdf',Buffer.from('%PDF-1.4 fictional'));await win.locator('.trip-invoice-file').waitFor();assert.equal(await win.locator('[data-kit=amount]').inputValue(),'99');assert.match(await win.innerText(),/DKK/);await win.locator('.trip-invoice-file button').click();assert.equal(await win.locator('.trip-invoice-file').count(),0);
+  await upload('notes.txt','text/plain',Buffer.from('hello'));await win.locator('.trip-invoice .care-late').waitFor();assert.match(await win.innerText(),tr(/Möglich sind Fotos und PDF/,/Photos and PDF are possible/));
+  await win.locator('.care-chips button',{hasText:tr('Automatische Abbuchung','Automatic Debit')}).click();assert.equal(await win.locator('[data-kit=iban]').count(),0);await button(win,tr('Hinzufügen','Add')).click();await win.waitFor({state:'detached'});const x=await last();assert.deepEqual([x.cents,x.method,x.iban,x.upload],[9900,'debit',undefined,undefined]);
+  // Open the stored file, delete it from there. A file that is gone says so.
+  const file=pay.locator('[data-trip-file-open]').first();await file.click();const viewer=page.locator('.chat-viewer');await viewer.waitFor();await noOverflow(page);await page.keyboard.press('Escape');await viewer.waitFor({state:'detached'});await file.click();await button(viewer,tr('Löschen','Delete')).click();await page.locator('dialog .dialog-actions button').last().click();await page.waitForFunction(()=>window.careCalls.at(-1).action==='trip_file_delete');
+  await page.evaluate(()=>{window.invoiceFail='Diese Datei gibt es nicht mehr.'});await file.click();await page.getByText(tr('Diese Datei gibt es nicht mehr.','This file is no longer there.')).first().waitFor();
+  // The day after a debit it asks whether it was taken, and nothing turns red.
+  await page.evaluate(()=>{const p=window.panel,y=p.data.trips.rows[0].pays.find(z=>!z.paid&&z.due);y.method='debit';y.due='2027-06-20';p.render()});assert.match(await pay.innerText(),tr(/Müsste abgebucht sein/,/Should have been taken/));assert.equal(await pay.locator('.care-late').count(),0);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// Made-up numbers from the range shops use for themselves (it starts with 2). They belong to no real product.
+const eanOf=twelve=>twelve+(10-[...twelve].reduce((sum,x,n)=>sum+Number(x)*(n%2?3:1),0)%10)%10;
+const NOODLES=eanOf('200000000001'),MILK=eanOf('200000000002'),NEW=eanOf('200000000003');
+// A drawn barcode as the picture of the camera: a little tilted, grey print, light from one side.
+const drawEan=page=>page.evaluate(()=>{window.drawEan=(code,{tilt=.05,upright=false}={})=>{
+ const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'],R=x=>[...x].map(b=>b==='1'?'0':'1').join(''),G=x=>[...R(x)].reverse().join('');
+ let bits='101';[...code.slice(1,7)].forEach((n,i)=>{bits+=P[code[0]][i]==='L'?L[n]:G(L[n])});bits+='01010';for(const n of code.slice(7))bits+=R(L[n]);bits+='101';
+ const c=window.camera||=document.createElement('canvas');c.width=1280;c.height=960;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);const light=x.createLinearGradient(0,0,1280,0);light.addColorStop(0,'#f4f1ea');light.addColorStop(1,'#a9a59c');x.fillStyle=light;x.fillRect(0,0,1280,960);
+ x.translate(640,480);x.rotate(tilt+(upright?Math.PI/2:0));x.fillStyle='rgba(30,28,25,.86)';[...bits].forEach((b,i)=>{if(b==='1')x.fillRect((i-bits.length/2)*7,-150,7,300)});return c}});
+for(const lang of ['de','en'])await test(lang+' 0.92 scan: a product is recognised and goes to the pantry or the shopping list',async()=>{
+ const page=await browser.newPage({viewport:{width:430,height:900}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));const win=page.locator('dialog.product-scan');
+ const sizes=async()=>{await flatSizes(page,async()=>assert.ok(await win.isVisible()));await page.setViewportSize({width:430,height:900})},values=()=>win.locator('[data-kit=name],[data-kit=size],[data-kit=unit],[data-kit=category]').evaluateAll(l=>l.map(x=>x.value));
+ try{
+  await lifeHousehold(page,lang,{prefs:{pantry_enabled:true,shopping_enabled:true},data:{pantry:[{id:'n',name:tr('Nudeln','Noodles'),quantity:500,minimum:0,unit:'g',category:'pantry',location:tr('Regal','Shelf'),expiry:'',storage:'ambient',note:''}],shopping:[],shopping_lists:[],shopping_products:[{id:'k',name:tr('Nudeln','Noodles'),quantity:'500 g',category:'pantry',barcode:NOODLES,favorite:false,list_id:'',price_cents:0}],
+   access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['pantry_add','pantry_edit','shopping_add','product_add']}}});
+  await drawEan(page);await page.evaluate(([code,milk,name])=>{
+   const p=window.panel,was=p.request.bind(p);window.looked=[];delete window.BarcodeDetector;window.drawEan(code);window.filming=0;
+   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{if(window.noCamera)throw new DOMException('no','NotAllowedError');window.filming++;const s=window.camera.captureStream(10),again=setInterval(()=>{const x=window.camera.getContext('2d');x.fillRect(0,0,.01,.01)},60);for(const t of s.getTracks()){const stop=t.stop.bind(t);t.stop=()=>{clearInterval(again);window.filming--;stop()}}return s}}});
+   p.request=async(t,v)=>{if(t!=='product_lookup')return was(t,v);window.looked.push(v);return v.barcode===milk?{found:true,barcode:milk,name,quantity:'1 l',category:'dairy',source:'Open Food Facts'}:{found:false}}},[NOODLES,MILK,tr('Hafermilch Natur','Plain Oat Milk')]);
+  await route(page,'pantry');await page.locator('.pantry-search-line').waitFor();await flatPicture(page,lang,'pantry-scan',430,1000);
+  // Something the household has already: recognised without asking anybody, and put on top of the same stock.
+  await page.locator('[data-pantry-scan]').click();await win.locator('[data-kit=name]').waitFor({timeout:15000});assert.deepEqual(await values(),[tr('Nudeln','Noodles'),'500','g','pantry']);assert.match(await win.innerText(),tr(/Habt ihr schon: 500 g/,/You already have: 500 g/));assert.equal(await page.evaluate(()=>window.filming),0);
+  await win.locator('.trip-amount button').last().click();assert.match(await win.innerText(),/1[.,]?000 g/);await sizes();
+  await page.evaluate(code=>window.drawEan(code,{upright:true}),MILK);await button(win,tr('Einräumen','Put Away')).click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='pantry_edit'));assert.deepEqual(await page.evaluate(()=>{const {id,quantity}=window.careCalls.find(x=>x.action==='pantry_edit');return [id,quantity]}),['n',1500]);
+  // The next one is new. Nothing is looked up before somebody agreed, and only the number is sent.
+  await win.locator('.scan-ask').waitFor({timeout:15000});assert.equal(await page.evaluate(()=>window.looked.length),0);assert.match(await win.innerText(),new RegExp(MILK));await sizes();await flatPicture(page,lang,'scan-ask',430,900);
+  await button(win,tr('Nachschlagen','Look It Up')).click();await win.locator('[data-kit=name]').waitFor();assert.deepEqual(await page.evaluate(()=>window.looked),[{barcode:MILK,language:lang,consent:true}]);assert.deepEqual(await values(),[tr('Hafermilch Natur','Plain Oat Milk'),'1','l','dairy']);
+  await win.locator('[data-kit=expiry]').fill('2027-09-01');await win.locator('[data-kit=storage]').selectOption('fridge');await sizes();await win.locator('[data-kit=expiry]').blur();await flatPicture(page,lang,'scan-item',430,900);
+  await page.evaluate(()=>{const x=window.camera.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#c9c4b8';x.fillRect(0,0,1280,960)});const n=await page.evaluate(()=>window.careCalls.length);await button(win,tr('Einräumen','Put Away')).click();await page.waitForFunction(n=>window.careCalls.length>=n+2,n);
+  const [stock,kept]=await page.evaluate(n=>window.careCalls.slice(n),n);assert.deepEqual([stock.action,stock.name,stock.quantity,stock.unit,stock.category,stock.expiry,stock.storage],['pantry_add',tr('Hafermilch Natur','Plain Oat Milk'),1,'l','dairy','2027-09-01','fridge']);assert.deepEqual([kept.action,kept.barcode,kept.quantity,kept.source],['product_add',MILK,'1 l','Open Food Facts']);
+  // The camera goes on by itself. Closing the window switches it off.
+  await win.locator('video').waitFor();assert.match(await win.innerText(),tr(/Eingeräumt: Hafermilch/,/Put away: Plain Oat/));await sizes();
+  // A number with a wrong last digit is not taken for a product.
+  await page.evaluate(code=>window.drawEan(code),NEW.slice(0,12)+(Number(NEW[12])+1)%10);await page.waitForTimeout(1500);assert.equal(await win.locator('video').count(),1);await flatPicture(page,lang,'scan-camera',430,900);await button(win,tr('Fertig','Done')).click();await win.waitFor({state:'detached'});await page.waitForFunction(()=>window.filming===0);
+  // Without a camera the number or a photo does the same. A wrong number is noticed.
+  await page.evaluate(()=>{window.noCamera=true});await page.locator('[data-pantry-scan]').click();await win.getByText(tr('Die Kamera lässt sich nicht öffnen.','The camera cannot be opened.'),{exact:false}).waitFor();await win.locator('[data-kit=number]').fill('2000000000016');await button(win,tr('Suchen','Search')).click();await win.locator('[role=alert]').waitFor();await sizes();
+  const photo=Buffer.from((await page.evaluate(code=>window.drawEan(code,{tilt:-.04}).toDataURL('image/jpeg',.85),NEW)).split(',')[1],'base64');await win.locator('[data-scan-photo]').setInputFiles({name:'code.jpg',mimeType:'image/jpeg',buffer:photo});await win.locator('[data-kit=name]').waitFor({timeout:15000});
+  assert.equal(await win.locator('[data-kit=name]').inputValue(),'');assert.match(await win.innerText(),tr(/kennt die Datenbank nicht/,/does not know this product/));await button(win,tr('Einräumen','Put Away')).click();await win.locator('[role=alert]').waitFor();await button(win,'×').or(win.getByRole('button',{name:tr('Schließen','Close')})).first().click();await win.waitFor({state:'detached'});
+  // The shopping list has the same window behind "Scan".
+  await page.evaluate(code=>{window.noCamera=false;window.drawEan(code)},NOODLES);await route(page,'shopping');await page.locator('.shopping-quick').getByText(tr('Scannen','Scan'),{exact:true}).first().click();await page.locator('[data-scan-section="2"]').click();await win.locator('[data-kit=name]').waitFor({timeout:15000});assert.equal(await win.locator('[data-kit=expiry]').count(),0);
+  await win.locator('.trip-amount button').last().click();await flatPicture(page,lang,'scan-shopping',430,900);await button(win,tr('Auf die Liste','Add to List')).click();await page.waitForFunction(()=>window.careCalls.at(-1).action==='shopping_add');const x=await last();assert.deepEqual([x.name,x.quantity,x.category,x.list_id],[tr('Nudeln','Noodles'),'1000 g','pantry','']);
+  await page.keyboard.press('Escape');await win.waitFor({state:'detached'});await page.waitForFunction(()=>window.filming===0);
+  // On an empty page the two ways to begin look alike: same height, same font, and the same width on a phone.
+  await page.evaluate(()=>{const p=window.panel;window.keptPantry=p.data.pantry;p.data.pantry=[];p.tab='pantry';p.render()});await page.locator('.pantry-begin [data-pantry-scan]').waitFor();
+  const begin=await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.pantry-begin>button')].map(b=>{const c=getComputedStyle(b),r=b.getBoundingClientRect();return [r.width,r.height,c.fontSize,c.fontWeight,c.backgroundColor].join()}));assert.equal(begin.length,2);assert.equal(begin[0],begin[1]);await flatSizes(page,async()=>assert.ok(await page.locator('.pantry-begin').isVisible()));await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{window.panel.data.pantry=window.keptPantry});
+  // Who may not write into the pantry has no button for it. A lookup that is switched off is never asked.
+  await page.evaluate(()=>{const p=window.panel;p.data.access.actions=['shopping_add'];p.tab='pantry';p.render()});assert.equal(await page.locator('[data-pantry-scan]').count(),0);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 trips: what comes next, from the first payment to the deposit that comes back',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,button}=flatTools(page);page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view'),win=page.locator('dialog.trip-window'),next=view.locator('[data-trip-steps]'),step=id=>next.locator('[data-trip-step='+id+']');
+ const at=(today,change={})=>page.evaluate(([today,change])=>{const p=window.panel,x=p.data.trips.rows[0];p.data.today=today;if(change.paid)for(const y of x.pays){y.paid='2027-06-25';y.paid_by='Alex'}Object.assign(x,change.trip||{});p.render()},[today,change]);
+ const steps=()=>next.locator('[data-trip-step]').evaluateAll(l=>l.map(n=>n.dataset.tripStep)),tab=()=>view.locator('[data-trip-part][aria-pressed=true]').getAttribute('data-trip-part');
+ try{
+  await lifeHousehold(page,lang);await route(page,'trips');await next.waitFor();assert.deepEqual(await steps(),['pay','before','shared']);await flatSizes(page,async()=>assert.ok(await next.isVisible()));
+  // A tap leads there and the page stays there. Nothing changes the part by itself.
+  await step('shared').locator('button').click();assert.equal(await view.locator('[data-trip-whose=shared]').getAttribute('aria-pressed'),'true');await step('before').locator('button').click();assert.equal(await view.locator('[data-trip-whose]').count(),0);
+  await step('pay').locator('button').click();assert.equal(await tab(),'money');await at('2027-06-25');assert.equal(await tab(),'money');
+  await at('2027-06-26');assert.match(await step('pay').innerText(),tr(/überfällig/i,/overdue/i));assert.deepEqual(await steps(),['stop','pay','before']);assert.match(await step('stop').innerText(),tr(/Ferienhaus Seestern[\s\S]*Check-in ab 16:00[\s\S]*Abreise am .*bis 10:00/,/Starfish cottage[\s\S]*Check-In From 16:00[\s\S]*Leaving on .*until 10:00/));assert.equal(await step('stop').locator('.trip-route.is-main').count(),1);await flatPicture(page,lang,'trip-next',430,900);await flatSizes(page,async()=>assert.ok(await next.isVisible()));
+  // At the place: where they are, how to get in, no route any more.
+  await at('2027-06-28');assert.match(await step('stop').innerText(),tr(/Hier seid ihr gerade/,/Where You Are Now/));assert.equal(await step('stop').locator('.trip-route').count(),0);assert.equal(await step('stop').locator('[data-trip-code]').count(),1);
+  // Home again: the deposit, then the list for the next time. A trip that is over stays the chosen one.
+  await at('2027-07-05',{paid:true});assert.deepEqual(await steps(),['back','after','list']);await step('back').locator('button').click();await win.waitFor();assert.equal(await win.locator('[data-kit=amount]').inputValue(),'150');await win.locator('[data-kit=keep]').check();assert.equal(await button(win,tr('Rückzahlung bestätigen','Confirm Refund')).count(),1);await button(win,tr('Rückzahlung bestätigen','Confirm Refund')).click();assert.equal(await win.locator('[role=alert]').count(),1);
+  await win.locator('[data-kit=amount]').fill('200');await button(win,tr('Rückzahlung bestätigen','Confirm Refund')).click();assert.match(await win.locator('[role=alert]').innerText(),tr(/mehr als die Kaution/,/more than the deposit/));await win.locator('[data-kit=amount]').fill('120');await win.locator('[data-kit=why]').fill(tr('Endreinigung','Final cleaning'));await flatSizes(page,async()=>assert.ok(await win.isVisible()));await flatPicture(page,lang,'trip-deposit',430,900);
+  await button(win,tr('Rückzahlung bestätigen','Confirm Refund')).click();await page.waitForFunction(()=>window.careCalls.at(-1).action==='trip_pay_back');const x=await last();assert.deepEqual([x.cents,x.keep,x.why,x.when,x.kitty],[12000,true,tr('Endreinigung','Final cleaning'),'2027-07-05',undefined]);await win.waitFor({state:'detached'});
+  // Only what was kept counts as spent. The rest of the deposit is not part of the sum.
+  await page.evaluate(why=>{const p=window.panel,y=p.data.trips.rows[0].pays.find(z=>z.kind==='security');Object.assign(y,{paid:'2027-06-25',back_cents:12000,kept_cents:3000,kept_why:why,back_on:'2027-07-05'});p.render()},tr('Endreinigung','Final cleaning'));assert.equal(await step('back').count(),0);
+  const pays=view.locator('[data-trip-pays]');assert.match(await pays.locator('.trip-pay-sums .is-all').innerText(),/1[.,]080/);assert.match(await pays.innerText(),tr(/Zurück: 120,00[\s\S]*Einbehalten: 30,00[\s\S]*Endreinigung/,/Back: €120[\s\S]*Kept: €30[\s\S]*Final cleaning/));assert.equal(await pays.locator('.trip-held').count(),0);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 trips: a payment that is due stands with the tasks of the day',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,button}=flatTools(page);page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));const win=page.locator('dialog.trip-window'),due=page.locator('.my-task-groups .trip-due-row'),widget=page.locator('main .trip-due-row');
+ try{
+  await lifeHousehold(page,lang);await page.evaluate(()=>{const p=window.panel;p.data.self_person='p';p.data.today='2027-06-25'});await route(page,'my-tasks');
+  // Late and today, each in its part. What is due later, belongs to somebody else or is paid does not stand here.
+  assert.equal(await page.locator('[data-my-group=overdue] .trip-due-row').count(),1);assert.equal(await page.locator('[data-my-group=today] .trip-due-row').count(),1);assert.equal(await due.count(),2);
+  assert.match(await page.locator('[data-my-group=today] .trip-due-row').innerText(),tr(/Restzahlung 840,00[\s\S]*Heute fällig[\s\S]*Als bezahlt markieren/,/Remaining Payment €840[\s\S]*Due today[\s\S]*Mark as Paid/));await flatSizes(page,async()=>assert.ok(await due.first().isVisible()));await flatPicture(page,lang,'trip-due',430,900);
+  // One tap asks who paid, right here.
+  const today=page.locator('[data-my-group=today] .trip-due-row');await today.locator('.trip-due-pay').click();await win.waitFor();assert.match(await win.innerText(),tr(/Schon bezahlt\?/,/Already Paid\?/));await button(win,tr('Als bezahlt markieren','Mark as Paid')).click();await page.waitForFunction(()=>window.careCalls.at(-1)?.action==='trip_pay_done');const x=await last();assert.deepEqual([x.done,x.when],[true,'2027-06-25']);await win.waitFor({state:'detached'});
+  // The name leads to the payment on the page of the trip.
+  await page.evaluate(()=>{const p=window.panel;p.data.self_person='p';p.data.today='2027-06-25';p.render()});await page.locator('[data-my-group=overdue] .trip-due-copy').click();await page.locator('.trips-view [data-trip-part=money][aria-pressed=true]').waitFor();const id=await page.evaluate(()=>window.panel.data.trips.rows.flatMap(y=>y.pays).find(z=>z.due==='2027-06-20').id);await page.waitForFunction(id=>{const n=window.panel.shadowRoot.querySelector('[data-trip-pay="'+id+'"]');return n?.contains(window.panel.shadowRoot.activeElement)},id);
+  // The start page shows it too. Somebody who stays at home, a wall display and a switched off module do not get it.
+  await route(page,'dashboard');await widget.first().waitFor();assert.equal(await widget.first().locator('small').evaluate(n=>getComputedStyle(n).textAlign),'start');await flatSizes(page,async()=>assert.ok(await widget.first().isVisible()));await flatPicture(page,lang,'trip-due-home',430,900);
+  await route(page,'my-tasks');for(const change of [()=>{for(const y of window.panel.data.trips.rows)y.yours=false},()=>{for(const y of window.panel.data.trips.rows)y.yours=true;window.panel.data.preferences.trips_enabled=false}]){await page.evaluate(change);await page.evaluate(()=>window.panel.render());assert.equal(await due.count(),0)}
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.92 trips: the code of the key box is asked for one tap and covered again',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view'),win=page.locator('dialog.trip-window'),box=view.locator('.trip-place-info [data-trip-code]'),code=box.locator('output'),shown=()=>page.evaluate(()=>window.panel.shadowRoot.innerHTML.includes('00815K'));
+ try{
+  await lifeHousehold(page,lang);await page.evaluate(()=>{const p=window.panel,was=p.request.bind(p);window.asked=[];p.request=async(t,v)=>{if(t!=='home'||v.action!=='trip_entry')return was(t,v);window.asked.push(v.place);if(window.noEntry)throw {message:'Den Zugang sehen nur Erwachsene, die mitfahren.'};return {code:'00815K'}}});
+  assert.equal(JSON.stringify(tripsExample).includes('00815K'),false);await route(page,'trips');await view.locator('[data-trip-part=way]').click();await box.waitFor();assert.equal(await code.innerText(),'••••');assert.deepEqual(await page.evaluate(()=>window.asked),[]);if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:900});await view.locator('[data-trip-station]').first().evaluate(n=>scrollTo(0,n.getBoundingClientRect().top+scrollY-130));await shoot(page,lang+'-trip-access');await page.setViewportSize({width:390,height:844})}
+  await box.locator('[data-trip-reveal]').click();await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.trip-place-info output').textContent==='00815K');assert.deepEqual(await page.evaluate(()=>window.asked),['main']);await flatSizes(page,async()=>assert.ok(await box.isVisible()));await page.setViewportSize({width:390,height:844});
+  // Drawing the page again keeps it for the rest of the 15 seconds, then it is covered and gone from the page.
+  await page.evaluate(()=>window.panel.render());assert.equal(await code.innerText(),'00815K');await page.clock.runFor(9000);assert.equal(await shown(),true);await page.clock.runFor(6500);assert.equal(await code.innerText(),'••••');assert.equal(await shown(),false);
+  // Leaving the window or the page covers it at once, and nobody finds it when coming back.
+  await box.locator('[data-trip-reveal]').click();await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.trip-place-info output').textContent==='00815K');await page.evaluate(()=>window.dispatchEvent(new Event('blur')));assert.equal(await shown(),false);
+  await box.locator('[data-trip-reveal]').click();await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.trip-place-info output').textContent==='00815K');await route(page,'shopping');await page.clock.runFor(500);await route(page,'trips');await box.waitFor();assert.equal(await shown(),false);
+  // Home Assistant says no: nothing is shown. The window never contains the stored code and only sends a new one.
+  await page.evaluate(()=>{window.noEntry=true});await box.locator('[data-trip-reveal]').click();await page.getByText(tr('Den Zugang sehen nur Erwachsene, die mitfahren.','Only adults who come along can see the access.')).first().waitFor();assert.equal(await code.innerText(),'••••');
+  await box.locator('[data-trip-open=entrymain]').click();await win.waitFor();assert.equal(await win.locator('[data-kit=code]').inputValue(),'');await win.locator('[data-kit=where]').fill(tr('Beim Nachbarn','At the neighbours'));await flatSizes(page,async()=>assert.ok(await win.isVisible()));await page.setViewportSize({width:390,height:844});await button(win,tr('Speichern','Save')).click();await sent('trip_entry_save');let x=await last();assert.deepEqual([x.place,x.where,'code' in x],['main',tr('Beim Nachbarn','At the neighbours'),false]);await win.waitFor({state:'detached'});
+  await box.locator('[data-trip-open=entrymain]').click();await win.locator('[data-kit=code]').fill('0012');await button(win,tr('Speichern','Save')).click();await page.waitForFunction(()=>window.careCalls.at(-1).code==='0012');await win.waitFor({state:'detached'});
+  // Who does not come along sees nothing of it, neither the place nor a button.
+  await page.evaluate(()=>{const p=window.panel;p.hass.user.is_admin=false;p.data.access={...p.data.access,role:'adult'};p.data.self_person='x';p.render()});assert.equal(await view.locator('[data-trip-code],[data-trip-open^=entry]').count(),0);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 trips: whose things, who takes care, one map app and a short form',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view'),win=page.locator('dialog.trip-window'),list=view.locator('.trip-list'),whose=id=>list.locator('[data-trip-whose='+id+']');
+ try{
+  await lifeHousehold(page,lang);await route(page,'trips');await list.waitFor();assert.equal(await whose('me').getAttribute('aria-pressed'),'true');const own=await list.locator('.trip-row').count();assert.match(await list.innerText(),tr(/Kartenspiel/,/card/i));
+  // Shared: taking care and packing are two things, and the entry stays on the shared list.
+  await whose('shared').click();const n=await list.locator('.trip-row').count(),row=list.locator('.trip-row').filter({has:page.locator('[data-trip-take]')}).filter({hasNot:page.locator('.trip-taker')}).first(),id=await row.locator('[data-trip-take]').getAttribute('data-trip-take');if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:900});await whose('shared').evaluate(n=>scrollTo(0,n.getBoundingClientRect().top+scrollY-150));await shoot(page,lang+'-trip-shared')}await flatSizes(page,async()=>assert.ok(await whose('shared').isVisible()));await page.setViewportSize({width:390,height:844});
+  await row.locator('[data-trip-take]').click();await sent('trip_item_take');let x=await last();assert.deepEqual([x.items,x.taker],[[id],'p']);await page.evaluate(id=>{const p=window.panel;p.data.trips.rows[0].items.find(i=>i.id===id).taker='p';p.render()},id);assert.equal(await list.locator('.trip-row').count(),n);const mine=page.locator('[data-trip-take="'+id+'"]');assert.equal(await mine.innerText(),tr('Freigeben','Release'));assert.equal(await list.locator('.trip-row',{has:mine}).locator('input').isChecked(),false);
+  await whose('me').click();assert.equal(await list.locator('.trip-row').count(),own+1);await whose('shared').click();await mine.click();await page.waitForFunction(()=>window.careCalls.at(-1).taker==='');
+  // Somebody else has it: their face, and only the menu can change that.
+  const kim=list.locator('.trip-row',{hasText:tr('Grillkohle','Charcoal')});assert.equal(await kim.locator('.trip-taker').count(),1);assert.equal(await kim.locator('[data-trip-take]').count(),0);
+  await whose('all').click();assert.ok(await list.locator('.trip-row').count()>n);await page.evaluate(()=>window.panel.render());assert.equal(await whose('all').getAttribute('aria-pressed'),'true');
+  // One button for the way. Another app is one tap away and stays the first one on this device.
+  await view.locator('[data-trip-part=way]').click();const ways=view.locator('.trip-course .trip-routes');await ways.waitFor();assert.equal(await ways.count(),1);assert.equal(await ways.locator('>[data-route]').count(),1);const first=await ways.locator('>[data-route]').getAttribute('data-route');await ways.locator('details>summary').click();const other=ways.locator('details [data-route=waze]');await other.waitFor();
+  await page.evaluate(()=>window.panel.shadowRoot.addEventListener('click',e=>{if(e.target.closest('[data-route]'))e.preventDefault()}));await other.click();await page.clock.runFor(50);assert.notEqual(first,'waze');assert.equal(await ways.locator('>[data-route]').getAttribute('data-route'),'waze');await page.evaluate(()=>window.panel.render());assert.equal(await ways.locator('>[data-route]').getAttribute('data-route'),'waze');
+  // The form: name, days, who comes along, and what it means at home before anybody saves.
+  await page.locator('[data-flat-add]').click();const form=view.locator('.care-editor'),effect=form.locator('[data-trip-effect]');await form.waitFor();assert.ok(await form.evaluate(n=>n.getBoundingClientRect().height)<1300);assert.match(await effect.innerText(),tr(/Sobald ihr Tage eintragt/,/As soon as you enter days/));
+  await form.locator('[data-kit=title]').fill('See');await form.locator('[data-kit=start]').fill('2027-07-10');await form.locator('[data-kit=end]').fill('2027-07-12');await form.locator('[data-kit=end]').blur();assert.match(await effect.innerText(),tr(/Alex, Kim, Mia[\s\S]*verreist vom[\s\S]*Aufgaben gehen an andere/,/Alex, Kim, Mia[\s\S]*away from[\s\S]*Tasks go to others/));
+  await form.locator('.care-chips button',{hasText:'Kim'}).first().click();assert.doesNotMatch(await effect.innerText(),/Kim/);assert.equal(await form.locator('[data-kit=title]').inputValue(),'See');await form.locator('[data-kit=away]').uncheck();assert.match(await effect.innerText(),tr(/Ihr bleibt eingeplant/,/You stay in the plan/));
+  assert.equal(await form.locator('[data-trip-later][open]').count(),0);await form.locator('[data-trip-later=kinds]>summary').click();await form.locator('.care-chips button',{hasText:tr('Camping','Camping')}).first().click();assert.equal(await form.locator('[data-trip-later=kinds]').getAttribute('open'),'');assert.match(await form.locator('[data-trip-later=kinds]>summary').innerText(),/Camping/);
+  await button(form,tr('Speichern','Save')).click();await sent('trip_save');x=await last();assert.deepEqual([x.title,x.away,x.people,x.kinds],['See',false,['p','k'],['camping']]);assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 
@@ -7862,8 +8117,8 @@ for(const [lang,width] of [['de',390],['de',360],['en',390],['en',360]])await te
  const rows=sel=>page.evaluate(q=>{const n=window.panel.shadowRoot.querySelectorAll(q);return new Set([...n].map(x=>Math.round(x.getBoundingClientRect().top))).size},sel);
  // Who comes along on the left, what the trip is about as one text beside it.
  const people=await page.evaluate(()=>{const a=window.panel.shadowRoot.querySelector('.trip-faces-row').getBoundingClientRect(),b=window.panel.shadowRoot.querySelector('.trip-tags').getBoundingClientRect();return {beside:b.left>=a.right,middle:Math.abs(a.top+a.height/2-b.top-b.height/2)}});assert.ok(people.beside&&people.middle<=2,JSON.stringify(people));
- await view.locator('[data-trip-pick]').nth(2).click();await view.locator('[data-trip-part=way]').click();
- assert.equal(await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.trip-leg .trip-routes')].every(g=>g.scrollWidth<=g.clientWidth&&new Set([...g.children].map(n=>Math.round(n.getBoundingClientRect().top))).size===1&&[...g.children].every(n=>n.getBoundingClientRect().height>=44&&getComputedStyle(n).backgroundColor!=='rgba(0, 0, 0, 0)'))),true);
+ await pickTrip(page,2);await view.locator('[data-trip-part=way]').click();
+ assert.equal(await page.evaluate(()=>{const l=[...window.panel.shadowRoot.querySelectorAll('.trip-leg .trip-routes')];return l.length===1&&l.every(g=>{const [a,b]=g.children;return g.scrollWidth<=g.clientWidth&&a.getBoundingClientRect().height>=44&&getComputedStyle(a).backgroundColor!=='rgba(0, 0, 0, 0)'&&b.querySelector('summary').getBoundingClientRect().height>=44})}),true);
  await view.locator('[data-trip-open=stop]').click();await win.waitFor();assert.equal(await rows('dialog.trip-window .care-chips>button'),1);await win.locator('details.care-more>summary').click();
  const gaps=await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('dialog.trip-window'),r=q=>w.querySelector(q).getBoundingClientRect(),edge=w.querySelector('form').getBoundingClientRect().right;return {hint:r('.trip-lookup .care-hint').top-r('.trip-lookup>button').bottom,fold:r('.care-more label').top-r('.care-more>summary').bottom,summary:r('.care-more>summary').height,wide:w.scrollWidth-w.clientWidth,out:[...w.querySelectorAll('input')].filter(n=>n.getBoundingClientRect().right>edge+.5).length,plain:[...w.querySelectorAll('input[type=date],input[type=time]')].every(n=>getComputedStyle(n).appearance==='none')}});
  assert.ok(gaps.hint>=8&&gaps.fold>=8&&gaps.summary>=44&&gaps.wide<=0&&!gaps.out&&gaps.plain,JSON.stringify(gaps));await page.close();
@@ -7873,15 +8128,17 @@ for(const lang of ['de','en'])await test(lang+' 0.92 trips: the days away, meals
  try{
   await lifeHousehold(page,lang);await route(page,'trips');const box=view.locator('[data-trip-home]');await view.locator('[data-trip-part=way]').click();await box.waitFor();
   assert.match(await box.innerText(),tr(/Alle sind als verreist eingetragen/,/Everybody is entered as away/));assert.match(await box.innerText(),tr(/Linsensuppe/,/Lentil soup/));await flatSizes(page,async()=>assert.ok(await box.isVisible()));await page.setViewportSize({width:390,height:844});
+  // Bins that are collected in the meantime are named with their day, for a neighbour.
+  await page.evaluate(name=>{const p=window.panel;p.data.trips.rows[0].meanwhile.bins=[{name,date:'2027-07-01'}];p.render()},tr('Papiertonne','Paper bin'));await box.getByText(tr('Tonnen werden geleert, während ihr weg seid','Bins are collected while you are away')).waitFor();assert.match(await box.innerText(),tr(/Papiertonne \(1\.7\.2027\)|Papiertonne \(.*1\. Juli/,/Paper bin \(.*(July|Jul|7\/1)/));await flatSizes(page,async()=>assert.ok(await box.isVisible()));await page.setViewportSize({width:390,height:844});
   // Planned meals go with one tap after a question, food that goes off becomes a point before leaving.
   await box.locator('[data-trip-food]').click();await sent('trip_item_add');let x=await last();assert.deepEqual([x.words,x.phase,x.group],[[tr('Aufbrauchen: Milch','Use up: Milk')],'before','food']);
   await box.locator('[data-trip-meals]').click();const ask=page.locator('dialog.app-dialog');await ask.waitFor();assert.match(await ask.innerText(),tr(/Linsensuppe/,/Lentil soup/));await ask.locator('button').last().click();await sent('meal_delete');assert.equal((await last()).id,'soup');
   // The other trip is from before: nobody is entered yet, one tap does it for everybody.
-  await view.locator('[data-trip-pick]').nth(1).click();assert.match(await box.innerText(),/Alex, Kim/);await box.locator('[data-trip-away]').click();await sent('trip_save');x=await last();assert.deepEqual([x.away,x.mark],[true,true]);
+  await pickTrip(page,1);await view.locator('[data-trip-part=way]').click();assert.match(await box.innerText(),/Alex, Kim/);await box.locator('[data-trip-away]').click();await sent('trip_save');x=await last();assert.deepEqual([x.away,x.mark],[true,true]);
   // Time off without a trip is offered as one, with the days and the people.
-  const offer=view.locator('[data-trip-offers]');await flatSizes(page,async()=>assert.ok(await offer.isVisible()));await offer.locator('[data-trip-offer]').click();const form=view.locator('.care-editor');await form.waitFor();assert.deepEqual([await form.locator('[data-kit=start]').inputValue(),await form.locator('[data-kit=end]').inputValue(),await form.locator('[data-kit=away]').isChecked()],['2027-10-16','2027-10-23',true]);
+  const offer=page.locator('dialog.trip-window'),all=view.locator('[data-trip-open=trips]');await all.click();await flatSizes(page,async()=>assert.ok(await offer.locator('[data-trip-offer]').isVisible()));await flatPicture(page,lang,'trip-all',430,900);await offer.locator('[data-trip-offer]').click();const form=view.locator('.care-editor');await form.waitFor();assert.deepEqual([await form.locator('[data-kit=start]').inputValue(),await form.locator('[data-kit=end]').inputValue(),await form.locator('[data-kit=away]').isChecked()],['2027-10-16','2027-10-23',true]);
   await form.locator('[data-kit=title]').fill('Herbst');await button(form,tr('Speichern','Save')).click();await page.waitForFunction(()=>window.careCalls.at(-1).title==='Herbst'&&!window.panel.busy);x=await last();assert.deepEqual([x.people,x.away,x.mark],[['m','k'],true,true]);
-  await button(offer,tr('Nicht nötig','No Need')).click();await sent('trip_skip');assert.deepEqual([(await last()).start,(await last()).end],['2027-10-16','2027-10-23']);
+  await all.click();await button(offer,tr('Nicht nötig','No Need')).click();await sent('trip_skip');assert.deepEqual([(await last()).start,(await last()).end],['2027-10-16','2027-10-23']);
   // The same from the page with the time off.
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.homeoffice_enabled=true;p.data.people[1].absences=[{start:'2027-11-01',end:'2027-11-05'}];p.data.people[2].absences=[{start:'2027-06-27',end:'2027-06-30'}];p.tab='homeoffice';p.render()});const plan=page.locator('[data-home-trip]');await plan.first().waitFor();assert.equal(await plan.count(),1);await flatSizes(page,async()=>assert.ok(await plan.isVisible()));await plan.click();await form.waitFor();assert.equal(await form.locator('[data-kit=start]').inputValue(),'2027-11-01');assert.deepEqual(errors,[]);
  }finally{await page.close()}
@@ -7955,6 +8212,9 @@ for(const target of ['fr','nl','pl','da','es','it','sv'])await test(target+' tri
     for(let n=w.nextNode();n;n=w.nextNode()){const e=n.parentElement;if(!e||e.closest('style,script,textarea')||!e.getClientRects().length)continue;for(const v of [n.nodeValue.trim(),n.nodeValue.trim().replace(/^\d+ × /,'')])if(v&&!own.has(v)&&raw.strings[v]!==undefined&&raw.strings[v]!==v&&!Object.values(raw.strings).includes(v))out.add(v)}return [...out]}},target);
   const check=async where=>{await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>window.english()),[],where);await noOverflow(page)};
   await route(page,'trips');const trips=page.locator('.trips-view');await trips.locator('.trip-hero').waitFor();for(const id of ['pack','before','leave','back']){const tab=trips.locator('[data-trip-phase='+id+']');if(await tab.count()){await openPhases(trips);await tab.click();await check('trip '+id)}}
+  // The rest of the page: shared things, the course, the costs, all trips, and what comes next on every stage of a trip.
+  await openPhases(trips);await trips.locator('[data-trip-phase=pack]').click();await trips.locator('[data-trip-whose=shared]').click();await check('shared');for(const id of ['way','money']){await trips.locator('[data-trip-part='+id+']').click();await check(id)}
+  for(const [day,paid] of [['2027-06-26',false],['2027-06-28',true],['2027-07-05',true]]){await page.evaluate(([day,paid])=>{const p=window.panel,x=p.data.trips.rows[0];p.data.today=day;if(paid)for(const y of x.pays)y.paid='2027-06-25';p.render()},[day,paid]);await check('next '+day)}await page.evaluate(()=>{window.panel.data.today='2027-06-24'});
   await page.locator('[data-flat-add]').click();await trips.locator('.care-editor').waitFor();await trips.locator('.care-editor details summary').first().click();await check('trip form');
   await route(page,'vitals');const vitals=page.locator('.vitals-view');await vitals.locator('.vital-quick').waitFor();await check('values');await vitals.locator('[data-flat-part=history]').click();await vitals.locator('.vital-chart svg').first().waitFor();await check('history');assert.deepEqual(errors,[]);
  }finally{await page.close()}
@@ -8089,6 +8349,11 @@ for(const lang of ['de','en'])await test(lang+' 0.92 the family page starts with
   assert.deepEqual(await page.locator('main details:not([hidden])').evaluateAll(n=>n.filter(x=>x.checkVisibility()&&x.children.length>1&&![...x.children].slice(1).some(y=>y.textContent.trim()||y.matches('input,button,select')||y.querySelector('input,button,select'))).map(x=>x.className+x.textContent)),[],'nothing opens onto an empty space');
   // The profile with the same name joins the member, the pet follows after the members.
   await page.evaluate(()=>window.show(true));assert.deepEqual(await names(),['Alex','Sam','Mia','Maximiliane-Theodora von Hohenstein','Bella']);assert.deepEqual(await on(),['Bella']);assert.equal(await day.count(),0);
+  // The photo from the pets page stands in the circle too. Without one, or with an animal of another name, the letter stays.
+  const face=row.locator('[data-experience-profile=x1] .experience-avatar');assert.equal(await face.locator('img').count(),0);assert.equal((await face.innerText()).trim(),'B');
+  await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#d9c3a0';x.fillRect(0,0,96,96);x.fillStyle='#7a4f2c';x.beginPath();x.ellipse(48,54,26,24,0,0,7);x.ellipse(24,40,9,19,.4,0,7);x.ellipse(72,40,9,19,-.4,0,7);x.fill();x.fillStyle='#231a14';for(const a of [38,58]){x.beginPath();x.arc(a,48,4,0,7);x.fill()}x.beginPath();x.ellipse(48,62,7,5,0,0,7);x.fill();
+   const p=window.panel,photo=c.toDataURL('image/png').split(',')[1];p.data.preferences.pets_enabled=true;p.data.pets=[{id:'q',name:'Rocky',species:'cat',photo:'',today:[]},{id:'b',name:'bella ',species:'dog',photo,today:[]}];p.render()});
+  await face.locator('img').waitFor();assert.ok(await face.locator('img').evaluate(async n=>{await n.decode();const a=n.getBoundingClientRect(),b=n.parentElement.getBoundingClientRect();return n.naturalWidth===96&&Math.abs(a.width-b.width)<=2&&Math.abs(a.height-b.height)<=2}));
   await row.locator('[data-family-member=mia]').click();await page.waitForFunction(()=>window.panel.privateRecord?.id==='x2'&&!window.panel.privatePending);assert.deepEqual(await on(),['Mia']);assert.match(await day.innerText(),/Betten machen/);assert.equal(await page.locator('.experience-family-agenda').isVisible(),true);assert.equal(await page.locator('[data-family-profile-new]').count(),0);
   // Somebody without a profile never shows the private entries of the profile opened before.
   await row.locator('[data-family-member=sam]').click();assert.equal(await page.locator('.experience-family-agenda').isVisible(),false);assert.equal(await page.locator('main .look-profile').isVisible(),false);
@@ -8102,6 +8367,164 @@ for(const lang of ['de','en'])await test(lang+' 0.92 the family page starts with
   // "Open" is an action on a button and a state in a list, other languages have two words for it.
   if(lang==='en'){await page.evaluate(async()=>{window.panel.data.preferences.timetable_enabled=true;window.panel.data.timetables=[];window.panel.render();const i=await import('/i18n.js');i.attachTranslator(window.panel.shadowRoot,await i.loadDictionary('fr'))});await page.locator('.family-day h2',{hasText:"Aujourd'hui"}).waitFor();assert.equal(await page.locator('.private-school-link button').innerText(),'Ouvrir');assert.equal(await day.locator('.family-line small').first().innerText(),'À faire')}
   assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])for(const width of [390,1280])await test(lang+' 0.92.1 every entry of the menu has a symbol, the mail too '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844}});
+ try{
+  await openHost077(page,lang,{data:lookData});await page.evaluate(()=>{for(const n of window.panel.shadowRoot.querySelectorAll('.header-more'))n.open=true});
+  const mail=page.locator('.header-more-menu [data-contact-mail]').first();await mail.waitFor({state:'attached'});await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.header-more-menu [data-contact-mail] svg'));
+  const entries=await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.header-more-menu>:is(a,button)')].map(n=>[n.textContent.trim(),!!n.querySelector('svg')]));assert.ok(entries.length>4);assert.deepEqual(entries.filter(x=>!x[1]),[]);
+  assert.equal(new URL(await mail.getAttribute('href')).searchParams.get('subject'),'Alltagshub '+JSON.parse(await readFile(new URL('../custom_components/haushalt_planer/manifest.json',import.meta.url),'utf8')).version);assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// ---- the standard wall display: one page for the household ---------------------------------------------------------
+const householdWall=async(page,lang,{prefs={},data={},rows=null,people=2,names=null,today='2026-12-28',time='20:28:00',events=null,states={}}={})=>{
+ const tr=(a,b)=>lang==='de'?a:b,row=(id,name,person,minutes,done=false)=>({id,name,person,minutes,done,date:today}),ids=['a','b','c','d','e','f'];
+ await page.clock.install({time:new Date(today+'T'+time+'+01:00')});
+ const list=(names||['Alex','Mia','Sam','Noa','Kim','Ben']).slice(0,people).map((name,i)=>({id:ids[i],name,days:[0,1,2,3,4,5,6],budget:120,absences:[],leave:[{id:'l'+i,start:today,end:today}],reminder:{enabled:false}}));
+ const work=rows||[row('w1',tr('Küche aufräumen','Tidy the Kitchen'),'a',10),row('w2',tr('Bad putzen','Clean the Bathroom'),'b',20),row('w3',tr('Wäsche aufhängen','Hang Up the Laundry'),'b',15),...[1,2,3,4].map(i=>row('d'+i,tr('Erledigt ','Finished ')+i,'b',5,true)),...ids.slice(2,people).flatMap(id=>[row('x'+id,tr('Blumen gießen','Water the Plants'),id,5)])];
+ await openHost077(page,lang,{layout:{start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}},data:{today,week:today,calendar_week:today,people:list,rows:work.filter(r=>list.some(x=>x.id===r.person)),overdue:[],tasks:[],rooms:[],shopping:[],pantry:[],maintenance:[],meals:[],today_meals:{items:[],total:0},
+  pets:[{id:'pet',name:'Bella',type:'dog',leash:true,today:[],care:[],foods:[]}],challenges:{mode:'standard',household:{points:19,target:33,goal_met:false},team:[],missions:[],goals:[{id:'xp',current:19,target:33},{id:'tasks',current:6,target:11},{id:'team',current:2,target:2}]},...data,
+  preferences:{planned_time:true,guide_done:true,seasonal_greetings:false,homeoffice_enabled:true,shopping_enabled:true,meals_enabled:true,pets_enabled:true,challenges_enabled:true,wall_idle:0,wall_night:false,wall_season:true,wall_weather:true,wall_weather_entity:'weather.home',wall_overdue:true,wall_progress:true,wall_missions:true,...prefs}}});
+ await page.evaluate(({today,lang,events,states})=>{
+  const p=window.panel,ws=p._hass.callWS;Element.prototype.requestFullscreen=async()=>{};window.wallEvents=events||[{calendar:'calendar.home',summary:lang==='de'?'Urlaub':'Vacation',start:today,end:'2027-01-03'}];
+  window.useStates=extra=>{p.hass={...p._hass,states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Home'}},'weather.home':{entity_id:'weather.home',state:'cloudy',attributes:{temperature:8.2,temperature_unit:'°C',friendly_name:'Lindenau',supported_features:1}},...extra},
+   callWS:async v=>{const type=v.type.split('/').pop();if(type==='calendar_read'){window.calls.push(v);return {events:structuredClone(window.wallEvents),failed:[]}}if(type==='wall'){window.calls.push(v);return v.payload.action==='status'?{pin:false,wait:0}:{ok:true}}
+    if(v.type==='call_service'){window.calls.push(v);return {response:{'weather.home':{forecast:[1,2,3].map(i=>({datetime:new Date(Date.parse(today+'T12:00:00Z')+i*864e5).toISOString(),temperature:10-i,templow:3-i,condition:'cloudy'}))}}}}
+    if(type==='change'&&v.payload.action==='toggle'){window.calls.push(v);if(window.wallFails)throw {code:'invalid_input',message:'Not possible'};const r=p.data.rows.find(x=>x.id===v.payload.id);window.ticked={...window.ticked,[r.id]:v.payload.done};return {...structuredClone(p.data),rows:p.data.rows.map(x=>x.id===r.id?{...x,done:v.payload.done}:x),revision:(p.data.revision||1)+1}}
+    // What was ticked stays ticked when the app asks again.
+    const got=await ws(v);return got?.rows&&window.ticked?{...got,rows:got.rows.map(x=>x.id in window.ticked?{...x,done:window.ticked[x.id]}:x)}:got}}};
+  window.useStates(states);p.wallMode=true;p.render();
+ },{today,lang,events,states});
+ const wall=page.locator('.wall');await wall.waitFor();if(prefs.wall_weather!==false)await page.waitForFunction(()=>window.panel.wallState?.events&&window.panel.wallState?.forecast);await page.clock.runFor(50);return wall;
+};
+// Nothing is cut off, nothing is too small to hit. Returns the number of visible tasks.
+const checkWall=async(wall,singleScreen=true)=>{
+ await wall.page().evaluate(()=>document.fonts.ready);await wall.page().clock.runFor(400);
+ const seen=await wall.evaluate((r,single)=>{
+  const issues=[],visible=n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden',box=r.getBoundingClientRect();
+  if(box.left< -2||box.right>innerWidth+2||r.scrollWidth>r.clientWidth+2)issues.push('wider than the display');
+  for(const n of [r,...r.querySelectorAll('.wall-top,.wall-head,.wall-notes,.wall-body,.wall-main,.wall-side,.wall-person,.wall-tasks,.wall-foot')].filter(visible)){if(n.scrollWidth>n.clientWidth+2)issues.push(n.className+' too wide');if(single&&n.scrollHeight>n.clientHeight+2)issues.push(n.className+' too high '+n.scrollHeight+'/'+n.clientHeight+' '+n.innerText.slice(0,200))}
+  const tasks=[...r.querySelectorAll('.wall-task')].filter(visible);
+  for(const n of [...tasks,...[...r.querySelectorAll('.wall-exit,.wall-profile-switch,.wall-done')].filter(visible)]){const b=n.getBoundingClientRect();if(b.width<43.95||b.height<43.95)issues.push(n.className+' '+b.width+'x'+b.height);if(single&&(b.top< -2||b.bottom>innerHeight+2))issues.push(n.className+' off the screen')}
+  return {issues,tasks:tasks.length};
+ },singleScreen);
+ assert.deepEqual(seen.issues,[],JSON.stringify(wall.page().viewportSize()));return seen.tasks;
+};
+for(const lang of ['de','en'])await test(lang+' 0.92.1 household wall display: one page in every size',async()=>{
+ const page=await browser.newPage({viewport:{width:1536,height:864}}),tr=(a,b)=>lang==='de'?a:b;
+ try{
+  const wall=await householdWall(page,lang);assert.equal(await wall.getAttribute('data-wall-layout-view'),'household');
+  for(const [width,height,single] of [[3401,1111,true],[1536,864,true],[1440,900,true],[1024,768,true],[390,844,false],[320,640,false]]){await page.setViewportSize({width,height});assert.equal(await checkWall(wall,single),3,width+'x'+height);
+   if(!single){const foot=await page.locator('.wall-exit').boundingBox();assert.ok(foot.y+foot.height<=height,'the buttons stay in reach');assert.ok(await wall.evaluate(r=>r.scrollHeight>r.clientHeight))}
+   const heads=await page.evaluate(()=>['.wall-when','.wall-head-weather','.wall-season'].map(q=>window.panel.shadowRoot.querySelector('.wall '+q).getBoundingClientRect()).map(b=>({x:b.x,y:b.y,right:b.right,bottom:b.bottom})));assert.ok(heads[1].x>=heads[0].right-1,'time and weather side by side at '+width);if(width<950)assert.ok(heads[2].y>=heads[0].bottom-1,'the picture stands below at '+width);
+  }
+  await page.setViewportSize({width:1536,height:864});
+  // Everything once: the week, the weather, the event of the whole day, the dog.
+  const text=await wall.evaluate(r=>r.innerText);for(const word of [tr('19 von 33','19 of 33'),tr('6 von 11','6 of 11'),tr('2 von 2','2 of 2'),'Lindenau',tr('Urlaub','Vacation'),'Bella',tr('2 offen','2 open'),'35 min'])assert.equal(text.toLowerCase().split(word.toLowerCase()).length-1,1,word+' in '+text);
+  assert.deepEqual(await page.locator('.wall-quiet-item').allInnerTexts(),tr(['Essen noch offen','Einkaufsliste leer','Nichts überfällig','Für die Tiere nichts geplant'],['Meals still open','Shopping list is empty','Nothing overdue','Nothing planned for the pets']));
+  assert.equal(await page.locator('.wall-day-event').innerText().then(x=>x.replace(/\s+/g,' ')),tr('Urlaub Ganztägig','Vacation All day'));
+  await shoot(page,lang+'-wall-household');
+  // A hard frost: the numbers get longer, the three days still stand side by side.
+  await page.evaluate(()=>{const p=window.panel;window.mild=structuredClone(p.wallState.forecast);p.wallState.forecast=p.wallState.forecast.map(r=>({...r,temperature:-23,templow:-26}));p.render()});
+  const days=await page.locator('.wall-head-weather .wall-forecast-day').evaluateAll(list=>list.map(n=>Math.round(n.getBoundingClientRect().y)));assert.equal(days.length,3);assert.equal(new Set(days).size,1,'one line of days in the frost');await checkWall(wall,true);
+  await page.evaluate(()=>{const p=window.panel;p.wallState.forecast=window.mild;p.render()});
+  // The same page on a full day, for the README.
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+   const day=await browser.newPage({viewport:{width:1280,height:800}});
+   try{
+    await householdWall(day,lang);await day.clock.setSystemTime(new Date('2026-12-28T10:20:00'));
+    await day.evaluate(de=>{const p=window.panel,tr=(a,b)=>de?a:b;p.data.shopping=[['m',tr('Milch','Milk'),'2 l'],['a',tr('Äpfel','Apples'),'1 kg'],['b',tr('Brot','Bread'),'']].map(([id,name,quantity])=>({id,name,quantity,category:'other',done:false}));p.data.today_meals={items:[{id:'x',slot:'lunch',title:tr('Kürbissuppe','Pumpkin Soup')},{id:'y',slot:'dinner',title:tr('Pizza vom Blech','Homemade Pizza')}],total:2};p.render()},lang==='de');
+    await day.clock.runFor(61000);await shoot(day,lang+'-wall-household-day');
+   }finally{await day.close()}
+  }
+  // Contrast, names and roles, by day and in the dark design. The Tab key goes the way the eye goes.
+  await page.addScriptTag({path:fileURLToPath(new URL('../node_modules/axe-core/axe.min.js',import.meta.url))});
+  for(const theme of ['dark','light']){
+   await page.evaluate(theme=>{window.panel.setAttribute('data-theme',theme);window.panel.render()},theme);await page.clock.runFor(5000);
+   assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.filter(v=>!['document-title','html-has-lang'].includes(v.id)).map(v=>v.id+': '+v.nodes.slice(0,4).map(n=>JSON.stringify(n.target)).join(' '))),[],theme);
+  }
+  const order=await wall.evaluate(r=>[...r.querySelectorAll('button,select,a[href],[tabindex="0"]')].filter(n=>n.offsetParent&&!n.disabled).map(n=>n.classList.contains('wall-task')?'task':n.closest('.wall-foot')?'foot':n.closest('.wall-top')?'head':'more'));
+  assert.deepEqual([order.indexOf('task')>=0,order.lastIndexOf('task')<order.indexOf('foot'),order.at(-1)],[true,true,'foot'],order.join());
+  // One tap, one change. An error leaves the task open.
+  const toggles=()=>page.evaluate(()=>window.calls.filter(x=>x.payload?.action==='toggle').length);
+  await page.locator('.wall-task').first().click();await page.waitForFunction(()=>window.panel.data.rows.find(x=>x.id==='w1').done&&!window.panel.busy);assert.equal(await toggles(),1);
+  assert.equal(await page.locator('.wall-task').count(),2);await page.evaluate(()=>{window.wallFails=true});await page.locator('.wall-task').first().click();await page.waitForFunction(()=>window.calls.filter(x=>x.payload?.action==='toggle').length===2);await page.waitForFunction(()=>!window.panel.busy&&window.panel.data.rows.filter(x=>x.done).length===5,null,{timeout:3000}).catch(async()=>assert.fail(JSON.stringify(await page.evaluate(()=>({busy:window.panel.busy,rows:window.panel.data.rows.map(x=>x.id+x.done),note:window.panel.shadowRoot.querySelector('.notice')?.textContent})))));
+  // The clock, a new size and a redraw ask nobody again.
+  const before=await page.evaluate(()=>window.calls.length);await page.evaluate(()=>{for(let i=0;i<5;i++)window.panel.render()});await page.clock.runFor(30000);await page.setViewportSize({width:1280,height:800});await page.clock.runFor(1000);assert.deepEqual(await page.evaluate(n=>window.calls.slice(n).filter(x=>!x.type.endsWith('/access')).map(x=>x.type+' '+JSON.stringify(x.payload||'').slice(0,80)),before),[]);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: many people, long and equal names, missing times',async()=>{
+ const page=await browser.newPage({viewport:{width:1536,height:864}});
+ try{
+  const names=['Maximiliane-Charlotte Oberhauser','Konstantin','Konstantin','Bo','Ada','Ivo'],row=(id,name,person,minutes)=>({id,name,person,minutes,done:false,date:'2026-12-28'});
+  const rows=[...Array(20)].map((_,i)=>row('r'+i,'Aufgabe mit einem etwas längeren Namen '+i,'a',10)).concat(row('k','Donaudampfschifffahrtsgesellschaftskapitänsmütze aufhängen','b',null),row('k2','Müll','b',5),row('z','Blumen','c',5),row('z4','Blumen','d',5),row('z5','Blumen','e',5),row('z6','Blumen','f',5));
+  const wall=await householdWall(page,'de',{people:6,names,rows});
+  for(const [width,height] of [[1536,864],[1024,768],[390,844],[320,640]]){await page.setViewportSize({width,height});const wide=await wall.evaluate(r=>[r,...r.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.scrollWidth>n.clientWidth+2&&getComputedStyle(n).display!=='inline'&&!n.closest('svg,select,.wall-hear')).map(n=>n.className+n.textContent.slice(0,60)+n.scrollWidth+'/'+n.clientWidth));assert.deepEqual(wide,[],width+'')}
+  const heads=await page.locator('.wall-person-head').allInnerTexts();assert.equal(heads.length,6);assert.match(heads[0],/20 offen · 200 Min/);assert.doesNotMatch(heads[1],/Min/,'no sum when one time is unknown');assert.equal(heads.filter(x=>/Konstantin \(2\)/.test(x)).length,1);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: warnings, events and lists come and go',async()=>{
+ const page=await browser.newPage({viewport:{width:1536,height:864}});
+ try{
+  const wall=await householdWall(page,'de',{prefs:{warning_entities:['sensor.a']},data:{challenges:{mode:'standard',household:{points:19,target:33,goal_met:false},team:[],missions:[{id:'m',title:'Gemeinsam 33 Bücher lesen',scope:'shared',status:'active',current:19,target:33}],goals:[{id:'xp',current:19,target:33},{id:'tasks',current:0,target:0}]}}});
+  const warn={'sensor.a':{state:'3',attributes:{warning_1_level:3,warning_1_headline:'Schwere Sturmböen'}}};
+  await page.evaluate(x=>window.useStates(x),warn);const alert=page.locator('.wall-top [role=alert]:not(.is-calm *)').filter({hasText:'Sturm'});await alert.waitFor();assert.equal(await alert.count(),1);assert.equal(await page.locator('.wall-day-event').count(),1);assert.equal(await page.locator('.wall-notes').getByText('Bella').count(),1);
+  assert.ok((await page.locator('.wall-alerts:not(.is-calm)').boundingBox()).y<(await page.locator('.wall-notes').boundingBox()).y,'the warning stands first');
+  await page.evaluate(()=>window.useStates({}));await alert.waitFor({state:'detached'});assert.equal(await page.locator('.wall-day-event').count(),1);
+  assert.doesNotMatch(await wall.innerText(),/NaN|Infinity/);
+  // A list that fills up is a section again, and leaves the bottom line.
+  await page.evaluate(()=>{window.panel.data.shopping=[{id:'1',name:'Milch',quantity:'2 l',done:false}];window.panel.render()});assert.equal(await page.locator('.wall-body [data-wall-widget=shopping]').count(),1);assert.equal(await page.locator('.wall-quiet [data-wall-widget=shopping]').count(),0);
+  await page.evaluate(()=>{window.panel.data.shopping=[];window.panel.render()});assert.equal(await page.locator('.wall-quiet [data-wall-widget=shopping]').count(),1);
+  // A second event is a list, not a line.
+  await page.evaluate(()=>{const s=window.panel.wallState;s.events=[...s.events,{calendar:'calendar.home',summary:'Training',start:'2026-12-28T21:00:00+01:00',end:'2026-12-28T22:00:00+01:00'}];window.panel.render()});assert.equal(await page.locator('.wall-day-event').count(),0);assert.match(await page.locator('.wall-body [data-wall-widget=calendar]').innerText(),/Urlaub[\s\S]*Training/);
+  // Discreet mode never says what it is about.
+  await page.evaluate(()=>{window.panel.wallState.events.pop();window.panel.data.preferences.wall_accessibility={privacy:'discreet'};window.panel.render()});assert.doesNotMatch(await wall.evaluate(r=>r.outerHTML),/Urlaub/);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: own arrangements, backgrounds and plain displays keep their look',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'de'),view=()=>wall.getAttribute('data-wall-layout-view'),set=async prefs=>{await page.evaluate(x=>{Object.assign(window.panel.data.preferences,x);window.panel.render()},prefs);await wall.waitFor()};
+  assert.equal(await view(),'household');assert.equal(await page.locator('.wall-season').count(),1);
+  await set({wall_background:{mode:'gradient',gradient:'dawn'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);assert.equal(await page.locator('.wall-top .wall-exit').count(),1);
+  await set({wall_background:{mode:'theme'},wall_calendar_view:{mode:'calendar'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);
+  await set({wall_calendar_view:{mode:'cards'}});assert.equal(await view(),'household');
+  for(const access of [{eink:true},{contrast:true}]){await set({wall_accessibility:access});assert.equal(await view(),'household');assert.equal(await page.locator('.wall-season').count(),0)}
+  await set({wall_accessibility:{},wall_season:false});assert.equal(await page.locator('.wall-season').count(),0);assert.doesNotMatch(await page.locator('.wall-top').innerText(),/[❄🎄🍂🌸☀️]/u);
+  await set({wall_season:true,wall_clock:false});assert.equal(await page.locator('.wall-clock').count(),0);assert.equal(await page.locator('.wall-date').count(),1);await set({wall_weather:false,wall_date:false,wall_clock:true});assert.equal(await page.locator('.wall-head-weather').count(),0);assert.equal(await page.locator('.wall-clock').count(),1);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: behind the lock there is nothing to read',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'de');assert.match(await wall.innerText(),/Küche/);
+  await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={privacy:'locked'};window.panel.render()});await page.locator('.wall-identity-lock').waitFor();
+  assert.doesNotMatch(await wall.evaluate(r=>r.outerHTML),/Küche|Bella|Urlaub|Alex|wall-season|wall-foot|Lindenau/);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 all nine motifs on the wall display, by day and by night',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'de',{time:'12:00:00'});
+  const shown=()=>page.evaluate(()=>{const n=window.panel.shadowRoot.querySelector('.wall .wall-season');return n&&{key:n.dataset.wallMotif,light:n.dataset.wallLight,play:n.classList.contains('ah-play'),moving:n.getAnimations({subtree:true}).map(x=>x.animationName||x.transitionProperty+x.playState),height:Math.round(n.getBoundingClientRect().height),hidden:n.getAttribute('aria-hidden')}});
+  const first=await shown();assert.equal(first.key,'winter');assert.equal(first.play,true);assert.ok(first.moving.length>0);assert.ok(first.height>80);
+  await page.evaluate(()=>{for(let i=0;i<5;i++)window.panel.render()});await page.clock.runFor(4500);await page.evaluate(()=>window.panel.render());assert.equal((await shown()).play,false);
+  for(const [day,key] of [['2026-04-20','spring'],['2026-04-05','easter'],['2026-07-01','summer'],['2026-10-01','autumn'],['2026-10-31','halloween'],['2026-12-01','advent'],['2026-12-24','christmas'],['2026-12-31','newyear'],['2027-01-20','winter']])for(const night of [false,true]){
+   await page.evaluate(({day,night})=>{const p=window.panel;p.data.today=day;p.data.preferences.wall_night=night;p.data.preferences.wall_options={night_from:'00:00',night_to:'23:59'};p.render()},{day,night});const now=await shown();assert.equal(now?.key,key,day);assert.equal(now.light,night?'night':'day');assert.equal(now.hidden,'true');if(night)assert.deepEqual(now.moving,[],day);
+  }
+  // The dark design shows the home at night, whatever the clock says.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_night=false;p.setAttribute('data-theme','dark');p.render()});assert.equal((await shown()).light,'night');await page.evaluate(()=>{window.panel.setAttribute('data-theme','light')});
+  // Photo frame and reduced motion stop it at once.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_night=false;p.data.today='2026-07-01';p.render()});assert.equal((await shown()).play,true);await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('.wall .wall-season').getAnimations({subtree:true}).length,null,{timeout:500});
+  assert.equal(await wall.evaluate(r=>new Set([...r.querySelectorAll('[id]')].map(n=>n.id)).size===r.querySelectorAll('[id]').length),true);
+  assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });
 await browser.close();await new Promise(r=>server.close(r))}

@@ -1,11 +1,11 @@
-import {makeGrid} from './timetable-days.js?v=0.92.0';
-import {speech} from './flat-parts.js?v=0.92.0';
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0';
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0';
-import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.0';
-import {navIconSvg} from './design-system.js?v=0.92.0';
-import {holidayRegions} from './holiday-regions.js?v=0.92.0';
-import {startFirstSteps} from './first-steps.js?v=0.92.0';
+import {makeGrid} from './timetable-days.js?v=0.92.1';
+import {speech} from './flat-parts.js?v=0.92.1';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1';
+import {canMove,movingBlock,MOVING_APPS} from './moving-ui.js?v=0.92.1';
+import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.1';
+import {navIconSvg} from './design-system.js?v=0.92.1';
+import {holidayRegions} from './holiday-regions.js?v=0.92.1';
+import {startFirstSteps} from './first-steps.js?v=0.92.1';
 // Setup assistant: a few questions to tap, one per screen. The answers switch the areas on, a follow-up question
 // only appears when it fits, and an overview shows the result. Runs on its own tab ('setup') and never writes
 // anything before the last button.
@@ -262,10 +262,9 @@ function stepHome(p,t,s,box){
  for(const b of where.querySelectorAll('button')){const icon=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+HOMES.find(x=>x[0]===b.dataset.value)[3]+'"/></svg>';b.prepend(icon)}
  const list=el(p,'div',null,'setup-homes');for(const [id,de,en,sde,sen,path] of HOUSEHOLDS){const b=button(p,'',()=>{if(s.household!==id||s.fresh&&!s.chosen)chooseHousehold(s,id);s.chosen=true;if(s.home){step(p,s,1);return}for(const x of list.children)x.setAttribute('aria-pressed',String(x===b));where.classList.add('is-open');where.querySelector('button').focus({preventScroll:true});if(where.getBoundingClientRect().top<64)where.scrollIntoView({block:'center'})},'setup-home'),icon=el(p,'span'),copy=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';copy.append(el(p,'strong',t(de,en)),el(p,'small',t(sde,sen)));b.append(icon,copy);b.dataset.household=id;b.setAttribute('aria-pressed',String(s.household===id));list.append(b)}
  box.append(where,el(p,'h3',t('Wer wohnt dort?','Who lives there?'),'setup-who'),list);if(s.household)box.append(footer(p,t,s));
- const ways=el(p,'div',null,'setup-ways'),others=movingSources(p,()=>{if(p.tab==='setup'&&p.setupState===s&&s.at==='home'&&!s.moving)p.render()});
+ const ways=el(p,'div',null,'setup-ways');
  if(typeof p.startDemo==='function')ways.append(button(p,t('Erst die Demo ansehen','Try the Demo First'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
- // Only offered when another household app has left something to bring over.
- if(others.length){const b=button(p,t('Aus einer anderen App umziehen','Move from Another App'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',[...new Set(others.map(x=>x.app))].join(', ')),{translate:false}));b.lastChild.dataset.noI18n='';ways.append(b)}
+ if(canMove(p)){const b=button(p,t('Aus einer anderen App umziehen','Move from Another App'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',MOVING_APPS),{translate:false}));b.lastChild.dataset.noI18n='';ways.append(b)}
  if(ways.children.length)box.append(ways);
 }
 function stepPeople(p,t,s,box){
@@ -279,8 +278,11 @@ function stepPeople(p,t,s,box){
   if(why){problem.textContent=why;problem.hidden=false;p.shadowRoot.querySelector('.setup-add input')?.focus({preventScroll:true});return false}
   if(one)for(const x of s.people)x.on=false;s.people.push({key:'n:'+uid(),name,entity:'',on:true});s.extra='';return true;
  };
- const foot=footer(p,t,s,{next:()=>{if(!take())return;if(!peopleFit(s))return p.render();step(p,s,1)},skip:()=>take()});
- const check=()=>{for(const draw of redraw)draw();foot.querySelector('.setup-next').disabled=s.busy||!s.extra.trim()&&!peopleFit(s)};
+ // Without a name there is nothing to go on with. The page says what is missing, right at the field, and leads there.
+ const lead=()=>{const twice=s.extra.trim()?null:sameName(s)[0],field=twice?[...p.shadowRoot.querySelectorAll('.setup-twice')].find(n=>!n.hidden)?.querySelector('input'):p.shadowRoot.querySelector('.setup-add input');need.classList.add('is-asked');field?.focus()};
+ const foot=footer(p,t,s,{next:()=>{if(!take())return;if(!peopleFit(s)){check();lead();return}step(p,s,1)},skip:()=>take()});
+ const need=el(p,'p',one?s.people.length?t('Wähle deinen Namen aus oder trag ihn hier ein.','Choose your name or enter it here.'):t('Trag zuerst deinen Namen ein.','Enter your name first.'):s.people.length?t('Wähle oben jemanden aus oder trag hier einen Namen ein.','Choose somebody above or enter a name here.'):t('Trag zuerst deinen Namen ein und tippe auf „Hinzufügen“.','Enter your name first, then tap “Add”.'),'setup-need');need.id='setup-need';need.setAttribute('role','status');
+ const check=()=>{for(const draw of redraw)draw();const typed=!!s.extra.trim(),ready=typed||peopleFit(s),skip=foot.querySelector('.setup-skip');need.hidden=typed||active(s).length>0;if(skip)skip.hidden=!ready};
  for(const person of s.people){
   const row=el(p,'div',null,'setup-person'),extra=el(p,'div',null,'setup-person-more'),kid=button(p,t('Kind','Child'),()=>{person.kid=!person.kid;if(person.kid&&person.helps===undefined)person.helps=true;if(person.kid&&s.fresh&&!s.fun){s.fun=true;s.modules.fun=true}p.render()},'setup-kid');
   kid.setAttribute('aria-label',t('Kind','Child')+': '+person.name);
@@ -300,7 +302,7 @@ function stepPeople(p,t,s,box){
  const add=el(p,'form',null,'setup-add');const input=el(p,'input');input.placeholder=s.people.length&&!one?t('Weitere Person','Another Person'):t('Dein Name','Your Name');input.maxLength=60;input.value=s.extra;input.setAttribute('aria-label',t('Name','Name'));input.addEventListener('input',()=>{s.extra=input.value;problem.hidden=true;check()});
  const plus=el(p,'button',t('Hinzufügen','Add'));plus.type='submit';plus.hidden=one;
  add.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!s.extra.trim()||!take())return;if(one){step(p,s,1);return}p.render();p.shadowRoot.querySelector('.setup-add input')?.focus({preventScroll:true})});
- add.append(input,plus);const more=el(p,'div',null,'setup-part');more.append(add,problem,el(p,'p',t('Ein Name erstellt keinen Home-Assistant-Zugang.','A name does not create a Home Assistant account.'),'setup-hint'));box.append(more);
+ add.append(input,plus);const more=el(p,'div',null,'setup-part');input.setAttribute('aria-describedby','setup-need');more.append(add,problem,need,el(p,'p',t('Ein Name erstellt keinen Home-Assistant-Zugang.','A name does not create a Home Assistant account.'),'setup-hint'));box.append(more);
  if(kids(s).length){const fun=el(p,'div',null,'setup-list setup-fun');fun.append(toggleRow(p,{title:t('Punkte und Belohnungen','Points and Rewards'),subtitle:t('Für erledigte Aufgaben, zum Beispiel ein Filmabend','For finished tasks, a film night for example'),checked:!!s.modules.fun,onChange:v=>{s.modules.fun=v}}));box.append(fun)}
  box.append(foot);check();
 }
@@ -611,7 +613,9 @@ const SETUP_CSS=`
 :host main :is(.setup-home[aria-pressed=true]>span:first-child){background:var(--surface)}
 :host main .setup-list{display:grid;border-top:1px solid var(--tile-hairline,var(--line))}
 :host main .setup-list[hidden]{display:none}
-:host main .setup-hint[hidden]{display:none!important}
+:host main .setup-hint[hidden],:host main .setup-need[hidden],:host main .setup-skip[hidden]{display:none!important}
+:host main .setup-need:not(#x#y){margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+:host main .setup-need.is-asked:not(#x#y){font-weight:600}
 :host main .setup-person{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;border-bottom:1px solid var(--tile-hairline,var(--line))}
 :host main .setup-person .setup-toggle{grid-column:1/-1;grid-row:1;min-height:64px}
 :host main .setup-kid:not(#x#y){grid-column:1/-1;grid-row:1;justify-self:end;margin-inline-end:62px!important;z-index:1}

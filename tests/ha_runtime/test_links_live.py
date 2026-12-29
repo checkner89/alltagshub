@@ -117,7 +117,7 @@ async def test_medicines_help_and_goodbye():
         await tal.do('otto','connected',action='share_save',link=lid,share={'kind':'help','person':'otto','to':[peer(tal,lid)]})
         tal.hass.states.async_set('event.bed','2026-01-01T00:00:00'); await tal.do('otto','care',action='alarm_save',alarm={'run':[],'buttons':{'otto':{'entities':['event.bed'],'contacts':[]}}})
         await until(lambda:any(x['kind']=='help' for x in berg.rt['links']['links'][lid]['inbox'].values()),'help share')
-        tal.hass.states.async_set('event.bed','2026-01-01T00:00:01'); await until(lambda:bell and berg.pushes['alex'],'bell'); assert events==[{'person':'Otto','household':'Tal','connected':True}]
+        tal.hass.states.async_set('event.bed','2026-01-01T00:00:01'); await until(lambda:bell and berg.pushes['alex'] and events,'bell'); assert events==[{'person':'Otto','household':'Tal','connected':True}]
         assert bell[0].data['entity_id']==['script.bell'] or bell[0].data['entity_id']=='script.bell'
         await until(lambda:tal.rt['care']['help']['otto']['far'][0]['state']=='got','confirmed'); assert tal.rt['care']['help']['otto']['far'][0]['to']==['Alex']
         await until(lambda:berg.hass.states.get('binary_sensor.alltagshub_help_call') and berg.hass.states.get('binary_sensor.alltagshub_help_call').state=='on','sensor')

@@ -1,9 +1,9 @@
 // Where the trip goes: a small map, the way there in the map app of your choice, and looking up an address.
 // The pictures come through Home Assistant itself (its own map service since 2026.12), so no device asks a map service.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {label,own} from './flat-cards.js?v=0.92.0';
-import {uiLanguage} from './i18n.js?v=0.92.0';
-import {distance,distanceUnit} from './units.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {label,own} from './flat-cards.js?v=0.92.1';
+import {uiLanguage} from './i18n.js?v=0.92.1';
+import {distance,distanceUnit} from './units.js?v=0.92.1';
 
 const SIZE=256,MIN=3,MAX=18,START=15;
 const PIN='<svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1Z"/><circle cx="16" cy="15.5" r="5.6"/></svg>';
@@ -27,6 +27,16 @@ export function routes(p,t,x,{home=false}={}){
  const all=[['google','Google Maps','https://www.google.com/maps/dir/?api=1&destination='+q+(google?'&travelmode='+google:'')],['apple',t('Apple Karten','Apple Maps'),'https://maps.apple.com/?daddr='+q+(apple?'&dirflg='+apple:'')]];
  if(/iPhone|iPad|Macintosh/.test(p.ownerDocument.defaultView.navigator.userAgent))all.reverse();
  if(!['train','plane'].includes(x.transport))all.push(['waze','Waze','https://waze.com/ul?'+(home||x.geo&&spot===x.geo.join(',')?'ll=':'q=')+q+'&navigate=yes']);return all;
+}
+const APP='alltagshub:map-app:v1';
+const chosen=()=>{try{return globalThis.localStorage?.getItem(APP)||''}catch{return ''}},choose=id=>{try{globalThis.localStorage?.setItem(APP,id)}catch{}};
+/** The map app of this device first. */
+export const byChoice=ways=>{const id=chosen();return [...ways.filter(w=>w[0]===id),...ways.filter(w=>w[0]!==id)]};
+/** One button for the way, the other apps behind it. Whoever takes another one gets that one first from then on. */
+export function routeBox(p,t,ways){
+ const [first,...rest]=byChoice(ways);if(!first)return null;const g=el(p,'div',null,'trip-routes');g.setAttribute('role','group');label(g,t('Route starten','Start the Route'));g.append(routeLink(p,first,t,'is-main'));
+ if(rest.length){const box=el(p,'details',null,'row-more look-pick trip-maps'),list=el(p,'div',null,'row-more-list');box.append(el(p,'summary',t('Andere Karten-App','Another Map App')),list);for(const w of rest){const a=routeLink(p,w,t);a.className='';a.addEventListener('click',()=>{choose(w[0]);p.ownerDocument.defaultView.setTimeout(()=>{if(p.isConnected&&!p.activeDialog)p.render()},0)});list.append(a)}g.append(box)}
+ return g;
 }
 /** Home, every place in order, and home again. */
 export function wholeRoute(p,places,transport){

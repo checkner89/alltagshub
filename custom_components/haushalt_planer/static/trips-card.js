@@ -1,9 +1,9 @@
 // Trips and packing lists on the start page, the wall display and the child view. The page itself is in trips-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
-import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.0';
-import {nextLeg,routeLink} from './trip-map.js?v=0.92.0';
-import {itemName} from './trips-words.js?v=0.92.0';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.92.1';
+import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.1';
+import {nextLeg,routeBox} from './trip-map.js?v=0.92.1';
+import {itemName} from './trips-words.js?v=0.92.1';
 
 const DAY=864e5,day=x=>Date.parse(x+'T12:00:00Z');
 export const tripsOn=p=>flatOn(p,'trips');
@@ -25,19 +25,22 @@ export function bar(p,t,done,all){
 export function nameLine(p,t,item,qty=item.qty){const n=el(p,'span');if(qty>1)n.append(qty+' × ');n.append(itemName(t,item));return item.text?own(n):n}
 export function checkRow(p,t,trip,item,{extra=()=>({}),who=true,off=false}={}){
  const l=el(p,'label',null,'trip-check'),box=el(p,'input'),copy=el(p,'span',null,'trip-name');box.type='checkbox';box.checked=!!item.done;box.disabled=off;box.dataset.tripItem=item.id;box.dataset.wallFocus='trip-'+item.id;
- box.addEventListener('change',e=>{e.stopPropagation();tick(p,t,trip,[item.id],box.checked,extra())});copy.append(nameLine(p,t,item));if(who&&item.person)copy.append(own(el(p,'small',personName(p,item.person))));l.classList.toggle('is-done',!!item.done);l.append(box,copy);return l;
+ box.addEventListener('change',e=>{e.stopPropagation();tick(p,t,trip,[item.id],box.checked,extra())});copy.append(nameLine(p,t,item));if(who&&(item.person||item.taker))copy.append(own(el(p,'small',personName(p,item.person||item.taker))));l.classList.toggle('is-done',!!item.done);l.append(box,copy);return l;
 }
-const mine=(p,x)=>{const me=p.data.self_person;return beforeLeaving(x).filter(i=>!me||!x.people.includes(me)||i.person===me||!i.person)};
+const mine=(p,x)=>{const me=p.data.self_person;return beforeLeaving(x).filter(i=>!me||!x.people.includes(me)||i.person===me||!i.person&&(!i.taker||i.taker===me))};
+/** Packing, preparations and leaving are counted apart. */
+export const counted=x=>[['pack','Packen','Packing'],['before','Vorbereitung','Preparation'],['leave','Abfahrt','Leaving']].map(([id,de,en])=>{const all=x.items.filter(i=>i.phase===id);return {id,de,en,done:all.filter(i=>i.done).length,all:all.length}}).filter(y=>y.all);
+export function countLine(p,t,parts){const n=el(p,'small',null,'trip-counts');for(const y of parts)n.append(el(p,'span',t(y.de,y.en)+' '+y.done+' / '+y.all));return n}
 export function tripWidget(p,t,size,s,{metric,empty,button:btn}){
  const all=coming(p),x=all[0],go=start=>()=>{if(p.busy||p.activeDialog)return;if(start)p.flatStart=start;p.tab='trips';p.render()};
  if(!x)return [empty(t('Keine Reise geplant','No trip planned')),btn(t('Reise planen','Plan a Trip'),go('add'))];
  if(size==='s')return [under(p,x)?metric(1-daysTo(p,x),t('Tag unterwegs','day on the way')):metric(daysTo(p,x),t('Tage bis zur Reise','days until the trip'))];
  const list=mine(p,x),done=list.filter(i=>i.done).length,open=list.filter(i=>!i.done),box=el(p,'div',null,'care-card flat-card trip-card'),limit=size==='m'?3:s.limit||8;
- box.append(own(el(p,'p',x.title,'flat-sum')),el(p,'small',tripWhen(p,t,x)+' · '+done+' '+t('von','of')+' '+list.length+' '+t('erledigt','done')),bar(p,t,done,list.length));
+ box.append(own(el(p,'p',x.title,'flat-sum')),el(p,'small',tripWhen(p,t,x)),bar(p,t,done,list.length),countLine(p,t,counted({items:list})));
  for(const i of open.slice(0,limit))box.append(checkRow(p,t,x,i,{who:!p.data.self_person}));if(open.length>limit)box.append(el(p,'small','+ '+(open.length-limit)+' '+t('weitere','more')));
  // What has to be paid within a week, and on the days they travel the way there.
  const due=(x.pays||[]).find(y=>!y.paid&&y.due&&day(y.due)-day(p.data.today)<=7*DAY);if(due)box.append(el(p,'small',(due.due<p.data.today?t('Zahlung überfällig seit ','Payment overdue since '):t('Zahlung fällig am ','Payment due on '))+displayDate(due.due)+': '+money(p,due.cents),'trip-due'));
- const go_=nextLeg(p,t,x);if(go_?.leg.day===p.data.today){const n=el(p,'div',null,'trip-routes');for(const [i,w] of go_.ways.entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(n.childElementCount)box.append(n)}
+ const go_=nextLeg(p,t,x);if(go_?.leg.day===p.data.today){const n=routeBox(p,t,go_.ways);if(n)box.append(n)}
  if(!open.length&&list.length)box.append(el(p,'p',t('Alles gepackt. Gute Reise!','All packed. Have a good trip!'),'caption'));return [box];
 }
 export function tripWall(p,t,{allowed=()=>false,extra=()=>({})}={}){

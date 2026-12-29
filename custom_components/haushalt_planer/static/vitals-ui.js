@@ -1,15 +1,15 @@
 // The page for blood sugar, blood pressure and pulse: enter a value, the plan of today, hints, history, import and report.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0';
-import {label,now,own,ownChoices,plus} from './flat-cards.js?v=0.92.0';
-import {emptyBox,face,flatPage,menu,removeButton,speech} from './flat-parts.js?v=0.92.0';
-import {serverMessage} from './server-messages.js?v=0.92.0';
-import {offlineNote} from './own-page.js?v=0.92.0';
-import {uiLanguage} from './i18n.js?v=0.92.0';
-import {STEP,TAGS,dropVitals,hintBox,hints,keepFresh,kindName,levelMark,loadVitals,nowTiles,planRow,quickForm,readValues,sendVitals,store,sugarNumber,sugarUnit,tagName,typing,valueFields,valueText,vitalsOn,whenRead} from './vitals-card.js?v=0.92.0';
-import {perDay,pressurePerDay,vitalChart} from './vitals-chart.js?v=0.92.0';
-import {batches,readValues as readFile} from './vitals-import.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.92.1';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1';
+import {label,now,own,ownChoices,plus} from './flat-cards.js?v=0.92.1';
+import {emptyBox,face,flatPage,menu,removeButton,speech} from './flat-parts.js?v=0.92.1';
+import {serverMessage} from './server-messages.js?v=0.92.1';
+import {offlineNote} from './own-page.js?v=0.92.1';
+import {uiLanguage} from './i18n.js?v=0.92.1';
+import {STEP,TAGS,dropVitals,hintBox,hints,keepFresh,kindName,levelMark,loadVitals,nowTiles,planRow,quickForm,readValues,sendVitals,store,sugarNumber,sugarUnit,tagName,typing,valueFields,valueText,vitalsOn,whenRead} from './vitals-card.js?v=0.92.1';
+import {perDay,pressurePerDay,vitalChart} from './vitals-chart.js?v=0.92.1';
+import {batches,readValues as readFile} from './vitals-import.js?v=0.92.1';
 
 const flip=(list,v)=>list.includes(v)?list.filter(x=>x!==v):[...list,v],names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entityName=(p,id)=>String(p.hass?.states?.[id]?.attributes?.friendly_name||id);

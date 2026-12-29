@@ -5695,13 +5695,9 @@ Bring Over Now	Reprendre maintenant	Nu overnemen
 Brought over	Repris	Overgenomen
 Everything was already here.	Tout était déjà là.	Alles was er al.
 Switch the tasks off in the other app so nobody is reminded twice.	Désactive les tâches dans l'autre application pour que personne ne reçoive deux rappels.	Zet de taken in de andere app uit, zodat niemand dubbel wordt herinnerd.
-Looking for other apps …	Recherche d'autres applications …	Andere apps zoeken …
-Nothing found. KidsChores, ChoreOps and Family Hub are supported while they are set up in this Home Assistant.	Rien trouvé. KidsChores, ChoreOps et Family Hub sont pris en charge tant qu'ils sont configurés dans ce Home Assistant.	Niets gevonden. KidsChores, ChoreOps en Family Hub worden ondersteund zolang ze in deze Home Assistant zijn ingesteld.
-Take people, tasks, points and rewards with you. You see a preview first.	Emporte personnes, tâches, points et récompenses. Tu vois d'abord un aperçu.	Neem personen, taken, punten en beloningen mee. Je ziet eerst een voorbeeld.
 Reading …	Lecture …	Lezen …
 The other app has too much data.	L'autre application contient trop de données.	De andere app heeft te veel gegevens.
 The data of the other app cannot be read.	Les données de l'autre application sont illisibles.	De gegevens van de andere app zijn niet leesbaar.
-The data of the other app is no longer there.	Les données de l'autre application ne sont plus là.	De gegevens van de andere app zijn er niet meer.
 The other app has changed its data. Please check again.	L'autre application a modifié ses données. Vérifie encore une fois.	De andere app heeft de gegevens gewijzigd. Controleer het nog eens.
 Please assign each person only once.	N'attribue chaque personne qu'une seule fois.	Koppel elke persoon maar één keer.
 Only administrators can bring data over.	Seuls les administrateurs peuvent reprendre des données.	Alleen beheerders kunnen gegevens overnemen.
@@ -7597,7 +7593,6 @@ There is nothing there that fits here.	Il n’y a rien là-bas qui convienne ici
 Today’s appointments are over.	Les rendez-vous d’aujourd’hui sont terminés.	De afspraken van vandaag zijn voorbij.
 Sign in at account.apple.com and open “App-Specific Passwords”. Create one there, for example named Home Assistant.	Connecte-toi sur account.apple.com et ouvre « Mots de passe pour application ». Crées-en un, par exemple nommé Home Assistant.	Log in op account.apple.com en open ‘App-specifieke wachtwoorden’. Maak er daar een aan, bijvoorbeeld met de naam Home Assistant.
 Add the integration “CalDAV” in Home Assistant. Address: https://caldav.icloud.com. User name: the email address of your Apple Account. Password: the one you just created.	Ajoute l’intégration « CalDAV » dans Home Assistant. Adresse : https://caldav.icloud.com. Nom d’utilisateur : l’adresse e-mail de ton compte Apple. Mot de passe : celui que tu viens de créer.	Voeg in Home Assistant de integratie ‘CalDAV’ toe. Adres: https://caldav.icloud.com. Gebruikersnaam: het e-mailadres van je Apple Account. Wachtwoord: het wachtwoord dat je net hebt gemaakt.
-Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well.	Choisis ensuite les calendriers ici. Les nouveaux rendez-vous apparaissent alors aussi sur iPhone, iPad et Mac.	Kies daarna hier de agenda’s. Nieuwe afspraken verschijnen dan ook op iPhone, iPad en Mac.
 Add the integration “Google Calendar” in Home Assistant. Home Assistant guides you through signing in.	Ajoute l’intégration « Google Agenda » dans Home Assistant. Home Assistant te guide pour la connexion.	Voeg in Home Assistant de integratie ‘Google Agenda’ toe. Home Assistant helpt je bij het inloggen.
 To add events, the integration needs “Read and write” access. You find it in its options.	Pour ajouter des rendez-vous, l’intégration a besoin de l’accès « Lecture et écriture ». Tu le trouves dans ses options.	Om afspraken toe te voegen heeft de integratie toegang ‘Lezen en schrijven’ nodig. Je vindt dit bij de opties.
 Then choose the calendars here.	Choisis ensuite les calendriers ici.	Kies daarna hier de agenda’s.
@@ -7610,9 +7605,6 @@ Add in Home Assistant	Ajouter dans Home Assistant	Toevoegen in Home Assistant
 Apple Calendar (iCloud)	Calendrier Apple (iCloud)	Apple Agenda (iCloud)
 Google Calendar	Google Agenda	Google Agenda
 Without Apple and Google	Sans Apple ni Google	Zonder Apple en Google
-People are invited to this event. Change it in your calendar app so everyone is told.	Des personnes sont invitées à ce rendez-vous. Modifie-le dans ton app de calendrier pour que tout le monde soit prévenu.	Voor deze afspraak zijn mensen uitgenodigd. Wijzig hem in je agenda-app, zodat iedereen het weet.
-This event repeats. Change series in your calendar app.	Ce rendez-vous se répète. Modifie les séries dans ton app de calendrier.	Deze afspraak wordt herhaald. Reeksen wijzig je in je agenda-app.
-This event repeats. Change series in your calendar app, for example in Apple Calendar.	Ce rendez-vous se répète. Modifie les séries dans ton app de calendrier, par exemple Calendrier d’Apple.	Deze afspraak wordt herhaald. Reeksen wijzig je in je agenda-app, bijvoorbeeld in Apple Agenda.
 You can only view this calendar here. Change the event where it comes from.	Tu peux seulement consulter ce calendrier ici. Modifie le rendez-vous là d’où il vient.	Deze agenda kun je hier alleen bekijken. Wijzig de afspraak waar hij vandaan komt.
 Open event:	Ouvrir le rendez-vous :	Afspraak openen:
 Connect Apple, Google or Another Calendar	Connecter Apple, Google ou un autre calendrier	Apple, Google of een andere agenda verbinden
@@ -8527,7 +8519,7 @@ Plan the next trip	Planifier le prochain voyage	De volgende reis plannen
 The packing list for everyone is ready in a minute.	La liste pour tout le monde est prête en une minute.	De paklijst voor iedereen staat in een minuut klaar.
 Where to, who comes along and what has to be packed?	Où, avec qui et quoi emporter ?	Waarheen, wie gaat mee en wat moet er in de koffer?
 Say what you are up to. The packing list then builds itself for every person.	Indique ce que vous prévoyez. La liste se crée alors toute seule pour chacun.	Zeg wat jullie gaan doen. De paklijst ontstaat dan vanzelf voor iedereen.
-"Before" and "Leaving" show what has to be done at home.	« Avant » et « Départ » montrent ce qu’il faut faire à la maison.	Onder „Vooraf” en „Vertrek” staat wat er thuis moet gebeuren.
+"Preparation" and "Leaving" show what has to be done at home.	« Préparation » et « Départ » montrent ce qu’il faut faire à la maison.	Onder „Voorbereiding” en „Vertrek” staat wat er thuis moet gebeuren.
 You can use the finished list again for the next trip.	Tu peux réutiliser la liste pour le prochain voyage.	De lijst kun je voor de volgende reis opnieuw gebruiken.
 Blood sugar, blood pressure and pulse, private for each person.	Glycémie, tension et pouls, en privé pour chacun.	Bloedsuiker, bloeddruk en hartslag, privé per persoon.
 Enter a value. If it is too low or too high, you see at once what to do.	Saisis une valeur. Si elle est trop basse ou trop haute, tu vois tout de suite quoi faire.	Voer een waarde in. Is die te laag of te hoog, dan zie je meteen wat je moet doen.
@@ -8554,7 +8546,7 @@ Health readings are switched off.	Les valeurs de santé sont désactivées.	Gezo
 Trip not found.	Voyage introuvable.	Reis niet gevonden.
 This trip is already over.	Ce voyage est déjà terminé.	Deze reis is al voorbij.
 How do I make a packing list?	Comment faire une liste de bagages ?	Hoe maak ik een paklijst?
-Open Trips & Packing Lists and tap + Trip. Enter the dates, who comes along and what you are up to. Alltagshub suggests what every person needs. A trip from the calendar, a to-do list of Home Assistant or an earlier trip works as a start, too.	Ouvre Voyages et bagages et touche + Voyage. Indique les dates, qui vient et ce que vous prévoyez. Alltagshub propose ce qu’il faut à chacun. Un voyage du calendrier, une liste de tâches de Home Assistant ou un ancien voyage peut aussi servir de départ.	Open Reizen & paklijsten en tik op + Reis. Vul de data in, wie er meegaat en wat jullie gaan doen. Alltagshub stelt voor wat iedereen nodig heeft. Een reis uit de agenda, een takenlijst van Home Assistant of een eerdere reis kan ook als begin dienen.
+Open Trips & Packing Lists and tap + Trip. A name or place, the days and who comes along are enough. Alltagshub suggests what every person needs. A trip from the calendar, a to-do list of Home Assistant or an earlier trip works as a start, too.	Ouvre Voyages et bagages et touche + Voyage. Un nom ou un lieu, les dates et les participants suffisent. Alltagshub propose ce qu’il faut à chacun. Un voyage du calendrier, une liste de tâches de Home Assistant ou un ancien voyage peut aussi servir de départ.	Open Reizen & paklijsten en tik op + Reis. Een naam of plaats, de dagen en wie er meegaat is genoeg. Alltagshub stelt voor wat iedereen nodig heeft. Een reis uit de agenda, een takenlijst van Home Assistant of een eerdere reis kan ook als begin dienen.
 How do I record blood sugar or blood pressure?	Comment noter la glycémie ou la tension ?	Hoe noteer ik bloedsuiker of bloeddruk?
 Start a diary under Health Readings, choose who it is for and what you want to record. Then tap + Value. When a value is too low or too high, Alltagshub shows what to do. It does not replace medical advice.	Commence un journal sous Valeurs de santé, choisis pour qui et ce que tu veux noter. Touche ensuite + Valeur. Quand une valeur est trop basse ou trop haute, Alltagshub montre quoi faire. Cela ne remplace pas un avis médical.	Begin een dagboek onder Gezondheidswaarden, kies voor wie het is en wat je wilt bijhouden. Tik daarna op + Waarde. Is een waarde te laag of te hoog, dan laat Alltagshub zien wat je moet doen. Het vervangt geen medisch advies.
 How do my values get into Alltagshub by themselves?	Comment mes valeurs arrivent-elles toutes seules dans Alltagshub ?	Hoe komen mijn waarden vanzelf in Alltagshub?
@@ -9205,3 +9197,233 @@ This picture cannot be read. A PNG or JPEG works best.	Impossible de lire cette 
 The picture cannot be read or is too large.	L’image est illisible ou trop grande.	De afbeelding kan niet worden gelezen of is te groot.
 No more pictures fit. Remove one first.	Il n’y a plus de place pour d’autres images. Supprimes-en une d’abord.	Er passen geen afbeeldingen meer bij. Verwijder er eerst een.
 Pictures for Your Supermarkets	Images de vos supermarchés	Afbeeldingen voor jullie supermarkten
+The scanner could not be loaded. Please try again.	Le scanner n’a pas pu être chargé. Veuillez réessayer.	De scanner kon niet worden geladen. Probeer het opnieuw.
+Open or Share	Ouvrir ou partager	Openen of delen
+Invoice	Facture	Factuur
+Contact & Support	Contact et soutien	Contact en steun
+Hold the barcode in front of the camera.	Placez le code-barres devant la caméra.	Houd de streepjescode voor de camera.
+This is not the barcode of a product.	Ce n’est pas le code-barres d’un produit.	Dit is geen streepjescode van een product.
+Type the Number	Saisir le numéro	Nummer typen
+The camera cannot be opened. Allow access, take a photo or type the number.	Impossible d’ouvrir la caméra. Autorisez l’accès, prenez une photo ou saisissez le numéro.	De camera kan niet worden geopend. Sta toegang toe, maak een foto of typ het nummer.
+No barcode could be read on the photo. Keep it straight, in focus and as large as possible.	Aucun code-barres n’a pu être lu sur la photo. Tenez-le droit, net et le plus grand possible.	Op de foto was geen streepjescode te lezen. Houd hem recht, scherp en zo groot mogelijk in beeld.
+New to you. Enter the name, next time Alltagshub knows the product.	Nouveau pour vous. Saisissez le nom, la prochaine fois Alltagshub connaîtra le produit.	Nieuw voor jullie. Vul de naam in, de volgende keer kent Alltagshub het product.
+Not reachable right now. Enter the name yourself.	Injoignable pour le moment. Saisissez le nom vous-même.	Nu niet bereikbaar. Vul de naam zelf in.
+The database does not know this product. Enter the name yourself.	La base de données ne connaît pas ce produit. Saisissez le nom vous-même.	De database kent dit product niet. Vul de naam zelf in.
+Please enter an amount, for example 500.	Veuillez saisir une quantité, par exemple 500.	Vul een hoeveelheid in, bijvoorbeeld 500.
+This number is not right. There are 8 to 14 digits below the barcode.	Ce numéro est incorrect. Il y a 8 à 14 chiffres sous le code-barres.	Dit nummer klopt niet. Onder de streepjescode staan 8 tot 14 cijfers.
+Put away:	Rangé :	Opgeborgen:
+Hold the barcode in front of the camera, it is recognised by itself.	Placez le code-barres devant la caméra, il est reconnu tout seul.	Houd de streepjescode voor de camera, hij wordt vanzelf herkend.
+Open Scanner	Ouvrir le scanner	Scanner openen
+For the camera the browser needs a secure address with https. A photo or the number always works.	Pour la caméra, le navigateur a besoin d’une adresse sécurisée en https. Une photo ou le numéro fonctionne toujours.	Voor de camera heeft de browser een veilig adres met https nodig. Een foto of het nummer werkt altijd.
+Number below the code	Numéro sous le code	Nummer onder de code
+Take a Photo Instead	Prendre plutôt une photo	Liever een foto maken
+You do not know this product yet. Should Alltagshub look it up online?	Vous ne connaissez pas encore ce produit. Alltagshub doit-il le chercher en ligne ?	Dit product kennen jullie nog niet. Zal Alltagshub het online opzoeken?
+Only the number goes to Open Food Facts and its sister sites for toiletries, pet food and household goods. Your Home Assistant asks, and its internet address is visible in the process. Alltagshub does not ask again on this device.	Seul le numéro est envoyé à Open Food Facts et à ses sites frères pour l’hygiène, les aliments pour animaux et la maison. C’est votre Home Assistant qui demande, son adresse internet est alors visible. Alltagshub ne repose pas la question sur cet appareil.	Alleen het nummer gaat naar Open Food Facts en de zustersites voor verzorging, diervoer en huishouden. Je Home Assistant vraagt het op, daarbij is zijn internetadres zichtbaar. Alltagshub vraagt dit op dit apparaat niet opnieuw.
+Looking it up …	Recherche en cours …	Wordt opgezocht …
+How many packs?	Combien de paquets ?	Hoeveel verpakkingen?
+Contents per pack	Contenu par paquet	Inhoud per verpakking
+You already have:	Vous avez déjà :	Hebben jullie al:
+It is on the list already.	C’est déjà sur la liste.	Het staat al op de lijst.
+What is it?	Qu’est-ce que c’est ?	Wat is het?
+Where is it kept?	Où est-ce rangé ?	Waar staat het?
+Best before (optional)	À consommer avant (facultatif)	Houdbaar tot (vrijwillig)
+Details from	Informations de	Gegevens van
+Look It Up	Rechercher	Opzoeken
+Put Away	Ranger	Opbergen
+Enter It Myself	Saisir moi-même	Zelf invullen
+Another Product	Un autre produit	Ander product
+Ask a question, report a bug, support it if you like	Poser une question, signaler un bug, soutenir si vous le souhaitez	Vraag stellen, fout melden, vrijwillig steunen
+By Invoice	Sur facture	Op factuur
+Automatic Debit	Prélèvement automatique	Automatische incasso
+Card	Carte	Kaart
+Cash	Espèces	Contant
+This PDF is too large. 2.5 MB are possible.	Ce PDF est trop volumineux. 2,5 Mo au maximum.	Deze pdf is te groot. 2,5 MB is mogelijk.
+This file could not be read. Photos and PDF are possible.	Ce fichier n’a pas pu être lu. Photos et PDF sont possibles.	Dit bestand kon niet worden gelezen. Foto’s en pdf zijn mogelijk.
+Upload Invoice	Ajouter la facture	Factuur uploaden
+Photo or PDF. Alltagshub reads the amount and the date, and you check them. Only the adults of the household can open the file.	Photo ou PDF. Alltagshub lit le montant et la date, vous vérifiez. Seuls les adultes du foyer peuvent ouvrir le fichier.	Foto of pdf. Alltagshub leest het bedrag en de datum, jij controleert ze. Alleen de volwassenen van het huishouden kunnen het bestand openen.
+Read. Please check the amount and the date.	Lu. Vérifiez le montant et la date.	Gelezen. Controleer het bedrag en de datum.
+The amount is in another currency:	Le montant est dans une autre devise :	Het bedrag is in een andere valuta:
+Please enter it converted.	Veuillez le saisir converti.	Vul het omgerekend in.
+Attached. Alltagshub could not read the amount for sure, please enter it.	Joint. Alltagshub n’a pas pu lire le montant avec certitude, veuillez le saisir.	Bijgevoegd. Alltagshub kon het bedrag niet zeker lezen, vul het in.
+Delete this file?	Supprimer ce fichier ?	Dit bestand verwijderen?
+Open Invoice	Ouvrir la facture	Factuur openen
+Bank Transfer	Virement	Overschrijving
+Payment Reference	Référence du paiement	Betalingskenmerk
+Alltagshub does not transfer anything. Check everything in your banking app before you confirm.	Alltagshub ne vire rien. Vérifiez tout dans votre application bancaire avant de confirmer.	Alltagshub maakt niets over. Controleer alles in je bank-app voordat je bevestigt.
+QR code for the transfer	Code QR pour le virement	QR-code voor de overschrijving
+Scan it with the banking app on your phone and everything is filled in.	Scannez-le avec l’application bancaire de votre téléphone, tout est rempli.	Scan hem met de bank-app op je telefoon en alles is ingevuld.
+Should have been taken from the account, since	Devrait être débité, depuis	Zou afgeschreven moeten zijn, sinds
+Taken from the account today	Débité aujourd’hui	Wordt vandaag afgeschreven
+Taken from the account tomorrow	Débité demain	Wordt morgen afgeschreven
+Taken from the account on	Débité le	Wordt afgeschreven op
+Also enter:	Saisir aussi :	Ook invullen:
+How is it paid?	Comment est-ce payé ?	Hoe wordt er betaald?
+You do not have to transfer anything. Alltagshub tells you before, so that there is enough in the account.	Vous n’avez rien à virer. Alltagshub vous prévient avant, pour qu’il y ait assez sur le compte.	Je hoeft niets over te maken. Alltagshub laat het van tevoren weten, zodat er genoeg op de rekening staat.
+Add Invoice	Ajouter une facture	Factuur toevoegen
+Bins are collected while you are away	Des poubelles sont ramassées pendant votre absence	Containers worden geleegd terwijl jullie weg zijn
+These tasks are left out for you. Maybe a neighbour can put the bins out.	Ces tâches ne vous sont pas demandées. Un voisin peut peut-être sortir les poubelles.	Deze taken vervallen voor jullie. Misschien kan iemand uit de buurt de containers buiten zetten.
+No more files are possible here.	Impossible d’ajouter d’autres fichiers ici.	Meer bestanden zijn hier niet mogelijk.
+This IBAN is not right. Please check it.	Cet IBAN est incorrect. Vérifiez-le.	Deze IBAN klopt niet. Controleer hem.
+Copy Text	Copier	Kopiëren
+3 days and the evening before, as a message to the adults who come along.	3 jours et la veille au soir, sous forme de notification aux adultes qui partent.	3 dagen en de avond ervoor, als melding aan de volwassenen die meegaan.
+Shopping list is empty	La liste de courses est vide	Boodschappenlijst is leeg
+Took Part	Ont participé	Doen mee
+Meals still open	Repas à prévoir	Maaltijden nog open
+Stock is fine	Les réserves sont suffisantes	Voorraad is in orde
+No maintenance due	Aucun entretien à faire	Geen onderhoud nodig
+Nothing planned for the pets	Rien de prévu pour les animaux	Niets gepland voor de huisdieren
+Already on an open shopping list.	Déjà sur une liste de courses en cours.	Staat al op een open boodschappenlijst.
+No tasks planned.	Aucune tâche prévue.	Geen taken gepland.
+Create a Private Profile for	Créer un profil privé pour	Privéprofiel maken voor
+Add a Person to the Household	Ajouter une personne au foyer	Persoon aan het huishouden toevoegen
+Numbers for This List	Chiffres de cette liste	Cijfers van deze lijst
+No Recipes Yet	Pas encore de recettes	Nog geen recepten
+Write down your first recipe or bring in your collection.	Note ta première recette ou importe ta collection.	Schrijf je eerste recept op of haal je verzameling binnen.
+Or Start with a Template	Ou commencer avec un modèle	Of begin met een sjabloon
+Another Private Profile	Autre profil privé	Nog een privéprofiel
+Private Profile	Profil privé	Privéprofiel
+Low · at least	Presque vide · au moins	Bijna op · minstens
+Which Profile Is Yours?	Quel est ton profil ?	Welk profiel is van jou?
+Open your profile and assign your Home Assistant account to it. Then your tasks appear here.	Ouvre ton profil et associe-lui ton compte Home Assistant. Tes tâches apparaîtront ensuite ici.	Open je profiel en koppel er je Home Assistant-account aan. Dan staan hier je taken.
+Assign Profile	Associer le profil	Profiel koppelen
+Ask the person who manages your household to assign your profile to your Home Assistant account.	Demande à la personne qui gère votre foyer d’associer ton profil à ton compte Home Assistant.	Vraag degene die jullie huishouden beheert om je profiel aan je Home Assistant-account te koppelen.
+For a filter change, for example, you can add a recurring date.	Pour un changement de filtre, par exemple, tu peux créer un rendez-vous récurrent.	Voor het vervangen van een filter kun je bijvoorbeeld een terugkerende afspraak aanmaken.
+No finance book yet.	Pas encore de livre de comptes.	Nog geen kasboek.
+No private profile yet.	Pas encore de profil privé.	Nog geen privéprofiel.
+Choose your name or enter it here.	Choisis ton nom ou saisis-le ici.	Kies je naam of vul hem hier in.
+Enter your name first.	Saisis d’abord ton nom.	Vul eerst je naam in.
+Choose somebody above or enter a name here.	Choisis quelqu’un ci-dessus ou saisis un nom ici.	Kies hierboven iemand of vul hier een naam in.
+Enter your name first, then tap “Add”.	Saisis d’abord ton nom, puis touche « Ajouter ».	Vul eerst je naam in en tik dan op ‘Toevoegen’.
+One Page	Une seule page	Eén pagina
+On the one page everything has its fixed place. To move things, choose “Cards”.	Sur la page unique, tout a sa place fixe. Pour déplacer, choisis « Cartes ».	Op de ene pagina heeft alles een vaste plek. Kies ‘Kaarten’ om dingen te verplaatsen.
+Switch All On	Tout activer	Alles inschakelen
+Would fit as well:	Irait bien aussi :	Past er ook nog bij:
+Everything on one page: clock and weather at the top, everybody's day below.	Tout sur une page : l’heure et la météo en haut, la journée de chacun en dessous.	Alles op één pagina: klok en weer bovenaan, daaronder de dag van iedereen.
+You arrange the cards yourself and choose a background.	Tu disposes les cartes toi-même et choisis un arrière-plan.	Je rangschikt de kaarten zelf en kiest een achtergrond.
+A calendar fills the whole screen.	Un calendrier remplit tout l’écran.	Een kalender vult het hele scherm.
+What is empty stays small in the line at the bottom.	Ce qui est vide reste en petit dans la ligne du bas.	Wat leeg is, staat klein in de regel onderaan.
+During this time the cards stand on their own, afterwards the one page returns.	Pendant ce temps, les cartes s’affichent séparément, puis la page unique revient.	In deze tijd staan de kaarten los, daarna komt de ene pagina terug.
+With a background of your own the display shows single cards.	Avec ton propre arrière-plan, l’écran affiche des cartes séparées.	Met een eigen achtergrond toont het scherm losse kaarten.
+See What You Have So Far	Voir ce qu’il y a déjà	Bekijk wat er al is
+You have finished {n} tasks together this year.	Cette année, vous avez terminé {n} tâches ensemble.	Jullie hebben dit jaar samen {n} taken afgerond.
+You have finished {n} tasks this year.	Cette année, tu as terminé {n} tâches.	Je hebt dit jaar {n} taken afgerond.
+You have finished {n} tasks together since {month}.	Vous avez terminé {n} tâches ensemble depuis {month}.	Jullie hebben sinds {month} samen {n} taken afgerond.
+You have finished {n} tasks since {month}.	Tu as terminé {n} tâches depuis {month}.	Je hebt sinds {month} {n} taken afgerond.
+Below Minimum	Sous le minimum	Onder minimum
+Access Code	Code d’accès	Toegangscode
+Add Key and Access	Ajouter la clé et l’accès	Sleutel en toegang toevoegen
+Add Kind of Trip and Weather	Ajouter le type de voyage et la météo	Soort reis en weer toevoegen
+All of this can wait. You add stopovers, rental cars and payments on the trip afterwards.	Tout cela peut attendre. Vous ajoutez ensuite les étapes, voitures de location et paiements dans le voyage.	Dit kan allemaal wachten. Tussenstops, huurauto’s en betalingen voegen jullie later bij de reis toe.
+Alltagshub does not transfer anything. Check everything in your banking app before you confirm. The amount stays open until you confirm the payment here.	Alltagshub ne vire rien. Vérifie tout dans ton appli bancaire avant de valider. Le montant reste ouvert jusqu’à ce que tu confirmes le paiement ici.	Alltagshub maakt niets over. Controleer alles in je bankapp voordat je bevestigt. Het bedrag blijft open tot je de betaling hier bevestigt.
+Already Paid?	Déjà payé ?	Al betaald?
+Another Map App	Autre appli de cartes	Andere kaartapp
+As soon as you enter days, this shows what changes at home.	Dès que vous indiquez les jours, vous voyez ici ce qui change à la maison.	Zodra jullie dagen invullen, staat hier wat er thuis verandert.
+Back on	Rendue le	Terug op
+Back: 	Rendu : 	Terug: 
+Can wait	Plus tard	Kan later
+Change Key and Access	Modifier la clé et l’accès	Sleutel en toegang wijzigen
+Check Payment	Vérifier le paiement	Betaling bekijken
+Choose Another Trip	Choisir un autre voyage	Andere reis kiezen
+Code (optional)	Code (facultatif)	Code (optioneel)
+Code covered	Code masqué	Code verborgen
+Confirm Debit	Confirmer le prélèvement	Afschrijving bevestigen
+Confirm Refund	Confirmer le remboursement	Terugbetaling bevestigen
+Days working from home are left out	Les jours de télétravail sont supprimés	Thuiswerkdagen vervallen
+Delete Access	Supprimer l’accès	Toegang verwijderen
+Deposit Back	Caution rendue	Borg terug
+Deposit Not Back Yet	Caution pas encore rendue	Borg nog niet terug
+Deposit kept	Caution retenue	Borg ingehouden
+Deposit paid: 	Caution versée : 	Betaalde borg: 
+Enter Refund	Saisir le remboursement	Terugbetaling invoeren
+Enter only what came back. The rest then counts as kept.	Indique seulement ce qui a été rendu. Le reste compte alors comme retenu.	Vul alleen in wat terugkwam. De rest geldt dan als ingehouden.
+Everything that has to come along	Tout ce qu’il faut emporter	Alles wat mee moet
+For example: final cleaning	Par exemple : ménage de fin de séjour	Bijvoorbeeld: eindschoonmaak
+For example: key box at the entrance	Par exemple : boîte à clés à l’entrée	Bijvoorbeeld: sleutelkluisje bij de ingang
+From whose account?	De quel compte ?	Van wiens rekening?
+I Take Care	Je m’en occupe	Ik regel het
+Kept: 	Retenu : 	Ingehouden: 
+Key and Access	Clé et accès	Sleutel en toegang
+Kind of Trip and Weather	Type de voyage et météo	Soort reis en weer
+Mark as Open Again	Marquer à nouveau comme à payer	Weer als open markeren
+Mark as Paid	Marquer comme payé	Als betaald markeren
+Name or Place	Nom ou lieu	Naam of plaats
+Next Up	À suivre	Wat nu komt
+None of you comes along. Everything at home stays as it is.	Aucun de vous ne part. À la maison, tout reste comme avant.	Niemand van jullie gaat mee. Thuis blijft alles zoals het is.
+Not everything is settled yet	Tout n’est pas encore réglé	Nog niet alles is verrekend
+Nothing shared on the list yet.	Rien de commun sur la liste pour l’instant.	Nog niets gezamenlijks op de lijst.
+On a day trip everything at home stays as it is.	Pour une excursion d’une journée, rien ne change à la maison.	Bij een dagje uit blijft thuis alles zoals het is.
+Only Me	Moi seulement	Alleen ik
+Only adults who come along and administrators see the code, only after a tap and for 15 seconds. It is never in the calendar, in messages, on paper, on the wall display or in the backup of Alltagshub. One week after the trip it is deleted.	Seuls les adultes qui partent et les administrateurs voient le code, après un appui et pendant 15 secondes. Il n’apparaît jamais dans le calendrier, les notifications, à l’impression, sur l’écran mural ni dans la sauvegarde d’Alltagshub. Il est supprimé une semaine après le voyage.	Alleen volwassenen die meegaan en beheerders zien de code, pas na een tik en 15 seconden lang. Hij staat nooit in de agenda, in meldingen, op papier, op het wanddisplay of in de back-up van Alltagshub. Een week na de reis wordt hij verwijderd.
+Only adults who come along can see the access.	Seuls les adultes qui partent voient l’accès.	Alleen volwassenen die meegaan zien de toegang.
+Packing	Bagages	Inpakken
+Packing List for Next Time	Liste de bagages pour la prochaine fois	Paklijst voor de volgende keer
+Packing List, Reminder and Note	Liste de bagages, rappel et note	Paklijst, herinnering en notitie
+Payment Coming Up	Paiement à venir	Betaling op komst
+Payment Overdue	Paiement en retard	Betaling te laat
+Please enter a day up to today.	Indique un jour jusqu’à aujourd’hui.	Vul een dag tot en met vandaag in.
+Please enter an amount.	Indique un montant.	Vul een bedrag in.
+Please enter where the key is, or the code.	Indique où se trouve la clé, ou le code.	Vul in waar de sleutel is, of de code.
+Plus deposit: 	Plus caution : 	Plus borg: 
+Preparation	Préparation	Voorbereiding
+Preparation Open	préparatif à faire	voorbereiding open
+Preparations Open	préparatifs à faire	voorbereidingen open
+Refunded	Remboursé	Teruggekregen
+Remove what you did not need and save the rest as a template	Retirez ce qui n’a pas servi et enregistrez le reste comme modèle	Haal weg wat jullie niet nodig hadden en sla de rest op als sjabloon
+Route: 	Itinéraire : 	Route: 
+Settle the Trip Kitty	Régler la caisse du voyage	Reispot verrekenen
+Shared Things Still Open	Affaires communes à prendre	Gezamenlijke spullen nog open
+Show Code	Afficher le code	Code tonen
+Somebody takes care of everything	Quelqu’un s’occupe de tout	Voor alles is iemand
+Stays as saved	Reste comme enregistré	Blijft zoals opgeslagen
+Still Open	Encore à payer	Nog open
+Still missing: 	Manque encore : 	Ontbreekt nog: 
+Still to Pack	À mettre dans les bagages	Nog in te pakken
+Taken on	Prélevé le	Afgeschreven op
+Tasks go to others or are left out	Les tâches passent à d’autres ou sont supprimées	Taken gaan naar anderen of vervallen
+That is more than the deposit.	C’est plus que la caution.	Dat is meer dan de borg.
+The refund is still open	Le remboursement est encore attendu	De terugbetaling staat nog open
+The rest is kept	Le reste est retenu	De rest wordt ingehouden
+This day is still to come.	Ce jour n’est pas encore arrivé.	Deze dag moet nog komen.
+This decides what Alltagshub suggests for the packing list.	Alltagshub s’en sert pour proposer la liste de bagages.	Daarop baseert Alltagshub de voorstellen voor de paklijst.
+To do at home before you leave	À faire à la maison avant de partir	Thuis te doen voordat jullie vertrekken
+Undo Refund	Annuler le remboursement	Terugbetaling ongedaan maken
+Unpacking, laundry and whatever else is left	Déballer, lessive et tout ce qui reste à faire	Uitpakken, was en wat er verder nog is
+View Invoice	Voir la facture	Factuur bekijken
+Was It Taken from the Account?	Le prélèvement est-il passé ?	Is het afgeschreven?
+What Are You Up To?	Qu’avez-vous prévu ?	Wat gaan jullie doen?
+What Happens at Home	Ce qui se passe à la maison	Wat er thuis gebeurt
+What for? (optional)	Pour quoi ? (facultatif)	Waarvoor? (optioneel)
+When you change the trip, this changes with it.	Si vous modifiez le voyage, cela change aussi.	Wijzigen jullie de reis, dan verandert dit mee.
+Where You Are Now	Vous êtes ici	Hier zijn jullie nu
+Where is the key?	Où est la clé ?	Waar is de sleutel?
+Which things?	Quelles affaires ?	Welke spullen?
+Who had paid the deposit?	Qui avait payé la caution ?	Wie had de borg betaald?
+Windows, cooker and everything that has to wait until the end	Fenêtres, cuisinière et tout ce qui se fait au dernier moment	Ramen, fornuis en alles wat pas op het laatst kan
+Without a tick the rest stays open in case more comes back. Only what is kept counts as an expense.	Sans coche, le reste demeure ouvert au cas où le solde arriverait. Seul ce qui est retenu compte comme dépense.	Zonder vinkje blijft de rest open voor het geval er nog iets komt. Alleen wat wordt ingehouden telt als uitgave.
+You are not counted for meals	Vous n’êtes pas comptés pour les repas	Bij het eten worden jullie niet meegeteld
+You stay in the plan: tasks, meals and work from home go on as usual.	Vous restez dans le planning : tâches, repas et télétravail continuent comme d’habitude.	Jullie blijven ingepland: taken, eten en thuiswerken gaan gewoon door.
+Your Next Stop	Votre prochaine étape	Jullie volgende stop
+Your Trips	Vos voyages	Jullie reizen
+away from	en voyage du	weg van
+time away without a list	absence sans liste	vakantie zonder lijst
+times away without a list	absences sans liste	vakanties zonder lijst
+trips	voyages	reizen
+without anybody taking care	sans personne qui s’en occupe	zonder iemand die ervoor zorgt
+Accommodation	Hébergement	Accommodatie
+Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well. You change and delete them in the calendar app, Home Assistant does not offer that for CalDAV yet.	Choisis ensuite les calendriers ici. Les nouveaux rendez-vous apparaissent alors aussi sur iPhone, iPad et Mac. Tu les modifies et les supprimes dans l’application de calendrier, Home Assistant ne le propose pas encore pour CalDAV.	Kies daarna hier de agenda’s. Nieuwe afspraken verschijnen dan ook op iPhone, iPad en Mac. Wijzigen en verwijderen doe je in de agenda-app, Home Assistant biedt dat voor CalDAV nog niet aan.
+You can add new events here. To change one, use your calendar app, because Home Assistant does not offer that for this calendar yet.	Tu peux ajouter de nouveaux rendez-vous ici. Pour en modifier un, utilise ton application de calendrier, car Home Assistant ne le propose pas encore pour ce calendrier.	Nieuwe afspraken kun je hier toevoegen. Wijzigen doe je in je agenda-app, want Home Assistant biedt dat voor deze agenda nog niet aan.
+Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.	Jusqu’à ce que l’IA ait terminé, la photo se trouve brièvement dans le dossier multimédia partagé de Home Assistant. Elle est ensuite supprimée.	Tot de AI klaar is, staat de foto even in de gedeelde mediamap van Home Assistant. Daarna wordt die verwijderd.
+Open the folder .storage of your Home Assistant configuration, for example through the network share (Samba) or in a downloaded backup.	Ouvre le dossier .storage de ta configuration Home Assistant, par exemple via le partage réseau (Samba) ou dans une sauvegarde téléchargée.	Open de map .storage van je Home Assistant-configuratie, bijvoorbeeld via de netwerkmap (Samba) of in een gedownloade back-up.
+Open “Settings” in Home Assistant, then “Devices & services” and KidsChores there.	Ouvre « Paramètres » dans Home Assistant, puis « Appareils et services » et là KidsChores.	Open in Home Assistant „Instellingen”, dan „Apparaten en diensten” en daar KidsChores.
+Choose “Download diagnostics” in the menu with the three dots.	Choisis « Télécharger les diagnostics » dans le menu aux trois points.	Kies in het menu met de drie puntjes „Download diagnostieken”.
+Choose the downloaded file here. If the menu item is missing, a copy of this file from the folder .storage works as well:	Choisis ici le fichier téléchargé. Si l’entrée de menu manque, une copie de ce fichier du dossier .storage convient aussi :	Kies hier het gedownloade bestand. Ontbreekt het menu-item, dan werkt ook een kopie van dit bestand uit de map .storage:
+Copy this file from the subfolder choreops to your device:	Copie ce fichier du sous-dossier choreops sur ton appareil :	Kopieer dit bestand uit de submap choreops naar je apparaat:
+Choose the copy here.	Choisis la copie ici.	Kies hier de kopie.
+Copy the files to your device that begin like this:	Copie sur ton appareil les fichiers dont le nom commence ainsi :	Kopieer de bestanden naar je apparaat die zo beginnen:
+Choose all copies together here.	Choisis ici toutes les copies ensemble.	Kies hier alle kopieën samen.
+Take people, tasks, points and rewards with you. Choose a copy of the data from your previous app for that. You see a preview first.	Emporte personnes, tâches, points et récompenses. Choisis pour cela une copie des données de ton ancienne application. Tu vois d’abord un aperçu.	Neem personen, taken, punten en beloningen mee. Kies daarvoor een kopie van de gegevens uit je vorige app. Je ziet eerst een voorbeeld.
+Choose Files	Choisir des fichiers	Bestanden kiezen
+The files are only read for the import and are not stored.	Les fichiers sont lus uniquement pour l’importation et ne sont pas enregistrés.	De bestanden worden alleen voor de import gelezen en niet opgeslagen.
+This file has no data from KidsChores, ChoreOps or Family Hub.	Ce fichier ne contient pas de données de KidsChores, ChoreOps ou Family Hub.	In dit bestand staan geen gegevens uit KidsChores, ChoreOps of Family Hub.
+Please choose only files from one app and one household.	Choisis uniquement des fichiers d’une seule application et d’un seul foyer.	Kies alleen bestanden uit één app en één huishouden.
+The window could not be loaded. Please try again.	La fenêtre n’a pas pu être chargée. Réessaie.	Het venster kon niet worden geladen. Probeer het opnieuw.

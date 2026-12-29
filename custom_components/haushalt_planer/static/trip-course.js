@@ -1,16 +1,17 @@
 // The course of a trip, like a timetable: leaving home, every place with its address and hours, the way in between, coming home.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {displayDate,formatDuration} from './design-system.js?v=0.92.0';
-import {foot,hint,more,section} from './page-kit.js?v=0.92.0';
-import {dayName,flatSend,label,own} from './flat-cards.js?v=0.92.0';
-import {admin,link,menu,removeButton} from './flat-parts.js?v=0.92.0';
-import {addIntegration} from './calendar-connect.js?v=0.92.0';
-import {uiLanguage} from './i18n.js?v=0.92.0';
-import {distance,distanceUnit} from './units.js?v=0.92.0';
-import {WHY,canDrive,load} from './trip-drive.js?v=0.92.0';
-import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.92.0';
-import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.92.0';
-import {awayText,legsOf,openLink,routeLink,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {displayDate,formatDuration} from './design-system.js?v=0.92.1';
+import {foot,hint,more,section} from './page-kit.js?v=0.92.1';
+import {dayName,flatSend,label,own} from './flat-cards.js?v=0.92.1';
+import {admin,link,menu,removeButton} from './flat-parts.js?v=0.92.1';
+import {addIntegration} from './calendar-connect.js?v=0.92.1';
+import {uiLanguage} from './i18n.js?v=0.92.1';
+import {distance,distanceUnit} from './units.js?v=0.92.1';
+import {WHY,canDrive,load} from './trip-drive.js?v=0.92.1';
+import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.92.1';
+import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.92.1';
+import {awayText,byChoice,legsOf,openLink,routeBox,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.92.1';
+import {entryRow} from './trip-access.js?v=0.92.1';
 
 const nameOf=(x,y)=>y.stay||y.place||y.address||x.title;
 const km=n=>distance(n)?Math.round(distance(n))+' '+distanceUnit():'';
@@ -37,6 +38,7 @@ function stayBody(c,x,y,over){
  else if(!over){const b=button(p,t('Adresse eintragen','Enter the Address'),()=>stayWindow(p,t,x,y),'trip-quiet');b.dataset.placeAdd='';info.append(b)}
  if(!over&&y.address&&!y.geo){const save=z=>c.send({...placeCall(x,y),geo:z.geo}),n=el(p,'div',null,'trip-lookup'),b=button(p,at.finding?t('Wird gesucht …','Looking …'):t('Auf der Karte zeigen','Show on the Map'),()=>lookUp(c,at,y.address,save));b.disabled=at.finding;b.dataset.placeFind='';n.append(b,hint(p,t('Dafür geht nur diese Adresse an OpenStreetMap.','Only this address is sent to OpenStreetMap for that.')));if(at.trouble)n.append(Object.assign(el(p,'p',at.trouble,'error'),{role:'alert'}));if(at.hits)n.append(hitList(c,at,save));info.append(n)}
  if(y.checkin||y.checkout||!over&&y.nights){const n=el(p,'div',null,'trip-hours');for(const [name,value,day] of [[t('Check-in ab','Check-In From'),y.checkin,y.start],[t('Check-out bis','Check-Out Until'),y.checkout,y.end]]){const b=over?el(p,'div',null,'trip-hour'):button(p,'',()=>hoursWindow(p,t,x,y),'trip-hour');b.append(el(p,'span',name),el(p,'strong',value||t('Eintragen','Enter'),value?'':'is-open'),el(p,'small',displayDate(day)));if(!over)b.dataset.tripOpen='hours'+y.id+day;n.append(b)}info.append(n)}
+ if(!over){const n=entryRow(c,x,y);if(n)info.append(n)}
  const facts=[],fact=(name,value)=>{const d=own(el(p,'dd'));d.append(value);facts.push(el(p,'dt',name),d)};
  if(y.host)fact(t('Anbieter','Host'),y.host);if(y.phone)fact(t('Telefon','Phone'),link(p,y.phone,'tel:'+y.phone.replace(/[^\d+]/g,'')));if(y.email)fact(t('E-Mail','Email'),link(p,y.email,'mailto:'+encodeURIComponent(y.email).replace('%40','@')));if(y.host_address)fact(t('Adresse des Anbieters','Address of the host'),y.host_address);if(y.booking)fact(t('Buchung','Booking'),y.booking);if(/^https?:/i.test(y.link||''))fact(t('Link','Link'),link(p,y.link.replace(/^https?:\/\/(www\.)?/i,'').split(/[/?#]/)[0],y.link));
  if(facts.length||!over){const n=el(p,'div',null,'trip-contact');if(facts.length){const list=el(p,'dl',null,'trip-facts');list.append(...facts);n.append(list)}if(!over){const b=button(p,facts.length?t('Kontakt ändern','Edit Contact'):t('Kontakt und Buchung eintragen','Add Contact and Booking'),()=>contactWindow(p,t,x,y),'trip-quiet');b.dataset.tripOpen='contact'+y.id;n.append(b)}info.append(n)}
@@ -46,7 +48,7 @@ function station(c,x,y,{over,many,open,time}){
  const {p,t,r}=c,[n,body]=point(p,time,y.start,'is-place'),title=nameOf(x,y),head=el(p,'div',null,'trip-place-head'),copy=el(p,'div',null,'trip-place-title'),strong=own(el(p,'strong',title)),sub=el(p,'small',(y.stop?t('Zwischenstopp','Stopover')+' · ':'')+nightsText(t,y.nights)+(y.nights?' · '+t('bis','to')+' '+displayDate(y.end):''));n.dataset.tripStation=y.id;
  if(y.stay&&y.place)sub.prepend(own(el(p,'span',y.place)),' · ');copy.append(strong,sub);
  if(many){const b=button(p,'',()=>{r.places[x.id+y.id]=!open;p.render()},'trip-unfold');b.append(copy);b.setAttribute('aria-expanded',String(open));b.dataset.tripUnfold=y.id;head.append(b)}else head.append(copy);
- head.append(more(p,t,title,over?[]:[y.stop?menu(p,t('Bearbeiten','Edit'),'edit',()=>stopWindow(p,t,x,y)):menu(p,t('Unterkunft bearbeiten','Edit Accommodation'),'edit',()=>stayWindow(p,t,x,y)),y.stop?removeButton(p,t('Zwischenstopp entfernen','Remove Stopover'),async()=>{if(await p.confirmDialog(t('Diesen Zwischenstopp entfernen?','Remove this stopover?')+'\n'+title))c.send({action:'trip_stop_delete',id:x.id,stop:y.id},t('Entfernt.','Removed.'))}):null]));
+ head.append(more(p,t,title,over?[]:[...byChoice(routes(p,t,{...y,transport:x.transport})).slice(0,1).map(w=>menu(p,t('Route: ','Route: ')+w[1],'move',()=>openLink(p,w[2]))),y.stop?menu(p,t('Bearbeiten','Edit'),'edit',()=>stopWindow(p,t,x,y)):menu(p,t('Unterkunft bearbeiten','Edit Accommodation'),'edit',()=>stayWindow(p,t,x,y)),y.stop?removeButton(p,t('Zwischenstopp entfernen','Remove Stopover'),async()=>{if(await p.confirmDialog(t('Diesen Zwischenstopp entfernen?','Remove this stopover?')+'\n'+title))c.send({action:'trip_stop_delete',id:x.id,stop:y.id},t('Entfernt.','Removed.'))}):null]));
  body.append(head);if(!many||open){const b=stayBody(c,x,y,over);if(b)body.append(b)}return [n,body];
 }
 /** The way from one place to the next: when to leave, how long it takes, and the map app. */
@@ -70,7 +72,8 @@ function way(c,x,leg,{from,to,next,over}){
   if(canDrive(p)&&to){const b=button(p,t('Abfahrt berechnen','Work Out When to Leave'),()=>driveWindow(p,t,x,to),'active');b.dataset.tripOpen='drive'+leg.id;const s=el(p,'div',null,'trip-ask-drive');s.append(el(p,'p',t('Alltagshub rechnet von eurer Ankunft zurück: mit dem Verkehr an diesem Tag, Pausen und mehr Luft in den Ferien.','Alltagshub counts back from your arrival: with the traffic on that day, breaks and extra time during holidays.'),'caption'),foot(p,b));body.append(s)}
   else if(!canDrive(p)&&admin(p)&&!p.demoActive){const s=el(p,'details',null,'look-more');s.append(el(p,'summary',t('Abfahrt mit Verkehr berechnen','Work Out the Departure from Traffic')),el(p,'p',t('Mit der kostenlosen Integration „Waze Travel Time“ in Home Assistant rechnet Alltagshub eure Abfahrt nach Verkehr aus. Ein Konto brauchst du dafür nicht.','With the free integration “Waze Travel Time” in Home Assistant, Alltagshub works out when to leave from the traffic. You need no account for it.'),'caption'),foot(p,button(p,t('Waze einrichten','Set Up Waze'),()=>addIntegration(p,'waze_travel_time'))));body.append(s)}
  }
- if(!over&&leg.day>=p.data.today){const ways=to?routes(p,t,{...to,transport:x.transport}):routes(p,t,x,{home:true});if(ways.length){const g=el(p,'div',null,'trip-routes');g.setAttribute('role','group');label(g,t('Route starten','Start the Route'));for(const [i,w] of ways.entries())g.append(routeLink(p,w,t,next&&!i?'is-main':''));body.append(g)}}
+ // One button at the next stop only. The way to every other place is in its menu.
+ if(next){const g=routeBox(p,t,to?routes(p,t,{...to,transport:x.transport}):routes(p,t,x,{home:true}));if(g)body.append(g)}
  return {n,found:f,empty:!body.childElementCount};
 }
 export function courseBox(c,x,over){
@@ -89,7 +92,7 @@ export function courseBox(c,x,over){
  for(const [i,leg] of legs.entries()){
   if(!ways[i].empty)list.append(ways[i].n);const y=by(leg.to);
   if(y){const [n,body]=station(c,x,y,{over,many,open:openOf(y),time:y.arrive_at||y.checkin||''});put(y.id,body);list.append(n)}
-  else{const [n,body]=point(p,last?.arrive||'',x.end,'is-home is-end');body.append(el(p,'strong',t('Wieder zu Hause','Back Home')));if(last?.arrive)body.append(el(p,'small',t('ungefähr','approximately')));put('end',body);list.append(n)}
+  else{const [n,body]=point(p,last?.arrive||'',x.end,'is-home is-end');const home=el(p,'strong',t('Wieder zu Hause','Back Home')),ways=over||leg===next?[]:byChoice(routes(p,t,x,{home:true})).slice(0,1);if(ways.length){const head=el(p,'div',null,'trip-place-head'),copy=el(p,'div',null,'trip-place-title');copy.append(home);if(last?.arrive)copy.append(el(p,'small',t('ungefähr','approximately')));head.append(copy,more(p,t,t('Wieder zu Hause','Back Home'),ways.map(w=>menu(p,t('Route: ','Route: ')+w[1],'move',()=>openLink(p,w[2])))));n.dataset.tripReturn='';body.append(head)}else{body.append(home);if(last?.arrive)body.append(el(p,'small',t('ungefähr','approximately')))}put('end',body);list.append(n)}
  }
  if(!over){const add=el(p,'div',null,'trip-adds'),stop=button(p,t('+ Zwischenstopp','+ Stopover'),()=>stopWindow(p,t,x),'trip-quiet'),rent=button(p,t('+ Mietwagen, Räder und mehr','+ Rental Car, Bikes and More'),()=>rentalWindow(p,t,x),'trip-quiet');stop.dataset.tripOpen='stop';rent.dataset.tripOpen='rental';add.append(stop,rent);s.append(add)}
  const any=ways.map(w=>w.found).find(f=>f?.leave||f?.live);if(any){s.append(el(p,'p',null,'trip-source'));s.lastChild.append(el(p,'span',any.basis==='weekday'?t('Geschätzt nach dem üblichen Verkehr an diesem Wochentag. In der Woche davor wird es genauer.','Estimated from the usual traffic on this day of the week. In the week before it becomes more precise.'):any.basis==='day'?t('Geschätzt für diesen Tag. Am Reisetag zählt der aktuelle Verkehr.','Estimated for this day. On the day you leave, the current traffic counts.'):t('Mit dem aktuellen Verkehr.','With the current traffic.')),' ',el(p,'span',t('Quelle: ','Source: ')+'Waze · '+any.at))}

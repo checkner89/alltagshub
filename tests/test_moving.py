@@ -2,7 +2,6 @@
 import importlib.util
 import json
 import sys
-import tempfile
 import types
 import unittest
 from datetime import date
@@ -52,36 +51,53 @@ HUB={'data':{
 
 
 class Files(unittest.TestCase):
-    def setUp(self):
-        self.folder=tempfile.TemporaryDirectory(); self.addCleanup(self.folder.cleanup); self.path=Path(self.folder.name)
-    def write(self,file,data):
-        path=self.path/file; path.parent.mkdir(exist_ok=True); path.write_text(json.dumps({'version':1,'key':file,'data':data}),encoding='utf-8'); return path
-    def load(self,source,names=None): return m.load(self.path,source,names or {},TZ,TODAY)
+    """Files the way the browser sends them: name, storage key and the entries."""
+    def setUp(self): self.files={}
+    def write(self,file,data,**extra): self.files[file]={'name':file,'key':file,'data':data,**extra}
+    def load(self,names=None,*only): return m.read([v for k,v in self.files.items() if not only or k in only],names or {},TZ,TODAY)
     def bring(self,data,source,people=None,parts=m.PARTS,entities=None,**extra):
         view=m.preview(data,source,entities or {})
         chosen=people if people is not None else {x['id']:x['choice'] for x in view['people']}
         return m.move(data,source,{'stamp':source['stamp'],'people':chosen,'parts':list(parts),**extra},entities or {},TODAY,'admin',iter(f'rec{i}' for i in range(99)).__next__,'de')
 
 
-class Finding(Files):
-    def test_only_known_files_are_offered_and_nothing_is_written(self):
-        self.write('kidschores_data',KIDS); self.write('choreops/choreops_data_abc',OPS); self.write('choreops/choreops_data_pending_1',OPS); self.write('family_hub_chores_e1',HUB['data']); self.write('auth',{'users':[]}); self.write('family_hub_chores_e1.bak',{})
-        self.assertEqual([x[0] for x in m.find(self.path)],['kidschores:kidschores_data','choreops:choreops_data_abc','family_hub:e1'])
-        before={p:p.read_bytes() for p in self.path.rglob('*') if p.is_file()}
-        self.load('family_hub:e1',{'u1':'Mila'}); self.assertEqual(before,{p:p.read_bytes() for p in self.path.rglob('*') if p.is_file()})
-        for bad in ('../auth','kidschores:auth','family_hub:../auth',''):
-            with self.assertRaises(ValueError): self.load(bad)
+class Reading(Files):
+    def test_copies_diagnostics_and_renamed_files_are_recognised(self):
+        for file,data,app in (('kidschores_data',KIDS,'KidsChores'),('choreops_data_abc',OPS,'ChoreOps'),('family_hub_chores_e1',HUB['data'],'Family Hub')):
+            plain=m.read([{'name':file,'key':file,'data':data}],{'u1':'Mila'},TZ,TODAY); self.assertEqual(plain['app'],app)
+            for other in ({'name':'daten (1).json','key':'','data':data},{'name':'x.json','key':file.split('_')[0],'data':{'data':data}} if app!='Family Hub' else {'name':file+'.json','data':{'version':1,'key':file,'data':data}},{'name':'diag.json','key':'','data':{'home_assistant':{},'data':{'data':data}}}):
+                again=m.read([other],{'u1':'Mila'},TZ,TODAY); self.assertEqual((again['app'],again['stamp']),(app,plain['stamp']),other['name'])
 
-    def test_damaged_or_empty_files_are_explained(self):
-        (self.path/'kidschores_data').write_text('{"data":',encoding='utf-8')
-        with self.assertRaisesRegex(ValueError,'nicht lesen'): self.load('kidschores:kidschores_data')
-        for odd in (None,[],{'kids':[1],'chores':{'a':3,'b':{'name':5}}},{'kids':{'k':{'name':'Mila','points':'viel'}},'chores':{'c':{'name':'X','assigned_kids':None,'recurring_frequency':'custom','custom_interval':'a','due_date':'gestern'}}}):
-            self.write('kidschores_data',odd); source=self.load('kidschores:kidschores_data'); self.bring(household(),source)
+    def test_ids_stay_the_same_as_before_the_upload(self):
+        # Whoever moved with an older version, which knew the sources by file name, gets nothing twice.
+        self.write('kidschores_data',KIDS); self.assertEqual(m._id(self.load()['id'],'task','c1:k1'),m._id('kidschores:kidschores_data','task','c1:k1'))
+        self.files={}; self.write('family_hub_chores_e1',HUB['data']); self.assertEqual(m._id(self.load()['id'],'task','h1'),m._id('family_hub:e1','task','h1'))
+
+    def test_files_of_one_app_and_household_only(self):
+        self.write('kidschores_data',KIDS); self.write('choreops_data',OPS)
+        with self.assertRaisesRegex(ValueError,'einer App'): self.load()
+        self.files={}; self.write('family_hub_chores_e1',HUB['data']); self.write('family_hub_chores_e2',HUB['data'])
+        with self.assertRaisesRegex(ValueError,'einem Haushalt'): self.load()
+
+    def test_other_files_are_explained(self):
+        for odd in (None,[],'text',{},{'users':[]},{'tasks':[],'recipes':[{'title':'Eigenes Backup'}]},{'data':{'data':{'data':{'data':{'data':KIDS}}}}},{'a':1}):
+            with self.assertRaisesRegex(ValueError,'keine Daten',msg=str(odd)[:40]): m.read([{'name':'x.json','data':odd}],{},TZ,TODAY)
+        for bad in (None,[],'x',{},[1],[{'name':'kidschores_data','data':KIDS}]*9):
+            with self.assertRaises(ValueError): m.read(bad,{},TZ,TODAY)
+        with self.assertRaises(ValueError): m.read([{'name':['x'],'key':{},'data':KIDS|{'chores':1}}],{},TZ,TODAY)
+
+    def test_damaged_entries_are_left_out(self):
+        for odd in ({'kids':{},'chores':{'a':3,'b':{'name':5}}},{'kids':{'k':{'name':'Mila','points':'viel'}},'chores':{'c':{'name':'X','assigned_kids':None,'recurring_frequency':'custom','custom_interval':'a','due_date':'gestern'}}}):
+            self.write('kidschores_data',odd); self.bring(household(),self.load())
+
+    def test_the_files_stay_as_they_are(self):
+        for key in HUB: self.write(f"family_hub_{'chores' if key=='data' else key}_e1",HUB[key])
+        before=json.dumps(self.files); self.bring(household(),self.load({'u1':'Mila'})); self.assertEqual(json.dumps(self.files),before)
 
 
 class KidsChores(Files):
     def setUp(self):
-        super().setUp(); self.write('kidschores_data',KIDS); self.source=self.load('kidschores:kidschores_data')
+        super().setUp(); self.write('kidschores_data',KIDS); self.source=self.load()
 
     def test_people_tasks_rewards_and_points_come_over(self):
         data=household(); report=self.bring(data,self.source)
@@ -117,8 +133,8 @@ class KidsChores(Files):
         for bad in (['tasks','geld'],'tasks',None):
             with self.assertRaises(ValueError): self.bring(household(),self.source,parts=bad) if isinstance(bad,list) else m.move(household(),self.source,{'stamp':self.source['stamp'],'people':{},'parts':bad},{},TODAY,'a',str)
 
-    def test_a_change_in_the_other_app_asks_again(self):
-        old=self.source['stamp']; self.write('kidschores_data',{**KIDS,'rewards':{}}); fresh=self.load('kidschores:kidschores_data')
+    def test_other_data_than_in_the_preview_asks_again(self):
+        old=self.source['stamp']; self.write('kidschores_data',{**KIDS,'rewards':{}}); fresh=self.load()
         with self.assertRaisesRegex(ValueError,'geändert'): m.move(household(),fresh,{'stamp':old,'people':{},'parts':[]},{},TODAY,'a',str)
 
     def test_too_many_people_leave_everything_as_it_is(self):
@@ -129,8 +145,8 @@ class KidsChores(Files):
 
 class ChoreOps(Files):
     def test_turns_pools_and_own_days(self):
-        self.write('choreops/choreops_data',OPS); data=household(progress_mode='minimal'); planner.configure(data,[{'id':'p','name':'Alex','days':[0]}],[],TODAY)
-        report=self.bring(data,self.load('choreops:choreops_data')); self.assertEqual((report['people'],report['tasks'],report['rewards'],report['points']),(2,4,1,2))
+        self.write('choreops_data',OPS); data=household(progress_mode='minimal'); planner.configure(data,[{'id':'p','name':'Alex','days':[0]}],[],TODAY)
+        report=self.bring(data,self.load()); self.assertEqual((report['people'],report['tasks'],report['rewards'],report['points']),(2,4,1,2))
         ids={p['name']:p for p in data['people']}; tasks={}
         for t in data['tasks']: tasks.setdefault(t['name'],[]).append(t)
         bins=tasks['Müll'][0]; self.assertEqual((bins['allocation'],bins['days'],bins['required_skills'],bins.get('reviewer')),('rotation',[3],['gruppe mila, ben'],None))
@@ -145,7 +161,7 @@ class Rhythms(Files):
         kinds={'daily_multi':'daily','quarterly':'monthly','yearly':'monthly','custom_1_week':'weekly','custom_1_month':'monthly','custom_1_quarter':'monthly','custom_1_year':'monthly','custom_from_complete_date_only':'after','unknown_new':'once'}
         chores={k:{'name':k,'assigned_user_ids':['a'],'recurring_frequency':k,'due_date':'2027-02-28T10:00:00+01:00'} for k in kinds}
         for i,(every,unit) in enumerate([(3,'hours'),(1,'days'),(14,'days'),(90,'days'),(400,'days'),(3,'weeks'),(2,'months'),(5,'years'),(0,'days'),(None,None)]): chores[f'c{i}']={'name':f'c{i}','assigned_user_ids':['a'],'recurring_frequency':'custom','custom_interval':every,'custom_interval_unit':unit,'due_date':'2027-01-04T10:00:00+01:00'}
-        self.write('choreops/choreops_data',{'users':OPS['users'],'chores':chores}); source=self.load('choreops:choreops_data'); data=household(); self.assertEqual(self.bring(data,source)['tasks'],19); self.assertEqual(source['about'],3,'several times a day, every few hours and an unknown rhythm')
+        self.write('choreops_data',{'users':OPS['users'],'chores':chores}); source=self.load(); data=household(); self.assertEqual(self.bring(data,source)['tasks'],19); self.assertEqual(source['about'],3,'several times a day, every few hours and an unknown rhythm')
         tasks={t['name']:t for t in data['tasks']}; self.assertEqual({k:tasks[k]['mode'] for k in kinds},kinds); self.assertEqual((tasks['quarterly']['monthly_unit'],tasks['yearly']['monthly_unit'],tasks['yearly']['monthday']),('quarters','years',28))
         self.assertEqual([(tasks[f'c{i}']['mode'],tasks[f'c{i}'].get('every',1),tasks[f'c{i}'].get('after_every')) for i in range(10)],[('daily',1,None),('daily',1,None),('weekly',2,None),('after',1,90),('after',1,365),('weekly',3,None),('monthly',2,None),('monthly',5,None),('daily',1,None),('daily',1,None)])
 
@@ -153,7 +169,7 @@ class Rhythms(Files):
 class FamilyHub(Files):
     def test_tasks_stars_rewards_and_recipes(self):
         for key in HUB: self.write(f"family_hub_{'chores' if key=='data' else key}_e1",HUB[key])
-        source=self.load('family_hub:e1',{'u1':'Mila'}); data=household(); view=m.preview(data,source,{'u1':'person.mila'})
+        source=self.load({'u1':'Mila'}); data=household(); view=m.preview(data,source,{'u1':'person.mila'})
         self.assertEqual((view['done'],view['about'],view['recipes'],view['app']),(1,1,2,'Family Hub'))
         report=self.bring(data,source,entities={'u1':'person.mila'}); self.assertEqual(report,{'people':2,'tasks':4,'rewards':1,'points':1,'recipes':2})
         people={p['name']:p for p in data['people']}; self.assertEqual((people['Mila']['entity'],people['Oma Ruth']['entity']),('person.mila',''))
@@ -165,7 +181,7 @@ class FamilyHub(Files):
 
     def test_tasks_that_already_exist_are_marked(self):
         self.write('family_hub_chores_e1',HUB['data']); data=household(); planner.configure(data,[],[{'id':'t','name':'bad'}],TODAY)
-        states={x['name']:x['state'] for x in m.preview(data,self.load('family_hub:e1',{'u1':'Mila'}),{})['tasks']}; self.assertEqual((states['Bad'],states['Spülmaschine']),('known','new'))
+        states={x['name']:x['state'] for x in m.preview(data,self.load({'u1':'Mila'}),{})['tasks']}; self.assertEqual((states['Bad'],states['Spülmaschine']),('known','new'))
 
 
 if __name__=='__main__': unittest.main()

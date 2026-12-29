@@ -102,7 +102,7 @@ def carry_marks(out,data,current):
             for rid,row in rows(out,key,inner).items():
                 before=old.get(rid,{}); told=before.get('told',[]) if all(before.get(k)==row.get(k) for k in ('start','until')) else []; check(isinstance(told,list))
                 row['told']=[x for x in allowed if x in row['told'] or x in told]
-                for part,same,marks in (('pays',('due',),('early','due','late')),('rentals',('start','end','start_at','end_at'),('start','end'))) if key=='trips' else ():
+                for part,same,marks in (('pays',('due',),('early','due','late','back')),('rentals',('start','end','start_at','end_at'),('start','end'))) if key=='trips' else ():
                     was={x['id']:x for x in before.get(part,[])} if isinstance(before.get(part,[]),list) else {}
                     for x in row.get(part,[]):
                         y=was.get(x['id'],{}); x['told']=[m for m in marks if m in x['told'] or m in y.get('told',[]) and all(y.get(k)==x.get(k) for k in same)]

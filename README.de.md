@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0-115e55" alt="Version 0.92.0">
+<img src="https://img.shields.io/badge/Version-0.92.1-115e55" alt="Version 0.92.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -46,7 +46,7 @@ Ein paar kurze Fragen, fast alle mit einem Fingertipp beantwortet: Wohnst du all
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-moving-de.jpg" width="100%" alt="Zwei Handys mit der Vorschau beim Umzug aus einer anderen App und den ersten Schritten"></p>
 
-Ihr nutzt schon KidsChores, ChoreOps oder Family Hub in Home Assistant? Nehmt Personen, Aufgaben, Punkte und Belohnungen mit. Eine Vorschau zeigt, was dazukommt, und die andere App behält ihre Daten.
+Ihr nutzt schon KidsChores, ChoreOps oder Family Hub in Home Assistant? Nehmt Personen, Aufgaben, Punkte und Belohnungen mit einer Kopie der Daten mit. Eine Vorschau zeigt, was dazukommt, und die andere App behält ihre Daten.
 
 ### Eine Startseite, die du selbst zusammenstellst
 
@@ -56,9 +56,9 @@ Du wählst aus Widgets für Aufgaben, Kalender, Wetter, Abfuhr, Einkaufsbudget, 
 
 ### Familien-Wanddisplay auf dem eigenen Tablet
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: Aufgaben pro Person und ein Kalender mit eigenem Hintergrundbild"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: der ganze Haushalt auf einer Seite mit Winterhaus und der Familienkalender"></p>
 
-Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen, und mit einem Bewegungsmelder geht es an, sobald jemand davor steht. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
+Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. **Eine Seite** zeigt Uhr, Wetter und den Tag von allen, mit einem Bild, das den Jahreszeiten folgt. Oder du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen, und mit einem Bewegungsmelder geht es an, sobald jemand davor steht. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
 
 ### Eine Anzeige am Bett für Kinder und Großeltern
 
@@ -76,7 +76,7 @@ Die Woche planst du mit festen Plätzen für Mittag- und Abendessen, auch mit ve
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 
-Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen, startet direkt von der Startseite und funktioniert auch ohne WLAN. Du scannst Barcodes, fotografierst den Kassenbon und aktualisierst die Vorräte in einem Schritt. Aus euren Bons weiß Alltagshub, was der Einkauf etwa kostet und in welchem Laden er günstiger ist. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
+Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen, startet direkt von der Startseite und funktioniert auch ohne WLAN. Halte einen Barcode vor die Kamera, und das Produkt steht mit Name, Menge und Kategorie auf der Liste oder im Vorrat. Den Kassenbon fotografierst du und aktualisierst die Vorräte in einem Schritt. Aus euren Bons weiß Alltagshub, was der Einkauf etwa kostet und in welchem Laden er günstiger ist. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
 
 ### Kassenbons und Preise
 
@@ -92,9 +92,9 @@ Deine Home-Assistant-Kalender, Haushaltsaufgaben und der Essensplan an einem Ort
 
 ### Reisen und Packlisten
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-de.jpg" width="100%" alt="Drei Handys mit Packliste, Reiseverlauf und Kosten einer Reise"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-de.jpg" width="100%" alt="Drei Handys mit gemeinsamer Packliste, den nächsten Schritten und der Unterkunft auf der Karte"></p>
 
-Sag, wohin es geht, wer mitkommt und was ihr vorhabt, und alle bekommen eine Packliste, die zu Nächten und Wetter passt. Darunter steht der Weg in der richtigen Reihenfolge: wann ihr losfahrt, Zwischenstopps, die Unterkunft auf der Karte und die Route für eure Karten-App. Offene Zahlungen und eine Kasse zum Teilen mit Freunden gehören dazu, und vor der Abfahrt siehst du, welche Fenster noch offen sind. Solange ihr weg seid, werden für euch keine Aufgaben geplant.
+Sag, wohin es geht, wer mitkommt und was ihr vorhabt, und alle bekommen eine Packliste, die zu Nächten und Wetter passt. Darunter steht der Weg in der richtigen Reihenfolge: wann ihr losfahrt, Zwischenstopps, die Unterkunft auf der Karte und die Route für eure Karten-App. Lade Rechnungen als PDF oder Foto hoch: Alltagshub liest Betrag und Termin und erinnert euch, ob ihr überweisen müsst oder abgebucht wird. Eine Kasse zum Teilen mit Freunden gehört dazu, und vor der Abfahrt siehst du, welche Fenster noch offen sind. Solange ihr weg seid, werden für euch keine Aufgaben geplant.
 
 ### Kinder suchen sich ihr Design aus
 
@@ -288,7 +288,7 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Das Suchf
 
 <details><summary>Weitere Screenshots</summary>
 
-<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall.png" width="900" alt="Wandmodus mit Beispieldaten">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-household-day.png" width="900" alt="Wanddisplay mit dem ganzen Haushalt auf einer Seite, Beispieldaten">
 <img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-desktop.png" width="900" alt="Tagesübersicht mit Beispieldaten">
 <p align="center">
 <img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-mobile.png" width="250" alt="Portionen anpassen">
@@ -334,7 +334,7 @@ Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, 
 
 ## Hilfe und Unterstützung
 
-[Anleitung mit Screenshots](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/alltagshub/issues/new/choose) · [Forum-Thema](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
+[Anleitung mit Screenshots](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/alltagshub/issues/new/choose) · [info@alltagshub.app](mailto:info@alltagshub.app) · [Forum-Thema](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
 
 ## Was als Nächstes kommt
 
@@ -342,7 +342,7 @@ Was für welche Version geplant ist, steht offen in den [Meilensteinen auf GitHu
 
 ## Alltagshub unterstützen
 
-Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Hilfe & Informationen → Alltagshub unterstützen.
+Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Hilfe & Informationen → Kontakt & Unterstützung.
 
 ## Lizenz
 

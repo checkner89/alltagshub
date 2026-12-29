@@ -21,6 +21,7 @@ const PATHS={
  play:'M8 5v14l11-7z',
  refresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
  message:'M4 5h16v11H9l-5 4z',
+ mail:'M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5',
  key:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12l8-8M16 7l3 3',
  lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
  skip:'M5 5l8 7-8 7zM18 5v14',
@@ -28,6 +29,9 @@ const PATHS={
  people:'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 6M17.5 15c2.3.5 3.5 2.3 3.5 5',
  restore:'M4 11a8 8 0 1 1 2 6M4 5v6h6',
  list:'M9 6h11M9 12h11M9 18h11M4.5 6h.1M4.5 12h.1M4.5 18h.1',
+ check:'M5 12.5l4.5 4.5L19 7.5',
+ transfer:'M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4',
+ receipt:'M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9.5 8.5h5M9.5 12.5h5',
  minus:'M5 12h14',
  hide:'M3 3l18 18M10.6 6.1A10.6 10.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.3 7.8A16 16 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2',
  box:'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'
@@ -49,6 +53,7 @@ function iconFor(item){
  if('ahTourMenu' in d)return 'help';
  if('ahTourContext' in d)return 'info';
  if('betaFeedback' in d)return 'message';
+ if('contactMail' in d)return 'mail';
  return BY_ACTION[d.action];
 }
 const listOf=menu=>menu.querySelector(LISTS);

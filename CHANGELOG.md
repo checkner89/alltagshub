@@ -2,6 +2,187 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.1
+
+Scan your groceries, see your whole household on one calm wall display, and plan a trip that shows by itself what comes next. For calendars and other apps, Alltagshub now only uses the official ways of Home Assistant.
+
+### Action needed
+
+- **Calendar:** Events in Apple and other CalDAV calendars can no longer be changed or deleted in Alltagshub, because Home Assistant does not offer that for CalDAV yet. Use your calendar app for it. Adding new events still works, and so does everything with Google and local calendars.
+
+### New
+
+- **Pantry and Shopping List:** Hold a barcode in front of the camera, and name, amount and category are filled in. A photo or the number works too. What you scanned once is recognised without the internet the next time. New products are only looked up after you agree, and only the number is sent.
+- **Wall Display:** Time, weather, what matters today, everybody's tasks and your week share one page, from a phone to a very wide screen. At the top of every display you choose between One Page, Cards and Calendar Only. A display you arranged yourself stays as it is.
+- **Wall Display:** Nine new pictures follow the year, each with a night version. Switch on Seasonal Effects under Content.
+- **Trips & Packing Lists:** Next Up shows at most three things at the very top, from the first payment to packing, the next stop and the deposit after the trip.
+- **Trips & Packing Lists:** Upload the invoice for a payment as a PDF or photo. Alltagshub reads amount, date, IBAN and reference on your device and in your Home Assistant.
+- **Trips & Packing Lists:** Say how you pay, and the reminders fit. For a transfer you get all details to copy and a QR code for your banking app. After the trip you enter how much of the deposit came back.
+- **Trips & Packing Lists:** Every accommodation has room for the place of the key and the code of the key box. The code is covered and shows for 15 seconds after a tap. Only adults who come along and administrators see it.
+- **Tasks and Home:** A payment of a trip that is due today or overdue stands with your tasks. Tick it off right there. If only children travel, all adults see it.
+- **Packing List:** You switch between Only Me, Shared and All. For shared things, I Take Care shows who looks after them.
+- **Trips & Packing Lists:** If nobody is at home, the trip shows which bins are collected in the meantime.
+- **Contact:** You can now write to info@alltagshub.app. The address is in the three-dot menu at the top and in Settings under Contact & Support.
+
+### Improved
+
+- **Import Data:** To move from KidsChores, ChoreOps or Family Hub you now choose a copy of its data yourself. Short steps for every app show how to get the file. Alltagshub no longer looks into the storage of other apps, and history and statistics stay in the file.
+- **Calendar:** If a calendar only takes new events, the event says so and shows no buttons that cannot work.
+- **Receipts:** Before you send a photo to the AI, you now read that it is briefly in the shared media folder of Home Assistant. The media browser does not show it there, and it is deleted afterwards.
+- **Plan a Trip:** A name or place, the days and who comes along are enough. You add everything else whenever you like.
+- **Your Journey:** The next stop has one button for your map app, and Alltagshub remembers your choice on this device.
+- **Pantry and Trips:** Use Up Before only names what goes off during the trip or in the three days before it.
+- **Home:** The picture is lower on phones. If nothing is planned, an open shopping list moves up. If you live alone, the Family card is gone.
+- **Recipes, Meal Plan and Shopping List:** Pages with little on them are shorter and show the next step.
+- **My Tasks:** If no person belongs to your account yet, the page asks for your profile and shows the way there.
+- **Family:** A pet wears its photo from the Pets page on the Family page too, as long as both have the same name.
+
+### Fixed
+
+- **Calendar and Tasks:** If everybody entered their own vacation, recurring tasks stayed in the calendar without a person. Now they are left out while nobody is there. One-time tasks and tasks you marked for vacations stay.
+- **Setup:** Without a name, the shortcut to the summary did nothing. Now the field says what is missing.
+- **Pantry:** Products can also be looked up when the shopping list is switched off.
+- **Menu:** Write an Email now has a symbol like every other entry.
+
+### Under the hood
+
+- **Way back:** 0.92.0 can still read your data. The new details are simply missing there.
+- **Public interfaces:** Alltagshub no longer uses internals or storage of other integrations. A new test fails as soon as code does it again, and the rule is in AGENTS.md.
+- **Voice:** The sentences for Assist now use the same trigger as automations.
+- **Tests:** New checks cover barcodes, invoices in nine languages, the wall display in six sizes, the key box code, deposits and every stage of a trip.
+- The pictures in the README and in the guides show the current look.
+- The steps from 0.92.1-beta.1 to beta.5 are listed below.
+
+## 0.92.1-beta.5
+
+This version follows the review for the Marketplace: Alltagshub now only uses the official ways of Home Assistant to reach calendars and other apps. Payments of a trip now also stand with the tasks of the day.
+
+### Action needed
+
+- **Calendar:** Events in Apple and other CalDAV calendars can no longer be changed or deleted in Alltagshub, because Home Assistant does not offer that for CalDAV yet. Use your calendar app for it. Adding new events still works, and so does everything with Google and local calendars.
+
+### New
+
+- **Tasks and Home:** A payment of a trip that is due today or overdue now stands with your tasks, with amount, trip and date. Tick it off right there. If only children travel, all adults see it.
+
+### Improved
+
+- **Import Data:** To move from KidsChores, ChoreOps or Family Hub you now choose a copy of its data yourself. Short steps for every app show how to get the file. Alltagshub no longer looks into the storage of other apps, and history and statistics stay in the file.
+- **Setup Assistant:** Move from Another App is now always there for administrators.
+- **Calendar:** If a calendar only takes new events, the event says so and shows no buttons that cannot work.
+- **Receipts:** Before you send a photo to the AI, you now read that it is briefly in the shared media folder of Home Assistant. The media browser does not show it there, and it is deleted afterwards.
+
+### Under the hood
+
+- **Voice:** The sentences for Assist now use the same trigger as automations.
+- **To-do lists and pets:** Who tapped is now remembered without private fields of Home Assistant.
+- **Tests:** A new check fails as soon as code reaches into another integration or its storage. The rule is in AGENTS.md.
+- **Guide:** New steps and a picture for moving from another app.
+
+## 0.92.1-beta.4
+
+Planning a trip now takes a minute, and the page always shows first what comes next.
+
+### New
+
+- **Trips & Packing Lists:** Next Up shows at most three things at the very top, from the first payment to packing, the next stop and the deposit after the trip.
+- **Trips & Packing Lists:** Every accommodation has room for where the key is and the code of the key box. The code is covered and only shows after a tap, for 15 seconds. Only adults who come along and administrators see it.
+- **Packing List:** You switch between Only Me, Shared and All. For shared things, I Take Care shows who looks after them. Something only counts as packed with the tick.
+- **Payments:** After the trip you enter how much of the deposit came back. If some of it is still missing, the rest stays open. Only what was really kept counts as an expense.
+
+### Improved
+
+- **Plan a Trip:** A name or place, the days and who comes along are enough. You add accommodation, kind of trip, weather and packing list whenever you like. Before you save, you see what changes at home.
+- **Trips & Packing Lists:** Tapping the name of the trip opens all trips. Time off without a packing list now stands there and no longer on the page.
+- **Packing List:** Preparation and leaving are counted apart from packing.
+- **Your Journey:** The next stop has one button for your map app, the others are under Another Map App. Alltagshub remembers your choice on this device.
+- **Payments:** Still Open, Paid and Total stand side by side at the top. Mark as Paid asks who paid and when, for a debit the button is called Confirm Debit. Invoices have the same symbol everywhere.
+- **Pantry and Trips:** Use Up Before only names what goes off during the trip or in the three days before it.
+- **Packing List:** Alltagshub only suggests insect repellent in the warm season of the destination.
+
+### Under the hood
+
+- **Tests:** New checks for the access code, the deposit, taking care of shared things and every stage of a trip, in all nine languages, too.
+- **README:** The picture of the trips shows the new view.
+- **Guide:** New pictures for Next Up, key and access, shared things and the deposit.
+
+## 0.92.1-beta.3
+
+One tap now sets up the new wall view, and pages with little on them show right away what comes next.
+
+### New
+
+- **Wall Display:** Every display lets you choose between One Page, Cards and Calendar Only at the top, with a preview. If something is missing on the page, Switch All On adds it. The template Family shows the whole page from the start.
+- **Recipes:** Without recipes the page only shows three ways to begin: write one down, import a collection or start with a template.
+
+### Improved
+
+- **Wall Display:** The moon also comes after sunset, not only with the dark theme or the night dimming.
+- **Home:** The picture is lower on phones. If nothing is planned, an open shopping list moves up. If you live alone, the Family card is gone. A start page you arranged yourself stays as it is.
+- **Meal Plan:** Empty days take just one row.
+- **Shopping List:** After Shopping appears once something is in the cart. Before that, all of it is in the menu with the three dots. List by Category is now called Numbers for This List.
+- **Pantry:** If only one item is low, the note stands right next to it.
+- **My Tasks:** If no person belongs to your account yet, the page asks for your profile and shows the way there.
+- **Family, Finances and Home Maintenance:** The texts on empty pages are shorter and say what you can do.
+- **Year in Review:** Before the end of the year, the card already says how many tasks you have finished so far.
+
+### Fixed
+
+- **Setup:** Without a name, the shortcut to the summary did nothing. Now the field says what is missing, and Continue takes you there.
+- **Wall Display:** Switching a card on or off in the editor no longer ends the view One Page.
+- **Wall Display:** Temperature and unit stand together in one size again, and the three days of the forecast stay side by side even in a hard frost.
+
+### Under the hood
+
+- **README:** The picture of the wall display shows the new view.
+- **Tests:** New checks for the setup without a name, the choice of the wall view and pages with little on them.
+
+## 0.92.1-beta.2
+
+The wall display shows your whole household on one calm page, with a picture of its own for every season.
+
+### New
+
+- **Wall Display:** Time, weather, what matters today, everybody's tasks and your week now share one page, from a phone to a very wide screen. What is empty takes just a few words at the bottom. If you arranged your display yourself or chose a background, it stays exactly as it is.
+- **Wall Display:** Nine new pictures follow the year, from spring to New Year's Eve, each with a night version. Switch on Seasonal Effects under Content. They replace the small floating symbols.
+
+### Improved
+
+- **Wall Display:** The page turns dark together with the night dimming, and a list you scrolled stays where it is when something changes.
+
+### Fixed
+
+- **Menu:** Write an Email now has a symbol like every other entry, and the subject names the version you have installed.
+
+### Under the hood
+
+- **Tests:** The new page is checked in six sizes, with none to six people, long names, warnings and behind the lock. All nine pictures are checked by day and by night.
+
+## 0.92.1-beta.1
+
+Scan your groceries, keep the invoices of a trip in one place, and have an empty calendar while everybody is away.
+
+### New
+
+- **Pantry and Shopping List:** Hold a barcode in front of the camera. Alltagshub recognises the product, fills in name, amount and category, and goes straight on to the next one. A photo or the number works too. What you scanned once is recognised without the internet the next time. New products are only looked up after you agree, and only the number is sent.
+- **Trips & Packing Lists:** Upload the invoice for a payment as a PDF or photo. Alltagshub reads amount, date, IBAN and reference, and takes over down payment and remaining payment together. This happens on your device and in your Home Assistant.
+- **Trips & Packing Lists:** Say how you pay: by invoice, automatic debit, card, PayPal or cash. The reminders fit. For a transfer you get all details to copy and a QR code for your banking app.
+- **Trips & Packing Lists:** If nobody is at home, the trip shows which bins are collected in the meantime.
+- **Contact:** You can now write to info@alltagshub.app. The address is in the three-dot menu at the top and in Settings under Contact & Support.
+
+### Improved
+
+- **Family:** A pet wears its photo from the Pets page on the Family page too, as long as both have the same name.
+
+### Fixed
+
+- **Calendar and Tasks:** If everybody entered their own vacation, recurring tasks stayed in the calendar without a person. Now they are left out while nobody is there, also in weeks that were already planned. One-time tasks and tasks you marked for vacations stay.
+- **Pantry:** Products can also be looked up when the shopping list is switched off, and the name comes in your language if the database has it.
+
+### Under the hood
+
+- **Tests:** The reader for barcodes is tested with drawn codes in front of a camera, tilted, upright and in uneven light. Invoices are tested in nine languages and against a real Home Assistant.
+
 ## 0.92.0
 
 Alltagshub now fits people who live alone, couples and shared flats too. New are trips with packing lists, a diary for health readings, a home that lives through the year with you, and a setup of a few short questions. Everything new is optional.

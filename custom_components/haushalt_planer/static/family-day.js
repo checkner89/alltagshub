@@ -1,8 +1,9 @@
 // Household members on the family page: one circle per person, and what the day holds for the chosen one. It only shows
 // what the household sees anyway. A private profile with the same name belongs to that person and follows below it.
-import {paintAvatar} from './person-photo.js?v=0.92.0';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0';
-import {schoolDay} from './timetable-card.js?v=0.92.0';
+import {paintAvatar} from './person-photo.js?v=0.92.1';
+import {petList} from './pets-card.js?v=0.92.1';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1';
+import {schoolDay} from './timetable-card.js?v=0.92.1';
 
 const el=(p,tag,cls='',text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const plain=x=>String(x||'').trim().toLocaleLowerCase();
@@ -22,6 +23,11 @@ export function personDay(data,id){
  const today=data.today,mine=r=>r.person===id&&!r.skipped,rows=(data.rows||[]).filter(mine),late=[...(data.overdue||[]).filter(mine),...rows.filter(r=>r.date<today)].filter((r,i,all)=>!r.done&&all.findIndex(x=>x.id===r.id)===i),now=rows.filter(r=>r.date===today);
  return {late,open:now.filter(r=>!r.done),done:now.filter(r=>r.done),week:{done:rows.filter(r=>r.done).length,all:rows.length}};
 }
+
+/** The animal behind a private profile: the one with the same name on the pets page, where its photo is kept. */
+export function petOf(p,profile){return profile?.profile_type==='pet'&&petList(p).find(x=>plain(x.name)===plain(profile.name))||null}
+/** Puts the photo of the animal into the circle of its profile. Without a photo the letter stays. */
+export function petFace(p,node,profile){const photo=petOf(p,profile)?.photo;if(photo)paintAvatar(p,node,{avatar:photo})}
 
 export function familyCircles(p,t,people){
  const items=p.privateItems||[],who=chosen(p),set=member=>{p.familyPick=member?{user:p.hass?.user?.id,member}:null},faces=[];
@@ -50,11 +56,11 @@ export function familyDay(p,t,person){
  for(const row of all.slice(0,6))line(...row);
  if(list.children.length)box.append(list);
  if(all.length>6)box.append(el(p,'p','family-more',t('Weitere Aufgaben','More tasks')+': '+(all.length-6)));
- if(!all.length)box.append(el(p,'p','family-more',t('Heute sind keine Aufgaben geplant.','No tasks are planned for today.')));
+ if(!all.length)box.append(el(p,'p','family-more',t('Keine Aufgaben geplant.','No tasks planned.')));
  if(week.all)box.append(el(p,'p','family-more',t('Diese Woche erledigt','Done this week')+': '+week.done+' / '+week.all));
  const link=(text,action,act)=>{const b=el(p,'button','look-link',text);b.type='button';if(action)b.dataset.action=action;else b.addEventListener('click',act);box.append(b);return b};
  if(person.id===p.data.self_person)link(t('Meine Aufgaben','My Tasks'),'my-tasks');
- if(!profileOf(p.privateItems,person)&&!p.demoActive){const b=link(t('Privates Profil anlegen','Create Private Profile'),'',()=>{if(p.busy||p.privateDraft)return;p.familyPick=null;p.privateOpenDraft('record',{name:person.name,birth:'',profile_type:person.id===p.data.self_person?'personal':'adult',heading:t('Profil anlegen','Add Profile')})});b.dataset.familyProfileNew=person.id}
- if(p.hass?.user?.is_admin)link(t('Haushaltsmitglieder verwalten','Manage Household Members'),'edit-people');
+ if(!profileOf(p.privateItems,person)&&!p.demoActive){const b=link('','',()=>{if(p.busy||p.privateDraft)return;p.familyPick=null;p.privateOpenDraft('record',{name:person.name,birth:'',profile_type:person.id===p.data.self_person?'personal':'adult',heading:t('Profil anlegen','Add Profile')})});b.dataset.familyProfileNew=person.id;const words=el(p,'span');words.append(el(p,'span','',t('Privates Profil erstellen für','Create a Private Profile for')),' ',own(el(p,'span','',person.name)));b.append(words)}
+ if(p.hass?.user?.is_admin)link((p.data.people||[]).length>1?t('Haushaltsmitglieder verwalten','Manage Household Members'):t('Person zum Haushalt hinzufügen','Add a Person to the Household'),'edit-people');
  return box;
 }

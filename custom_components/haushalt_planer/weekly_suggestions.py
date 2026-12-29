@@ -172,10 +172,10 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         if day < today.isoformat() or day in occupied or day in excluded_dates:
             continue
         when=date.fromisoformat(day)
-        if on_vacation(data,when):
-            vacation_days.append(day); continue
         if any(any(a['start']<=day<=a['end'] for a in people[x].get('absences',[])) for x in diner_ids):
             absence_days.append(day); continue
+        if on_vacation(data,when):
+            vacation_days.append(day); continue
         rule=rules.get('weekdays',{}).get(str(when.weekday()),{})
         max_minutes=rule.get('max_minutes') or rules.get('max_minutes',0)
         best = None

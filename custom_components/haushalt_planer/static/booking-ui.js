@@ -1,10 +1,10 @@
 // Book shared things: washing machine, bathroom, parking space, living room. One card per thing shows whether it is
 // free right now and what is planned on the chosen day. The server refuses a time somebody else already has.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
-import {foot,hint,more,row,section} from './page-kit.js?v=0.92.0';
-import {dayName,flatSend,label,now,own,placeNow,placeText,plus,span} from './flat-cards.js?v=0.92.0';
-import {emptyBox,face,flatPage,me,menu,personOptions,removeButton} from './flat-parts.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.92.1';
+import {foot,hint,more,row,section} from './page-kit.js?v=0.92.1';
+import {dayName,flatSend,label,now,own,placeNow,placeText,plus,span} from './flat-cards.js?v=0.92.1';
+import {emptyBox,face,flatPage,me,menu,personOptions,removeButton} from './flat-parts.js?v=0.92.1';
 
 const KINDS=[['laundry','Waschmaschine','Washing machine','M5 3h14v18H5zM5 7h14M12 10.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8M8 5h.1M11 5h.1'],['bath','Bad','Bathroom','M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2'],['car','Parkplatz','Parking space','M5 4h14v16H5zM10 16V8h2.500a2.500 2.500 0 0 1 0 5H10'],['sofa','Wohnzimmer','Living room','M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6H3zM6 18v2M18 18v2'],['kitchen','Küche','Kitchen','M5 3h14v18H5zM5 11h14M9 6v2M9 14v3'],['garden','Garten','Garden','M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6ZM12 15c0-3-2.500-5-6-5 0 3 2.500 5 6 5Z'],['tools','Werkzeug','Tools','M14 6a5 5 0 0 0-6 6l-5.500 5.500a2.800 2.800 0 0 0 4 4L12 16a5 5 0 0 0 6-6l-3 3-4-4 3-3z'],['guest','Gästezimmer','Guest room','M3 6v14M3 16h18v4M21 16v-3a3 3 0 0 0-3-3H9v6M6 12.500h.1'],['other','Etwas anderes','Something else','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8']];
 const kind=id=>KINDS.find(x=>x[0]===id)||KINDS.at(-1),REMIND=[[0,'Nicht erinnern','Do not remind'],[10,'10 Minuten vorher','10 minutes before'],[30,'30 Minuten vorher','30 minutes before'],[60,'1 Stunde vorher','1 hour before'],[120,'2 Stunden vorher','2 hours before'],[1440,'1 Tag vorher','1 day before']];

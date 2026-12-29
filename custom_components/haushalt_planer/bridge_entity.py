@@ -26,6 +26,7 @@ class BridgeEntity(Entity):
     _attr_should_poll=False
     _attr_has_entity_name=True
     module=None
+    _caller=(None,0.0)
 
     def __init__(self,rt,entry,key,domain):
         self._rt=rt
@@ -42,13 +43,21 @@ class BridgeEntity(Entity):
         prefs=preferences(self.data)
         return prefs.get('ha_lists',True) is not False and (self.module is None or prefs.get(self.module,True) is not False)
 
+    @callback
+    def async_set_context(self,context):
+        super().async_set_context(context)
+        self._caller=(context.user_id,time.monotonic())
+
+    def caller_id(self):
+        user_id,since=self._caller
+        return user_id if time.monotonic()-since<1 else None
+
     def caller_guard(self):
         """Same rule as the actions: automations and Assist are trusted, a signed-in person needs shared access.
 
         Home Assistant sets the context right before it calls the entity. Assist calls it without one, so an
         older context must not count for it."""
-        since=getattr(self,'_context_set',None); context=getattr(self,'_context',None)
-        user_id=context.user_id if context and (since is None or abs(time.time()-since)<1) else None
+        user_id=self.caller_id()
         async def guard():
             if user_id: await shared_identity(self.hass,self._rt,user_id)
         return guard

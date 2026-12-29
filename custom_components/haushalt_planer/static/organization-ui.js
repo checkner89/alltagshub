@@ -1,9 +1,9 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {renderServerConnections} from './home-server-ui.js?v=0.92.0';
-import {rowMenu} from './menu-ui.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
-import {distance,distanceUnit} from './units.js?v=0.92.0';
-import {contractView} from './vehicle-contract.js?v=0.92.0';
+import {renderServerConnections} from './home-server-ui.js?v=0.92.1';
+import {rowMenu} from './menu-ui.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.92.1';
+import {distance,distanceUnit} from './units.js?v=0.92.1';
+import {contractView} from './vehicle-contract.js?v=0.92.1';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};

@@ -6,7 +6,7 @@ const WAYS=[
  {key:'apple',de:'Apple Kalender (iCloud)',en:'Apple Calendar (iCloud)',domain:'caldav',steps:[
   ['Melde dich auf account.apple.com an und öffne „Anwendungsspezifische Passwörter“. Lege dort eins an, zum Beispiel mit dem Namen Home Assistant.','Sign in at account.apple.com and open “App-Specific Passwords”. Create one there, for example named Home Assistant.'],
   ['Füge in Home Assistant die Integration „CalDAV“ hinzu. Adresse: https://caldav.icloud.com. Benutzername: die E-Mail-Adresse deines Apple Accounts. Passwort: das eben angelegte.','Add the integration “CalDAV” in Home Assistant. Address: https://caldav.icloud.com. User name: the email address of your Apple Account. Password: the one you just created.'],
-  ['Wähle die Kalender danach hier aus. Neue Termine erscheinen dann auch auf iPhone, iPad und Mac.','Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well.']
+  ['Wähle die Kalender danach hier aus. Neue Termine erscheinen dann auch auf iPhone, iPad und Mac. Ändern und löschen kannst du sie in der Kalender-App, Home Assistant bietet das für CalDAV noch nicht an.','Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well. You change and delete them in the calendar app, Home Assistant does not offer that for CalDAV yet.']
  ]},
  {key:'google',de:'Google Kalender',en:'Google Calendar',domain:'google',steps:[
   ['Füge in Home Assistant die Integration „Google Kalender“ hinzu. Home Assistant führt dich durch die Anmeldung.','Add the integration “Google Calendar” in Home Assistant. Home Assistant guides you through signing in.'],

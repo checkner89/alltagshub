@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.0';
-import {basketPlan} from './basket.js?v=0.92.0';
-import {monthFirst} from './units.js?v=0.92.0';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0';
+import {householdType} from './household-words.js?v=0.92.1';
+import {basketPlan} from './basket.js?v=0.92.1';
+import {monthFirst} from './units.js?v=0.92.1';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.1';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.1';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.1';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.1';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -214,7 +214,7 @@ export function readEanLine(line){
  }
  return '';
 }
-function eanImage(image,doc){
+export function eanImage(image,doc){
  const w=image.videoWidth||image.width,h=image.videoHeight||image.height;
  if(!w||!h)return '';
  const c=doc.createElement('canvas'),scale=Math.min(1,1600/Math.max(w,h));
@@ -226,6 +226,20 @@ function eanImage(image,doc){
   const code=readEanLine(line);if(code)return code
  }
  return ''
+}
+
+// The scanner is only fetched when somebody wants to scan.
+const openScan=(p,t,goal)=>import('./product-scan.js?v=0.92.1').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
+const CODE_ICON='<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>';
+/** Next to the search, in the form for something new, and on an empty page. */
+function scanButtons(p,t,main){
+ if(!p.accessAllowed('pantry_add')||p.pantryDraft?.id)return;
+ const make=(cls,wide)=>{const b=main.ownerDocument.createElement('button');b.type='button';b.className=cls;b.dataset.pantryScan='';b.disabled=!!p.busy;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CODE_ICON+'</svg>';const say=t('Barcode scannen','Scan Barcode');if(wide)b.append(Object.assign(main.ownerDocument.createElement('span'),{textContent:say}));else{b.setAttribute('aria-label',say);b.title=say}b.addEventListener('click',e=>{e.stopPropagation();openScan(p,t,'pantry')});return b};
+ const search=main.querySelector('.pantry-tools:not([hidden])>input'),form=main.querySelector('.shopping-editor .fields'),empty=main.querySelector('.pantry-inventory .module-empty,.pantry-inventory .empty');
+ if(search){const line=main.ownerDocument.createElement('div');line.className='pantry-search-line';search.before(line);line.append(search,make('pantry-scan',false))}
+ if(form)form.before(make('pantry-scan-wide',true));else if(empty&&!search){
+  // Both ways to begin belong together: one line on a computer, equal widths on a phone.
+  const pair=main.ownerDocument.createElement('div'),first=empty.querySelector('button');pair.className='pantry-begin';if(first)pair.append(first);pair.append(make('pantry-scan-wide',true));empty.append(pair)}
 }
 
 function openTools(panel,t,area,title,lang,initial=0){
@@ -313,6 +327,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const draft=node(receipt,'div');draft.className='hp-draft';
   const provider=prefs.ai_text_entity;
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
+  if(ai)node(receipt,'small',t('Bis die KI fertig ist, liegt das Foto kurz im gemeinsamen Medienordner von Home Assistant. Danach wird es gelöscht.','Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.'));
   // Separate pieces, so that every language can translate each of them.
   const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
     ...(count&&gap?[' ',t('Differenz zum Bonbetrag:','Difference to the receipt total:'),' '+money(Math.abs(gap))]:[])];
@@ -834,11 +849,12 @@ export function installHouseholdTools(Panel,lang){
    // Three equal tiles: the two scanners first, everything else behind the last one.
    entry.classList.add('shopping-tools');b.textContent='';b.setAttribute('aria-label',names.shopping);
    tile(b,t('Preise & mehr','Prices & More'),'<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.500a1.500 1.500 0 0 1 0 2L13.500 20a1.500 1.500 0 0 1-2 0z"/><circle cx="8.500" cy="8.500" r="1.300"/>');
-   for(const [index,label,path] of [[1,t('Bon scannen','Scan Receipt'),'<path d="M6 3.500v17l2-1.300 2 1.300 2-1.300 2 1.300 2-1.300 2 1.300v-17l-2 1.300-2-1.300-2 1.300-2-1.300-2 1.300z"/><path d="M9 9h6M9 13h6"/>'],[2,t('Barcode scannen','Scan Barcode'),'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>']]){
-    const shortcut=button(entry,'',e=>{e.stopPropagation();openTools(this,t,area,names[area],lang,index)});
+   for(const [index,label,path] of [[1,t('Bon scannen','Scan Receipt'),'<path d="M6 3.500v17l2-1.300 2 1.300 2-1.300 2 1.300 2-1.300 2 1.300v-17l-2 1.300-2-1.300-2 1.300-2-1.300-2 1.300z"/><path d="M9 9h6M9 13h6"/>'],[2,t('Barcode scannen','Scan Barcode'),CODE_ICON]]){
+    const shortcut=button(entry,'',e=>{e.stopPropagation();if(index===2)return openScan(this,t,'shopping');openTools(this,t,area,names[area],lang,index)});
     tile(shortcut,label,path);shortcut.dataset.scanSection=String(index);b.before(shortcut);
    }
   }
+  if(area==='pantry')scanButtons(this,t,main);
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   if(anchor)anchor.after(entry);else main.prepend(entry);
   return result;

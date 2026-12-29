@@ -1,13 +1,14 @@
 // Live editor for the wall display. It shows the real wall with the unsaved settings and lets
 // you arrange it directly: drag a card, use the arrow keys or the buttons next to it.
 // Nothing is stored here. Every change lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,widgetZone,wallSwitch} from './wall-widgets.js?v=0.92.0';
-import {calendarOnly,calendarOwners,calendarView} from './wall-calendar.js?v=0.92.0';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.92.0';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,widgetZone,wallSwitch} from './wall-widgets.js?v=0.92.1';
+import {calendarOnly,calendarOwners,calendarView} from './wall-calendar.js?v=0.92.1';
+import {OWN_WIDTH,viewKind} from './wall-household.js?v=0.92.1';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.92.1';
 
 const DEVICES={landscape:[1280,800],portrait:[800,1280]};
 const SIZES=['compact','normal','large'];
-const LAYOUT_KEYS=['order','size','width_percent','card_sizes','density','zones','side'];
+export const LAYOUT_KEYS=['order','size','width_percent','card_sizes','density','zones','side'];
 
 // ---- the scaled picture ----------------------------------------------------
 export function createStage(p,device){
@@ -32,6 +33,7 @@ export function openWallEditor(p,t,api,{draft,profileId}){
  const label=id=>id==='tasks'?t('Aufgaben','Tasks'):t(...WALL_WIDGET_LABELS[id]);
  const layout=()=>profile||draft.wall_layout||{};
  const effective=()=>({...draft,...(profile?.settings||{})});
+ const kind=()=>viewKind(layout(),effectiveBackground(draft,profile).mode,calendarOnly(calendarView(draft,profile)));
  const undo=[];let selected='',drag=null;
 
  // Changes go to the profile or to the standard display, never to the stored settings.
@@ -52,6 +54,7 @@ export function openWallEditor(p,t,api,{draft,profileId}){
   makeScene();render();status.textContent=t('Letzte Änderung zurückgenommen.','Last change undone.');p.updateSettingsSavebar?.();
  };
  const shown=zone=>widgetOrder(layout()).filter(id=>widgetVisible(effective(),id)&&widgetZone(layout(),id)===zone);
+ const clearLayout=target=>{for(const key of LAYOUT_KEYS)delete target[key];if(profile)Object.assign(target,{order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal'})};
  // Put a widget in front of another one, or at the end of the area when there is none.
  const place=(id,zone,before)=>change(target=>{
   const order=widgetOrder(target).filter(x=>x!==id),last=shown(zone).filter(x=>x!==id).at(-1),at=before?order.indexOf(before):last?order.indexOf(last)+1:order.length;
@@ -65,7 +68,7 @@ export function openWallEditor(p,t,api,{draft,profileId}){
  const room=name=>{const node=stage.querySelector('.wall-'+name);return node?Math.max(0,node.clientHeight-[...node.children].reduce((sum,n)=>sum+n.offsetHeight,0)):0};
  const toggle=(key,value)=>change((target,settings)=>{
   settings[key]=value;
-  const id=key.slice(5);if(value&&WALL_WIDGETS.includes(id)&&!target.zones?.[id]&&stage.dataset.device==='landscape'&&room('main')>room('side')+120)target.zones={...(target.zones||{}),[id]:'main'};
+  const id=key.slice(5);if(value&&kind()!=='page'&&WALL_WIDGETS.includes(id)&&!target.zones?.[id]&&stage.dataset.device==='landscape'&&room('main')>room('side')+120)target.zones={...(target.zones||{}),[id]:'main'};
   if(key==='wall_weather'&&value&&!effective().wall_weather_entity){const ids=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('weather.'));if(ids.length)settings.wall_weather_entity=ids.sort()[0]}
  });
  const hide=id=>{selected='';toggle('wall_'+id,false);status.textContent=label(id)+' '+t('ausgeblendet.','hidden.')};
@@ -191,9 +194,18 @@ export function openWallEditor(p,t,api,{draft,profileId}){
  const view=()=>calendarView(draft,profile),setView=(values,message)=>change(target=>{
   if(profile)target.calendar_view={...view(),...values};else draft.wall_calendar_view={...(draft.wall_calendar_view||{}),...view(),...values};
  },message);
+ const setKind=next=>{
+  if(next===kind())return;selected='';
+  change(target=>{
+   const mode=next==='calendar'?'calendar':'cards';if(view().mode!==mode){if(profile)target.calendar_view={...view(),mode};else draft.wall_calendar_view={...(draft.wall_calendar_view||{}),...view(),mode}}
+   if(next==='page'){clearLayout(target);if(effectiveBackground(draft,profile).mode!=='theme'){if(profile)target.background={mode:'theme'};else draft.wall_background={mode:'theme'}}}
+   if(next==='cards'&&kind()==='page')target.width_percent=OWN_WIDTH;
+  });makeScene();render();panel.querySelector('[data-wall-choice="'+next+'"]')?.focus({preventScroll:true});
+ };
  const viewSection=()=>{
-  const box=el(p,'section'),now=view(),only=calendarOnly(now);
-  box.append(el(p,'h3',t('Ansicht','View')),choice(t('Das zeigt der Bildschirm','What the screen shows'),[['cards',t('Karten','Cards')],['calendar',t('Nur Kalender','Calendar Only')]],now.mode,mode=>{selected='';setView({mode})}));
+  const box=el(p,'section'),now=view(),only=calendarOnly(now),shows=kind();
+  box.append(el(p,'h3',t('Ansicht','View')),choice(t('Das zeigt der Bildschirm','What the screen shows'),[['page',t('Eine Seite','One Page')],['cards',t('Karten','Cards')],['calendar',t('Nur Kalender','Calendar Only')]],shows,setKind));
+  if(shows==='page')box.append(el(p,'p',t('Auf der einen Seite hat alles seinen festen Platz. Zum Verschieben wähle „Karten“.','On the one page everything has its fixed place. To move things, choose “Cards”.')));
   if(!only)return box;
   box.append(choice(t('Zeitraum','Range'),[['day',t('Tag','Day')],['week',t('Woche','Week')],['month',t('Monat','Month')]],now.range,range=>setView({range})));
   if(now.range!=='month')box.append(choice(t('Aufteilung','Arrangement'),[['person',t('Nach Personen','By Person')],['together',t('Gemeinsam','Together')]],now.group,group=>setView({group})));
@@ -225,11 +237,12 @@ export function openWallEditor(p,t,api,{draft,profileId}){
    choice(t('Aufteilung','Arrangement'),[['columns',t('Nebeneinander','Side by Side')],['stacked',t('Untereinander','Stacked')]],layout().size==='stacked'?'stacked':'columns',value=>change(target=>{target.size=value==='stacked'?'stacked':'balanced'})),
    choice(t('Seitenspalte','Side Column'),[['left',t('Links','Left')],['right',t('Rechts','Right')]],layout().side==='left'?'left':'right',value=>change(target=>{target.side=value})),
    choice(t('Abstände','Spacing'),[['compact',t('Kompakt','Compact')],['normal','Normal'],['spacious',t('Großzügig','Spacious')]],layout().density||'normal',value=>change(target=>{target.density=value})));
-  const reset=button(p,t('Anordnung zurücksetzen','Reset Layout'),()=>change(target=>{for(const key of LAYOUT_KEYS)delete target[key];if(profile)Object.assign(target,{order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal'})}),'secondary');reset.dataset.wallReset='';look.append(reset);
+  const reset=button(p,t('Anordnung zurücksetzen','Reset Layout'),()=>change(target=>{clearLayout(target);if(kind()==='page')target.width_percent=OWN_WIDTH}),'secondary');reset.dataset.wallReset='';look.append(reset);
+  if(kind()==='page'){selected='';panel.replaceChildren(viewSection(),list);panel.scrollTop=at;back.disabled=!undo.length;return}
   panel.replaceChildren(...(selected?[inspector(),viewSection()]:[viewSection(),inspector()]),list,look,scene);panel.scrollTop=at;back.disabled=!undo.length;
  };
  const checkFit=()=>{
-  const full=[...stage.querySelectorAll('.wall-side,.wall-main')].some(n=>n.scrollHeight>n.clientHeight+8)&&stage.dataset.device==='landscape'&&layout().size!=='stacked';
+  const full=[...stage.querySelectorAll('.wall-side,.wall-main')].some(n=>n.scrollHeight>n.clientHeight+8)&&stage.dataset.device==='landscape'&&layout().size!=='stacked'&&kind()!=='page';
   canvas.classList.toggle('is-overfull',full);note.hidden=!full;
  };
  const note=el(p,'p',t('Nicht alles passt auf einen Blick. Verkleinere Karten oder ziehe welche in den Hauptbereich.','Not everything fits at a glance. Make cards smaller or drag some into the main area.'),'wall-editor-note');
@@ -237,10 +250,10 @@ export function openWallEditor(p,t,api,{draft,profileId}){
  let pending=false;
  function render(){
   if(drag){pending=true;return}
-  const focused=p.shadowRoot.activeElement?.dataset?.wallItem,root=api.picture(true),tasks=root.querySelector('.wall-people');
-  root.classList.add('is-editing');if(tasks)makeItem(tasks,'tasks');for(const card of root.querySelectorAll('[data-wall-widget]'))makeItem(card,card.dataset.wallWidget);
-  for(const zone of root.querySelectorAll('.wall-side,.wall-main-widgets'))if(!zone.childElementCount){zone.classList.add('is-empty');zone.append(el(p,'div',t('Karten hierher ziehen','Drag cards here'),'wall-drop-hint'))}
-  const only=calendarOnly(view());help.hidden=only;if(only)root.querySelector('.wall-body').inert=true;else root.append(divider);stage.show(root);
+  const focused=p.shadowRoot.activeElement?.dataset?.wallItem,page=kind()==='page',root=api.picture(!page),tasks=page?null:root.querySelector('.wall-people');
+  if(!page)root.classList.add('is-editing');if(tasks)makeItem(tasks,'tasks');if(!page)for(const card of root.querySelectorAll('[data-wall-widget]'))makeItem(card,card.dataset.wallWidget);
+  if(!page)for(const zone of root.querySelectorAll('.wall-side,.wall-main-widgets'))if(!zone.childElementCount){zone.classList.add('is-empty');zone.append(el(p,'div',t('Karten hierher ziehen','Drag cards here'),'wall-drop-hint'))}
+  const only=calendarOnly(view());help.hidden=only||page;if(page)root.inert=true;else if(only)root.querySelector('.wall-body').inert=true;else root.append(divider);stage.show(root);
   for(const b of device.children){const on=b.dataset.wallDevice===stage.dataset.device;b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on)}
   renderPanel();reveal();positionDivider();checkFit();if(focused)items().find(n=>n.dataset.wallItem===focused)?.focus({preventScroll:true});
  }

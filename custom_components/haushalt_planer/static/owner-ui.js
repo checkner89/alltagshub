@@ -1,6 +1,6 @@
 // "This is mine": a stock item or a line on the shopping list can belong to one person. Everything without a name is
 // shared. The choice only shows where it helps: in a flat, with a shared kitty, or once something has an owner.
-import {householdType} from './household-words.js?v=0.92.0';
+import {householdType} from './household-words.js?v=0.92.1';
 const list=p=>p.data?.people||[];
 export const ownerOn=p=>!p.demoActive&&list(p).length>1&&(householdType(p)!=='family'||p.data?.preferences?.kitty_enabled===true||(p.data?.pantry||[]).some(x=>x.owner)||(p.data?.shopping||[]).some(x=>x.for_person));
 export const ownerName=(p,id)=>list(p).find(x=>x.id===id)?.name||p.data?.kitty?.former?.[id]||'';

@@ -1,11 +1,11 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {homeType} from './household-words.js?v=0.92.0';
-import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.92.0';
-import {devicePresentation} from './device-ui.js?v=0.92.0';
-import {rowMenu} from './menu-ui.js?v=0.92.0';
-import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.92.0';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0';
+import {homeType} from './household-words.js?v=0.92.1';
+import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.92.1';
+import {devicePresentation} from './device-ui.js?v=0.92.1';
+import {rowMenu} from './menu-ui.js?v=0.92.1';
+import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.92.1';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.1';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -48,6 +48,9 @@ function today(p,t,main){
   const parts=line.textContent.split(' · ');if(parts.length>1)line.textContent=[parts[0],...parts.slice(1).filter(x=>/überfällig|overdue/i.test(x))].join(' · ');
   if(total)line.after(el(p,'p','look-light',left===0?homeType(p)==='apartment'?t('Alles geschafft. In der ganzen Wohnung brennt Licht.','All done. Every window is lit.'):t('Alles geschafft. Im ganzen Haus brennt Licht.','All done. Every window is lit.'):t('Heute offen','Open today')+': '+left+' '+(left===1?t('Aufgabe','task'):t('Aufgaben','tasks'))));
  }
+ // "Guten Abend," stays one unit, the name follows on the next line when there is no room.
+ const title=hero.querySelector('h2'),said=title&&!title.children.length?/^(.+?), (.+)$/.exec(title.textContent):null;
+ if(said){const hello=el(p,'span','look-hello',said[1]),name=el(p,'span','',said[2]);hello.append(',');name.dataset.noI18n='';title.replaceChildren(hello,' ',name)}
  const words=hero.querySelector('h2')?.parentElement;if(words&&words!==hero)words.classList.add('look-words');
  scene(p,hero,done,total);
  // The wall display keeps its own labelled link in the greeting. Arranging the page waits behind the three dots, as on every other page.
@@ -74,7 +77,7 @@ function family(p,t,main){
  people.append(...list?.querySelectorAll('[data-experience-profile]')||[]);list?.closest('details')?.remove();
  const who=familyCircles(p,t,people);
  const add=spaces.querySelector(':scope>.head [data-action="private-new-record"]');
- if(add){add.replaceChildren(el(p,'span','experience-avatar','+'),el(p,'span','',t('Weiteres Profil','Another Profile')));add.classList.remove('active');add.addEventListener('click',()=>{p.familyPick=null},true);people.append(add)}
+ if(add){add.replaceChildren(el(p,'span','experience-avatar','+'),el(p,'span','',p.privateItems?.length?t('Weiteres privates Profil','Another Private Profile'):t('Privates Profil','Private Profile')));add.classList.remove('active');add.addEventListener('click',()=>{p.familyPick=null},true);people.append(add)}
  const bar=main.querySelector(':scope>.studio-toolbar');(bar||head).after(people);
  const agenda=main.querySelector(':scope>.experience-family-agenda'),profile=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.private-actions>[data-action="private-new-event"]'));
  const day=who&&familyDay(p,t,who);if(day){people.after(day);if(p.privateRecord&&profileOf(p.privateItems,who)?.id!==p.privateId)p.setAttribute('data-family-only','')}
@@ -216,7 +219,9 @@ ${H}.look-home[data-scene=off]${W}{padding-top:16px!important}
 ${H}.look-home[data-scene]:not([data-scene=off]) h2${W}{padding-inline-end:150px!important;text-wrap:balance;overflow-wrap:break-word}
 ${H}.look-home[data-scene]:not([data-scene=off]) .look-words>:not(h2)${W}{padding-inline-end:192px!important}
 ${H}.look-home[data-scene]:not([data-scene=off])>.page-more${W}{position:absolute!important;inset-inline-end:10px!important;top:14px!important}
-@media(max-width:350px){${H}.look-home[data-scene]:not([data-scene=off]) :is(h2,.look-words>:not(h2))${W}{padding-inline-end:126px!important}}
+${H}.look-home .look-hello{display:inline-block}
+@media(max-width:640px){${H}.look-home[data-scene]:not([data-scene=off])${W}{min-height:144px!important;padding-top:14px!important;padding-bottom:26px!important}${H}.look-home[data-scene]:not([data-scene=off]) h2${W}{padding-inline-end:104px!important;font-size:clamp(22px,6.6vw,28px)!important}${H}.look-home[data-scene]:not([data-scene=off]) .look-words>:not(h2)${W}{padding-inline-end:154px!important;margin-top:4px!important}}
+@media(max-width:350px){${H}.look-home[data-scene]:not([data-scene=off]) h2${W}{padding-inline-end:92px!important}${H}.look-home[data-scene]:not([data-scene=off]) .look-words>:not(h2)${W}{padding-inline-end:128px!important}}
 @media(min-width:740px){${H}.look-home[data-scene]:not([data-scene=off])${W}{min-height:216px!important;padding-bottom:36px!important}${H}.look-home[data-scene]:not([data-scene=off]) h2${W}{padding-inline-end:290px!important}${H}.look-home[data-scene]:not([data-scene=off]) .look-words>:not(h2)${W}{padding-inline-end:390px!important}}
 ${H}:is(.experience-today-counts,.premium-today-progress)${W}{display:none!important}
 ${H}.look-people${W}{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-bottom:8px;scrollbar-width:none}

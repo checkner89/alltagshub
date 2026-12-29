@@ -1,7 +1,7 @@
 // Photos and voice messages: made small before they leave the phone, loaded only when somebody
 // looks at the conversation, and never given an address of their own.
-import {shrinkPhoto} from './photo-proof.js?v=0.92.0';
-import {el,button} from './wall-widgets.js?v=0.92.0';
+import {shrinkPhoto} from './photo-proof.js?v=0.92.1';
+import {el,button} from './wall-widgets.js?v=0.92.1';
 
 const caches=new WeakMap(),MAX=60;
 export const MAX_SECONDS=180;
@@ -11,7 +11,7 @@ const TYPES=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs
 export const canRecord=p=>{const w=p.ownerDocument.defaultView;return w.isSecureContext===true&&!!w.navigator.mediaDevices?.getUserMedia&&!!w.MediaRecorder&&TYPES.some(x=>w.MediaRecorder.isTypeSupported?.(x))};
 export async function photoOf(p,file){return {kind:'photo',data:await shrinkPhoto(file,p.ownerDocument.defaultView,1600)}}
 
-const toUrl=(w,{mime,data})=>w.URL.createObjectURL(new w.Blob([Uint8Array.from(w.atob(data),c=>c.charCodeAt(0))],{type:mime}));
+export const toUrl=(w,{mime,data})=>w.URL.createObjectURL(new w.Blob([Uint8Array.from(w.atob(data),c=>c.charCodeAt(0))],{type:mime}));
 /** Loads a file once and keeps it while the page is open. */
 function fileOf(p,id,load){
  let all=caches.get(p);if(!all)caches.set(p,all=new Map());
@@ -20,18 +20,23 @@ function fileOf(p,id,load){
 }
 export function forgetMedia(p){const all=caches.get(p);if(!all)return;caches.delete(p);for(const x of all.values())x.then(url=>p.ownerDocument.defaultView.URL.revokeObjectURL(url),()=>{});stopVoice(p)}
 
-function viewer(p,t,url,name,from){
- const doc=p.ownerDocument,nav=doc.defaultView.navigator,shade=el(p,'div',null,'chat-viewer'),img=el(p,'img'),bar=el(p,'div',null,'chat-viewer-bar'),before=p.shadowRoot.activeElement;
- shade.setAttribute('role','dialog');shade.setAttribute('aria-modal','true');shade.setAttribute('aria-label',name);img.src=url;img.alt=name;
+function viewer(p,t,url,name,from,{file='alltagshub.jpg',mime='image/jpeg',remove=null}={}){
+ const doc=p.ownerDocument,w=doc.defaultView,nav=w.navigator,touch=w.matchMedia('(pointer:coarse)').matches,pdf=mime==='application/pdf',shade=el(p,'div',null,'chat-viewer'),bar=el(p,'div',null,'chat-viewer-bar'),before=p.shadowRoot.activeElement;
+ // Phones show only the first page of a PDF inside a page, so there it opens in their own viewer.
+ const what=pdf?(touch?el(p,'p',file,'chat-viewer-name'):Object.assign(el(p,'iframe'),{title:name})):Object.assign(el(p,'img'),{alt:name});if(what.localName!=='p')what.src=url;else what.dataset.noI18n='';
+ // Fetched ahead: sharing has to start right with the tap.
+ let ready=null;w.fetch(url).then(r=>r.blob()).then(b=>{ready=new w.File([b],file,{type:mime})}).catch(()=>{});
+ shade.setAttribute('role','dialog');shade.setAttribute('aria-modal','true');shade.setAttribute('aria-label',name);
  const close=()=>{shade.remove();doc.removeEventListener('keydown',key,true);(from?.isConnected?from:before)?.focus?.({preventScroll:true})};
- const save=button(p,t('Speichern','Save'),async()=>{
-  const file=new doc.defaultView.File([await (await doc.defaultView.fetch(url)).blob()],'alltagshub.jpg',{type:'image/jpeg'});
-  if(nav.canShare?.({files:[file]})&&doc.defaultView.matchMedia('(pointer:coarse)').matches){try{await nav.share({files:[file]})}catch{}return}
-  const a=el(p,'a');a.href=url;a.download='alltagshub.jpg';shade.append(a);a.click();a.remove();
- }),shut=button(p,t('Schließen','Close'),close,'active');
- const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();(p.shadowRoot.activeElement===shut?save:shut).focus()}};
- doc.addEventListener('keydown',key,true);shade.addEventListener('click',e=>{if(e.target===shade||e.target===img)close()});bar.append(save,shut);shade.append(img,bar);p.shadowRoot.append(shade);shut.focus();
+ const save=button(p,pdf&&touch?t('Öffnen oder teilen','Open or Share'):t('Speichern','Save'),async()=>{
+  if(touch&&ready&&nav.canShare?.({files:[ready]})){try{await nav.share({files:[ready]})}catch{}return}
+  const a=el(p,'a');a.href=url;a.download=file;shade.append(a);a.click();a.remove();
+ }),shut=button(p,t('Schließen','Close'),close,'active'),gone=remove?button(p,t('Löschen','Delete'),()=>{close();void remove()}):null,all=[gone,save,shut].filter(Boolean);
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();const at=all.indexOf(p.shadowRoot.activeElement);all[(at+(e.shiftKey?-1:1)+all.length)%all.length].focus()}};
+ doc.addEventListener('keydown',key,true);shade.addEventListener('click',e=>{e.stopPropagation();if(e.target===shade||what.localName==='img'&&e.target===what)close()});bar.append(...all);shade.append(what,bar);p.shadowRoot.append(shade);shut.focus();
 }
+/** A stored file with a name of its own. */
+export const fileViewer=(p,t,url,f,from,remove)=>viewer(p,t,url,t('Rechnung','Invoice')+': '+f.name,from,{file:f.name.includes('.')?f.name:f.name+(f.mime==='application/pdf'?'.pdf':'.jpg'),mime:f.mime,remove});
 const playing=new WeakMap();
 export function stopVoice(p){const x=playing.get(p);if(x){x.audio.pause();x.stop();playing.delete(p)}}
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>';

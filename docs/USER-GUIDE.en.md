@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -24,7 +24,7 @@ For an event-only task select frost (low), heat (high), storm (gusts) or heavy r
 
 **Barcodes.** After confirmation Open Food Facts receives the code. Redirects are limited to Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. If no match is found enter the name and save.
 
-**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. The temporary file in HA local media is removed afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
+**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. Until the AI is done, 45 seconds at most, it is also in the shared media folder of Home Assistant. It has a random name there that the media browser does not show, and it is deleted afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
 
 **Recalls.** Enable lebensmittelwarnung.de and optionally select a German federal state. Official RSS reads are at least six hours apart, including after filter changes. Only the filter is sent. Possible matches cannot guarantee safety. Open the notice and verify batch and expiry. Dismissal is browser specific. For push select an adult linked to an HA account with reminders enabled. Notifications use their reminder time outside quiet hours.
 
@@ -103,7 +103,7 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 ![A note about a full next week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-heavy.png)
 
 ![Somebody is ill, below it Got a moment? and Help wanted](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-help.png)
-- For the wall display, toggle the clock, date and seasonal effects separately under **Content → At the Top**. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
+- For the wall display, toggle the clock, date and seasonal pictures separately under **Content → At the Top**. The picture needs enough space and stays off with e-ink, high contrast, a background picture and the calendar view. It moves for a few seconds at most, and not at all at night or with reduced motion.
 - Under **Settings → General → Dates & Reminders → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
 
 ## Household and Device Settings
@@ -126,7 +126,7 @@ Open **Administration → Settings**. Select **i** to show or hide an explanatio
 | Dates & Reminders | Vacation, calendar, notifications |
 | Access & Wall Display | Users & Devices, wall display |
 | Data & Security | Backup & Restore, import data, password, delete data |
-| Help & Information | Setup & Demo, support Alltagshub |
+| Help & Information | Setup & Demo, Contact & Support |
 
 If you do not know where something is, use **Find a Setting**. The search opens the right area.
 
@@ -330,7 +330,7 @@ Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89
 
 Areas that are switched off are not in the menu. On a computer, **Collapse Sidebar** at the very bottom leaves only the symbols. The name appears next to a symbol as soon as you point at it. Settings and your name always stay visible at the bottom, the areas above them scroll. In narrower windows the groups sit above the page, and **More** gathers work, living together and health.
 
-The page **Tasks** has a switch at the top: **My Tasks** shows the tasks of the person linked to your HA account, **All Tasks** the full task library with filters.
+The page **Tasks** has a switch at the top: **My Tasks** shows the tasks of the person linked to your HA account, **All Tasks** the full task library with filters. If no person belongs to your HA account yet, **Assign Profile** takes you there. Without admin rights the page tells you whom to ask.
 
 **Page order:** Every page shows content first, then tools and setup. On phones, **Today** runs Appointments, Tasks, Menu, Shopping list, Family. Create new entries with the **+** in the header (task, shopping item, recipe, meal, maintenance) or directly inside each card; there is no separate Quick add card. The former "Weekly progress & household status" cards no longer appear on Today; family progress with stars and goals shows as its own card, and the week summary and insights live in **Calendar** and **Statistics**. In **Calendar**, the views and filters sit above the date controls. On phones, empty dates other than today have a compact, transparent row so days with entries stand out. Find calendar settings and refresh in the page heading; holiday notices and optional task distribution remain with the week plan. In **Meal Plan**, the week comes before the collapsed **Suggest the week automatically** section. In **Pantry**, the stock list comes before **Add Stock**; while editing an item the form is on top.
 
@@ -384,7 +384,7 @@ Open **Tasks → ⋯ → Plan Tasks**. The **Planning Rules** are there too, und
 
 **People:** Open Manage → People or the people settings tab. Enter names, available weekdays, time budgets and absences. Optionally link a person to an existing HA person.
 
-**Vacation & Absence:** Open **Settings → General → Dates & Reminders → Vacation & Absence**. Use **+ Add Vacation** for the whole household or choose a household member under Individual absences and use **+ Add Absence**. Open **Select Date Range in Calendar**, choose the first and last day (both inclusive), and use the month arrows if needed. You can also enter the dates directly. **Simulate Rescheduling** previews changes for the selected range based on the saved plan; it does not save anything. Save your settings to apply the absence, or discard the draft. Shared vacations pause recurring chores except explicitly marked exceptions; one-time tasks remain.
+**Vacation & Absence:** Open **Settings → General → Dates & Reminders → Vacation & Absence**. Use **+ Add Vacation** for the whole household or choose a household member under Individual absences and use **+ Add Absence**. Open **Select Date Range in Calendar**, choose the first and last day (both inclusive), and use the month arrows if needed. You can also enter the dates directly. **Simulate Rescheduling** previews changes for the selected range based on the saved plan; it does not save anything. Save your settings to apply the absence, or discard the draft. Shared vacations pause recurring chores except explicitly marked exceptions; one-time tasks remain. The same goes when everybody enters their own trip and nobody is left at home. Tasks already planned for these days disappear from the calendar.
 
 ![Select an absence date range in the calendar](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-absence-range-mobile.png)
 
@@ -441,7 +441,7 @@ After a change, Alltagshub shares out the open tasks of that week again. What is
 **Time off:** With **Enter Time Off** you choose who is off, the first and the last day. Both count. Then you say where you are:
 
 - **Off, at home:** no work from home on these days. Tasks and meals go on as usual.
-- **Away:** no work from home, no tasks and not planned for meals. Streaks go on after the trip. **Plan a Trip** beside the entry creates the trip with a packing list right away.
+- **Away:** no work from home, no tasks and not planned for meals. Streaks go on after the trip. **Plan a Trip** beside the entry creates the trip with a packing list right away. If everybody is away, the recurring tasks of these days are left out, and so are the bins.
 
 **Call In Sick:** Under **Tasks**, **Call In Sick** is in the three-dot menu of the page, on the page for working from home it is right in the card. Just say how long it will take, roughly. Until then you get no tasks. What can be shared out goes to the others. Tasks that always belong to you appear for them under **Help wanted**, and whoever likes taps **Claim**. Meals stay planned, medicine reminders go on and streaks continue afterwards. **Well Again** ends it. The whole household can see that somebody is ill. Alltagshub does not ask what it is.
 
@@ -479,9 +479,9 @@ Some things are no household task, for example what is waiting at work. For that
 **Calendar Planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign Calendars to People**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 
 - **Add an event:** Tap **+ Event** at the top, in every view. A title is enough, everything else is filled in already. You can add calendar, place, notes and a repeat. If you move the start, the end moves along. For all-day events the **last day** is included. The quick menu on the start page has **Event** as well.
-- **Open and change an event:** Tap an event. **Save** writes the change straight to the linked calendar, so it shows up in the calendar app on your phone too. Dragging an event to another day opens a draft with the new dates. **Discard** leaves everything as it was. If a calendar is read-only, it says so.
-- **Connect Apple Calendar (iCloud):** Alltagshub uses the calendars in Home Assistant. Open account.apple.com, create one under **App-Specific Passwords**, then add the integration **CalDAV** in Home Assistant: address `https://caldav.icloud.com`, user name is the email address of your Apple Account, password is the one you just created. Then choose the calendars in Alltagshub. New and changed events go back to iPhone, iPad and Mac. Google and a local calendar without a cloud work the same way. The steps are also in the calendar settings under **Connect Apple, Google or Another Calendar**.
-- **What stays in the calendar app with Apple and other CalDAV calendars:** You can view series and events with invited people in Alltagshub, but not change them. This way nobody receives a wrong invitation and no series breaks. Alerts and other details of an event are kept when you change it.
+- **Open and change an event:** Tap an event. **Save** writes the change straight to the linked calendar, so it shows up in the calendar app on your phone too. Dragging an event to another day opens a draft with the new dates. **Discard** leaves everything as it was. Changing and deleting works with every calendar for which Home Assistant offers it, for example Google and the local calendar. If a calendar only takes new events or is read-only, the event says so.
+- **Connect Apple Calendar (iCloud):** Alltagshub uses the calendars in Home Assistant. Open account.apple.com, create one under **App-Specific Passwords**, then add the integration **CalDAV** in Home Assistant: address `https://caldav.icloud.com`, user name is the email address of your Apple Account, password is the one you just created. Then choose the calendars in Alltagshub. New events then show up on iPhone, iPad and Mac as well. Google and a local calendar without a cloud work the same way. The steps are also in the calendar settings under **Connect Apple, Google or Another Calendar**.
+- **What stays in the calendar app with Apple and other CalDAV calendars:** You add new events in Alltagshub. You change and delete them in the calendar app, because the CalDAV integration of Home Assistant does not offer that yet. As soon as it does, the buttons appear in Alltagshub by themselves.
 - **Several days:** A holiday or a school trip is one continuous bar in the month. Pull the end of the bar and the event opens with the new last day. Only **Save** applies it. Without pulling, use the **Last day** field.
 - **Hide an event:** Open the event and expand **Visibility**. Choose who should not see it: single people, everyone except you or only the wall display. Read more under [Hide events](#hide-events).
 - **Recurring events:** Create daily, weekly, monthly or yearly repeats. Change or delete a single occurrence, or this and future occurrences, where your calendar provider supports it. Deleting the entire series requires explicit confirmation. Stale edits are rejected; refresh before retrying.
@@ -519,7 +519,11 @@ Open **Shopping → Receipts, scanner and prices**. Choose a local list. The est
 
 In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. If a single other digit makes the sum right, that item says **Please check, maybe €2.49**. Nothing is changed by itself. **Correct the Prices** takes you to the item that stands out most, **Total Only** records the purchase as one line. If the difference is very large, **Total Only** stands first. That one line does not go into the pantry. Only if all prices are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
-**Scan Multiple Products** accepts known barcodes via a camera with BarcodeDetector, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
+**Scan a barcode:** Tap **Scan → Scan Barcode** above the list and hold the barcode in front of the camera. Alltagshub recognises it by itself and fills in name, amount and category. At most you change the number of packs, then tap **Add to List**. The next product follows right away until you tap **Done**. It works the same way for the [pantry](#scanning-supplies).
+
+![The barcode in front of the camera](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-scan-camera.png)
+
+**Scan Multiple Products** under **Prices & More** accepts known barcodes via a camera, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
 
 ![Review receipt lines before saving](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-receipt-review-mobile.png)
 
@@ -609,7 +613,7 @@ Item details including notes are stored locally without passwords or session cre
 
 **Offline conflicts:** Pending changes retain the selected list. If an item was removed or its name or quantity changed on another device, a queued check-off is rejected rather than overwriting it. Rejected items remain available for review. Please review the refreshed list and reapply if appropriate. Other queued changes can continue.
 
-**Shopping Budget:** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. Change the monthly budget in the same block under **Change Monthly Budget**. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
+**Shopping Budget:** As soon as something is in the cart, **After Shopping** stands at the bottom of the shopping page. Before that you find all of it in the menu **⋯** of the page. Enter the amount there, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. Change the monthly budget in the same block under **Change Monthly Budget**. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
 
 **Shopping Statistics:** Right below the shopping budget you see where you bought what and how much a purchase cost on average. Choose **This month**, **3 months** or **12 months**. Alltagshub shows spending, number of purchases, the average per purchase, spending per month, stores and items with their average price per piece, pack, kilo or litre. Sort items by spending or frequency. Under **Purchases** you unfold every receipt with its items. It uses all confirmed receipts and logged amounts, older ones included. Items exist only for purchases with a receipt. The evaluation runs in your Home Assistant. Children, guests and displays do not see it.
 
@@ -623,9 +627,19 @@ Under **Settings → Import Data** you can bring data over from other tools.
 
 #### Moving from Another App
 
-Have you been using **KidsChores**, **ChoreOps** or **Family Hub** in Home Assistant? Then take people, tasks, points and rewards with you. Administrators find this here and on the first page of the setup assistant. The other app still has to be set up in this Home Assistant.
+Have you been using **KidsChores**, **ChoreOps** or **Family Hub** in Home Assistant? Then take people, tasks, points and rewards with you. Administrators find this here and on the first page of the setup assistant. Alltagshub reads a file that you choose. It does not access the data of the other app by itself.
 
-1. Tap **Preview** next to the app that was found. Nothing is changed yet.
+How to get the file:
+
+- **KidsChores:** Open **Settings → Devices & services → KidsChores** in Home Assistant and choose **Download diagnostics** in the menu with the three dots. If the menu item is missing, a copy of the file `kidschores_data` from the folder `.storage` works as well.
+- **ChoreOps:** Copy the file `choreops_data` from the folder `.storage/choreops`.
+- **Family Hub:** Copy the files from the folder `.storage` that begin with `family_hub_chores`, `family_hub_rewards`, `family_hub_settings` and `family_hub_recipes`, and choose all of them together.
+
+The folder `.storage` is in the configuration of Home Assistant. You reach it for example through the network share (Samba) or in a downloaded backup. Only copy, do not move or change anything there.
+
+![Moving from another app: choose the file](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-moving-file.png)
+
+1. Tap **Choose Files**. The preview appears afterwards, nothing is changed yet. Only what the move needs goes to Home Assistant, history and statistics stay in the file.
 2. Under **Who is who?** you match every person: someone who is already here, **Add as New** or **Leave Out**. The same account and the same name are suggested already. Parents who only manage the other app are not added by themselves.
 3. Under **What should come along?** you switch tasks, rewards, points balances and recipes on or off. Recipes only come from Family Hub, with name, description and link.
 4. Under **Choose Tasks One by One** you leave out single tasks. Tasks whose name is already here are not selected.
@@ -661,6 +675,20 @@ Tap **+ Stock** and enter product, quantity, unit, storage location and optional
 
 **Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row shows its own quantity and, where different, how much of the total is still in date under **Usable in total**. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
 
+#### Scanning Supplies
+
+Tap the barcode beside the search, or **Scan Barcode** under **+ Stock**, and hold the pack in front of the camera. In the Home Assistant app on your phone, its own scanner opens.
+
+- **If you know the product already**, its name, amount, category and usual place are there at once. Alltagshub shows how much you still have.
+- **If it is new**, Alltagshub asks whether it should look it up online. Only the number goes to Open Food Facts and its sister sites for toiletries, pet food and household goods. Your Home Assistant asks, and its internet address is visible in the process. The question comes only once on each device. With **Enter It Myself** nothing is sent.
+- **If the database does not know it**, you enter the name. Next time Alltagshub recognises the product.
+
+Set the number of packs, add the best-before date and the place if you like, and tap **Put Away**. The same thing with the same date goes on top of the stock you have. The next product follows right away. **Done** switches the camera off.
+
+Without a camera you take a photo or type the number below the barcode. In a browser, the camera needs an address with https. The picture stays on your device. An administrator switches the lookup off under **Settings → General → Household → Product Data & Warnings**.
+
+![A recognised product before it is put away](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-scan-item.png)
+
 **How long it lasts:** Once you have recorded a few uses of an item over some time, Alltagshub works out from your own records how long the stock lasts, for example “Lasts about 12 more days”. The filter **Runs Out Soon** shows what is used up within a week. The restock button then suggests an amount for about four weeks. Without enough records there is no estimate.
 
 **Freezer and thaw reminders:** In the pantry editor choose **Storage type → Freezer**, enter the optional freezing date and location (e.g. drawer), then save. Tap **Frozen** above the list to see those lots. Select **Thaw Reminder** on a nonempty lot, enter date, time and an optional note. The shared reminder records the lot and quantity at creation and remains independently editable; subsequent stock changes do not update it. It does not deduct stock or calculate a safe thawing time. Existing entries have no inferred storage type.
@@ -679,11 +707,15 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 ### Recipe Library
 
+**No recipe yet?** Then the page only shows how to begin: write down a recipe of your own, import a collection or start with a template. Search, filters and cooking statistics come with the first recipe.
+
+![Recipes at the beginning](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipes-start.png)
+
 **Structured Ingredients:** In the recipe editor choose Structure ingredients to split text into food, quantity and unit fields. Ambiguous lines stay as text in the food field for review. Expand options to assign groups, alternatives, notes, step numbers and staples. Optional ingredients and staples are excluded from automatic shopping requirements. Text mode retains a human-readable projection but discards structured links. Cookbooks, tags and rating allow manual collections, tags, tools, household rating, cooking dates and nutrition per original serving. Additional filters combine cookbook, tag, duration and rating. Cooking mode shows linked ingredients at each step; up to four timers run while cooking mode stays open. Record as cooked adds today's date to cooking history.
 
 **Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
 
-**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or **List by Category** on a local list. Cooking days come only from recorded history of existing recipes across the whole library. List by category counts open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
+**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or **Numbers for This List** on a local list. Cooking days come only from recorded history of existing recipes across the whole library. The numbers count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
 
 **Month View:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
 
@@ -946,7 +978,7 @@ All household members are at the top of the page. Tap a person to see their day:
 
 The private profiles follow after the members, for example for a pet or a baby. A profile with the same name as a household member belongs to that person: it gets no circle of its own, and its appointments and notes are below the day. It stays private and is visible only to you and the people you share it with. If there is none yet, choose **Create Private Profile**, the name is already filled in.
 
-For a profile without a matching member, open Home → Family & organization and choose **Another Profile**. Set a name and a suitable profile type. Birth date is optional. Use the circles to choose a space; **Private Appointments** shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show Authorized Profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
+For a profile without a matching member, open Home → Family & organization and choose **Private Profile** or **Another Private Profile**. Set a name and a suitable profile type. Birth date is optional. Use the circles to choose a space; **Private Appointments** shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show Authorized Profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
 
 | Profile type | Purpose |
 | --- | --- |
@@ -1122,15 +1154,23 @@ If you like, it also shows fertile days. These are rough estimates. They are not
 
 For holidays, a weekend or a school trip: who comes along, what goes into the case and what has to be done before. Turn on **Trips & Packing Lists** under **Settings → Modules** and open the page in the menu under **Work, School & Travel**.
 
-**Plan a Trip:** Tap **+ Trip**. Enter when you leave and come home, who comes along, what you are up to, how you travel and what weather you expect. Alltagshub turns that into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog. Without **Suggest things that fit** you start with an empty list.
+**Plan a Trip:** Tap **+ Trip**. A name or place, the days and who comes along are enough. Everything else can wait: accommodation, kind of trip and weather, packing list and reminder only open if you want to fill them in now. **What Happens at Home** shows before you save what changes: whoever is away gets no tasks, is not counted for meals, and days working from home are left out.
+
+Alltagshub turns your entries into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog, insect repellent only in the warm season. If you change the kind of trip or the weather later, **Adjust the List** brings the list up to date. Without **Suggest things that fit** you start with an empty list.
 
 ![Trip with a packing list for every person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trips.png)
 
 **No need to start from zero:** At the top of the form you take over a trip of several days **from a calendar**, open entries **from a to-do list** in Home Assistant, an earlier trip or a template of your own.
 
+**Several trips:** Tap the name of the trip at the top. **Your Trips** lets you switch to another one, planned or already over. Time off that still has no packing list stands there, too.
+
+**Next Up:** At the very top are at most three things that matter now: a payment before the trip, then preparation and packing, on the way the next stop with route and key, and afterwards the deposit, the trip kitty and the packing list for next time. You only see what you are allowed to see.
+
+![What comes next](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-next.png)
+
 ![Plan a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-form.png)
 
-**How the trip page is laid out:** At the top you see how far you are with **Before**, **Pack** and **Leaving**. Below on the left stands **Your Journey** like a timetable: leaving home, every stop with its hour, the way in between, back home. On the right is the packing list, payments and the trip kitty follow below the journey. On a phone you switch between **Packing List**, **Journey** and **Costs**.
+**How the trip page is laid out:** At the top you see how far you are with **Preparation**, **Packing** and **Leaving**. Below on the left stands **Your Journey** like a timetable: leaving home, every stop with its hour, the way in between, back home. On the right is the packing list, payments and the trip kitty follow below the journey. On a phone you switch between **Packing List**, **Journey** and **Costs**.
 
 ![The journey of a round trip beside the packing list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-course.png)
 
@@ -1150,11 +1190,37 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 ![Check-in, contact and departure time of a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-drive.png)
 
-**Start the Route:** **Google Maps**, **Apple Maps** and **Waze** open the route to your accommodation right in the app. Waze is there for trips by car. Without an address the route leads to the town. The route always stands with its leg in the journey, the way home included. On travel days the buttons for the next leg are in the widget on the start page, too. **Leaving at** notes when you set off.
+**Start the Route:** At the next stop one button opens the route in your map app. The others are under **Another Map App**: **Google Maps**, **Apple Maps** and, for trips by car, **Waze**. Alltagshub remembers on this device which one you used last. The route to any other stop and the way home open with its three dots. Without an address the route leads to the town. On travel days the button for the next leg is in the widget on the start page, too. **Leaving at** notes when you set off.
+
+**Key and Access:** For every accommodation you enter where the key is and, if you like, the code of the key box. The code stays covered until you tap **Show Code**. After 15 seconds, or when you leave the page, it is covered again. Only adults who come along and administrators see it. It is never in the calendar, in notifications, on paper, in templates, on the wall display, in the child view or in the backup of Alltagshub. One week after the trip it is deleted.
+
+> Like all data, the code is stored on your Home Assistant. Whoever has access to the server or its full backups could read it there.
+
+![Key and access with the code covered](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-access.png)
 
 > **What leaves your home:** Only when you tap **Find on the Map** or **Show on the Map** does your Home Assistant send this one address to OpenStreetMap. The map pictures are also loaded by your Home Assistant, not by your phone. OpenStreetMap learns which part of the map is shown. Google, Apple or Waze get the destination only when you open the route there. If you switch on **Work Out When to Leave**, your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour, no names and no booking. Without a search and without this calculation the address stays with you. Children and the wall display see neither the address nor the booking. The calendar `calendar.alltagshub_reisen` holds the address as the location.
 
-**Payments:** Down payment, remaining payment, security deposit or something you pay on site: **+ Payment** takes the amount and the date. At the top you see how much is still open. Three days and the evening before the date, the adults who come along get a notification, and once more if something is overdue. **Paid** ticks the payment off. If the trip kitty or the shared kitty is on, Alltagshub asks who paid and splits the amount.
+**Payments:** Down payment, remaining payment, security deposit or something you pay on site: **+ Payment** takes the amount and the date. At the top you see **Still Open**, **Paid** and **Total**. Three days and the evening before the date, the adults who come along get a notification, and once more if something is overdue. **Mark as Paid** asks who paid and on which day. For a debit the button is called **Confirm Debit**. If the trip kitty or the shared kitty is on, Alltagshub splits the amount if you like. If that was a mistake, **Mark as Open Again** in the menu brings the payment back.
+
+**Due today?** Then the payment also stands with the tasks: on the page **Tasks** under **Today** or **Overdue** and on the start page. You see the amount, the trip and the date, and tick it off right there. A tap on the name opens the payment on the trip. The adults who come along get it. If only children travel, for example on a school trip, all adults see it. Children and wall displays never get it.
+
+![A payment that is due with the tasks](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-due.png)
+
+**Deposit back:** When the trip is over, Alltagshub asks about the deposit. Enter how much came back. If some of it is still missing, the rest stays open. If something was kept, tick the box and note what for if you like. Only that part counts as an expense.
+
+![Deposit back with a part that was kept](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-deposit.png)
+
+**How is it paid?** Choose **By Invoice**, **Automatic Debit**, **Card**, **PayPal** or **Cash**. The notifications follow: for a debit Alltagshub tells you the evening before that the money will be taken, and asks afterwards whether it worked. For cash it reminds you to bring some.
+
+**Upload an invoice:** Under **+ Payment** you can upload a PDF or a photo. Alltagshub reads the amount, the date, the IBAN and the reference and fills them in. If the down payment and the remaining payment are on one invoice, you can take over both at once. Have a quick look at the values before you save. Each payment takes three files of up to 2.5 MB. They are kept in the media folder of Home Assistant and stay with the payment. You can open, share or delete them at any time.
+
+![An invoice is read](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-invoice.png)
+
+**Transfer:** If there is an IBAN, **Bank Transfer** opens all details to copy and a QR code that many banking apps can read. Alltagshub never transfers anything itself. The QR code is only available for amounts in euros. The amount stays open until you confirm the payment. Opening the QR code does not count as paid.
+
+![Details and QR code for the transfer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-transfer.png)
+
+Your device reads photos, your Home Assistant reads PDF files. Nothing of it goes to the internet. Only adults see invoices and bank details, not children, guests or wall displays.
 
 **Trip kitty:** **Turn On the Trip Kitty** splits the costs on the way between everybody who comes along. Friends and relatives without an account are added by name under **Who else comes along?** For every **+ Expense** you choose who paid and who it was for. Alltagshub works out who owes whom, with as few payments as possible. **Settled** enters a payment back. **Share the Settlement** under the three dots sends the state as text to your friends.
 
@@ -1166,7 +1232,11 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 Map pictures need Home Assistant 2026.12 or later. With an older version you see a short note in place of the map, the address and the route work anyway.
 
-**The four steps:** **Before** (check IDs, tell the neighbours), **Pack**, **Leaving** (close windows, take the keys) and **After** (unpack, fill the fridge). While packing you filter by person or see with **Only Open** what is still missing. Things you still have to buy go **to the shopping list** with the three dots.
+**The four steps:** **Preparation** (check IDs, tell the neighbours), **Packing**, **Leaving** (close windows, take the keys) and **After** (unpack, fill the fridge). **Only Open** shows what is still missing. Things you still have to buy go **to the shopping list** with the three dots.
+
+**Only Me, Shared, All:** While packing you first see your own things. **Shared** holds what everybody needs, and under **All** you filter by person. For shared things you tap **I Take Care**, then your name stands beside them. They only count as packed with the tick. The entry stays on the shared list, and anybody else can still tick it off.
+
+![Shared things and who takes care of them](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-shared.png)
 
 **Something missing?** **+ Add an Item** opens a window and asks one thing after the other: what, for whom and how many? Separate several things with a comma. **Add and Continue** keeps the window open for the next one.
 
@@ -1182,9 +1252,9 @@ Map pictures need Home Assistant 2026.12 or later. With an older version you see
 
 **Time off and trips belong together:** Leave **Enter as away for this time** on when you plan a trip, and you are away under **Home Office & Time Off** on these days, too. Tasks go to others, and you are left out of meals and work from home. If you move the trip or somebody stays at home after all, this changes with it. Your own entries stay as they are. Without administrator rights you enter only yourself, the others tap **Enter** on the trip.
 
-**At Home While You Are Away:** The trip page also shows what is still open at home. If a meal is planned although nobody is there, **Take Off** removes it from the meal plan. If something in the pantry goes off before you are back, **Use Up Before** puts it on the list under **Before**.
+**At Home While You Are Away:** The trip page also shows what is still open at home. If a meal is planned although nobody is there, **Take Off** removes it from the meal plan. If something in the pantry goes off during the trip or in the three days before it, **Use Up Before** puts it on the list under **Preparation**. What went off long before or only goes off after you are back is not listed here. If nobody is at home, it also says which bins are collected in that time. Maybe a neighbour can put them out.
 
-**Time off becomes a trip:** If somebody is already entered as away, Alltagshub suggests a trip with these days and people under **Time Away Without a Packing List**. **No Need** removes the suggestion.
+**Time off becomes a trip:** If somebody is already entered as away, you find these days and people under **Your Trips → Time Away Without a Packing List** and turn them into a trip with one tap. **No Need** removes the suggestion.
 
 **Next time:** **Save as a Template** remembers the list without ticks and without private entries. You can use earlier trips again, too, with their stopovers, rentals and fellow travellers if you like. **Print the List** puts it on the suitcase.
 
@@ -1334,6 +1404,8 @@ The setup assistant first asks **How do you live?**. The areas that fit are then
 - **Couple:** the shared kitty as well.
 - **Family:** plus family, school and, as soon as there is a child, challenges & rewards.
 - **Shared Flat:** kitty, booking, polls, board and moving in & out. The areas for children stay off.
+
+Alltagshub needs at least one name for the next step. If it is missing, the field says so, and **Continue** takes you there.
 
 ![Setup: how do you live?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-household.png)
 
@@ -1487,9 +1559,11 @@ An odometer sensor may count in kilometres or miles, Alltagshub reads its unit. 
 
 Good to know: Some currencies are used without cents, for example yen or forint. Check the amounts after scanning such a receipt. Spritmonitor receives kilometres and litres, and the currency of the fuel ups already stored there. If you do not pay in euros, enter your first fuel up at Spritmonitor itself before you link the car.
 
-### Supporting Alltagshub
+### Contact & Support
 
-Alltagshub is free and stays free. Under Settings → General → Help & Information → Support Alltagshub you can give the project a star on GitHub. Below, **More ways to help** links to feedback in the community forum, bug reports, Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
+Do you have a question, an idea, or is something not working? Write to [info@alltagshub.app](mailto:info@alltagshub.app). The address is in the app too: in the three-dot menu at the top under **Write an Email** and under **Settings → General → Help & Information → Contact & Support**. Please do not send passwords, tokens or full backups.
+
+Alltagshub is free and stays free. Under Settings → General → Help & Information → Contact & Support you can give the project a star on GitHub. Below, **More ways to help** links to feedback in the community forum, bug reports, Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
 
 ![Support Alltagshub with a star on GitHub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-support-star.png)
 
@@ -1502,6 +1576,25 @@ The wall display turns any tablet into a family display. It shows a large clock,
 ![Wall display with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall.png)
 
 **Start:** On a tablet, tap **Wall Display** on the Today page, or tap **Start Here** at the display in the settings. The browser switches to fullscreen and keeps the screen on where it supports that. For a fixed wall tablet, **Open on the Tablet** shows a QR code. With that address the display starts by itself after every reload.
+
+**The whole household on one page:** This is how you get the view:
+
+1. Open **Settings → General → Access & Wall Display → Wall Display** and tap your display.
+2. Under **What the screen shows**, choose **One Page**.
+3. If something is missing, it is listed under **Would fit as well**. **Switch All On** adds the weather, the seasons, the shopping list and the rest.
+4. Tap **Save Changes**. The picture above shows the page with your own data before you save.
+
+![Choosing one page, with the preview](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-setup-page.png)
+
+A new display with the template **Family** has all of this from the start. With **Cards** you arrange everything yourself and choose a background, with **Calendar Only** the calendar fills the whole screen.
+
+Time, date and weather stand at the top, below them a strip with what matters today, such as an all-day event or a dog that has to stay on the leash. Then come the people with their open tasks and minutes, and next to them the week. What is empty today, for example the shopping list, takes just a few words at the bottom. As soon as there is something in it, its card comes back. The minutes of a person only show when every open task has a duration. The page adapts to its size, from a phone to a very wide screen, and turns dark when the display is dimmed at night. The weather comes from a weather entity in Home Assistant. The bar of the week needs the module **Missions & Rewards**, the line for the dog an entry under **Pets**.
+
+![The household on one page, with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-household.png)
+
+If you moved cards, changed their size or the split of the areas, set cards for certain times of day or chose a background picture, your display keeps its own arrangement. **One Page** brings the fixed view back at any time and removes the arrangement and the background for it. Nothing is saved until you confirm it.
+
+**A picture for every season:** Switch on **Seasonal Effects** under **Content → At the Top**. A home then stands at the top, and the date chooses one of nine pictures: winter, spring, Easter, summer, autumn, Halloween, Advent, Christmas and New Year’s Eve. With the dark theme, at night and after sunset each of them has a night version. The switch is off by default.
 
 **Done makes room:** Ticked off tasks move into one line per person, for example **3 done**. A tap brings them back. If a card does not fit on the screen, its end says how much is left, and a tap opens the rest.
 
@@ -1545,7 +1638,7 @@ The child lock, personal PINs and the bell for the call for help apply everywher
 
 **Arrange the display live**
 
-Tap **Arrange** at the display or its small picture. The editor shows the real wall display as it looks on the tablet. It never ticks off tasks or starts anything by accident.
+Tap **Arrange** at the display or its small picture. The editor shows your real contents as cards you can take hold of. If you change nothing about places and sizes, the tablet keeps the single page. The editor never ticks off tasks or starts anything by accident.
 
 - **Move:** Drag a card to its place with a finger or the mouse. This works within the side column and between the side column and the main area. Drag the tasks to the other side to swap both areas.
 - **Size and width:** Tap a card and choose **Small**, **Normal** or **Large**. Use the divider to set the width of the side column.
@@ -1947,7 +2040,7 @@ Settings → General → Data & Security → Backup & Restore: choose scope and 
 | Missing reminder | Check date/time, HA timezone and tablet hints or HA notification settings. |
 | Access denied | Verify HA account, role, device approval and session; contact administrator. |
 
-Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/alltagshub/issues) with version, device, browser and anonymized screenshots. Do not publish passwords, tokens, private data or complete backups.
+Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/alltagshub/issues) with version, device, browser and anonymized screenshots. Without a GitHub account you can write to [info@alltagshub.app](mailto:info@alltagshub.app) instead. Do not publish passwords, tokens, private data or complete backups.
 
 ### Setup Presets
 The setup assistant only enables the modules that follow from your answers. You see all of them in the overview before anything is saved. AI, private finances and notifications are never activated automatically.

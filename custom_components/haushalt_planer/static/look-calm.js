@@ -1,6 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.0';
-import {ON_PAGE} from './look-parts.js?v=0.92.0';
-import {rowMenu} from './menu-ui.js?v=0.92.0';
+import {tripDues} from './trip-due.js?v=0.92.1';
+import {weightless} from './quick-rules.js?v=0.92.1';
+import {ON_PAGE} from './look-parts.js?v=0.92.1';
+import {rowMenu} from './menu-ui.js?v=0.92.1';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -20,7 +21,7 @@ const pageMenu=(p,t,main)=>{
 function tasks(p,t,main){
  const filters=main.querySelector('.my-task-filters'),brk=main.querySelector('.task-break'),tally=main.querySelector(':scope>.look-tally');
  if(tally){
-  const d=p.data,mine=(d.rows||[]).filter(r=>r.person===d.self_person&&r.date===d.today&&!r.skipped),open=mine.filter(r=>!r.done),n=open.length,min=open.reduce((a,r)=>a+(Number(r.minutes)||0),0),done=mine.length-n;
+  const d=p.data,mine=(d.rows||[]).filter(r=>r.person===d.self_person&&r.date===d.today&&!r.skipped),open=mine.filter(r=>!r.done),n=open.length+tripDues(p).filter(x=>x.date===d.today).length,min=open.reduce((a,r)=>a+(Number(r.minutes)||0),0),done=mine.length-open.length;
   const word=k=>k+' '+(k===1?t('Aufgabe','task'):t('Aufgaben','tasks'));
   tally.replaceWith(el(p,'p','look-line',n?t('Heute offen','Open today')+': '+word(n)+(min?' · '+min+' '+t('Min.','min'):''):done?t('Heute alles erledigt','All done today')+' · '+word(done):t('Heute ist nichts offen.','Nothing is open today.')));
  }
@@ -52,6 +53,16 @@ function filters(p,t,main){
  }
 }
 function recipes(p,t,main){
+ const start=main.querySelector('[data-recipes-none]');
+ if(start){
+  // Importing opens right below its button, and nothing asks for data that is not there yet.
+  const box=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.recipe-library-actions')),card=box?.querySelector('.recipe-import-card'),ways=start.querySelector('.recipe-start-ways');
+  if(card&&ways){
+   const open=el(p,'button','',t('Importieren','Import')),sync=()=>open.setAttribute('aria-expanded',String(card.open));open.type='button';open.dataset.recipeStartImport='';open.onclick=()=>{card.open=!card.open;sync()};card.addEventListener('toggle',sync);sync();ways.append(open);ways.after(card);
+   box.querySelector(':scope>.kitchen-starters')?.remove();const row=box.querySelector(':scope>.recipe-library-actions');if(!row.children.length)row.remove();if(!box.children.length)box.remove();
+  }
+  return;
+ }
  // With recipes on the page the list comes first. Importing is in the menu, everything around it at the end.
  const extra=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.recipe-library-actions')),list=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector('.recipe-row')),summary=extra?.querySelector('.recipe-import-card>summary'),menu=pageMenu(p,t,main);if(!extra||!list)return;
  if(summary&&menu){const open=el(p,'button','',t('Rezepte importieren','Import Recipes'));open.type='button';open.dataset.menuIcon='add';open.onclick=()=>summary.click();menu.prepend(open)}
@@ -72,6 +83,8 @@ function shopping(p,t,main){
  if(counts&&source&&head){const words=el(p,'div','look-list-head');source.before(words);words.append(source,counts);head.classList.add('look-spoken')}
  if(bar&&editor.nextElementSibling!==bar)editor.after(bar);
  const row=editor.querySelector('.experience-shopping-tools'),batch=editor.querySelector('.experience-shopping-batch');
+ // What follows a shopping trip shows once something is in the cart. Before that the ways wait in the menu.
+ const after=main.querySelector(':scope>.kitchen-followup');if(after&&menu&&!main.querySelector('.shopping-row.done')){for(const b of after.querySelectorAll('button'))menu.append(b);after.remove()}
  if(tools&&row){const scans=[...tools.querySelectorAll('[data-scan-section]')],rest=[...tools.children].filter(b=>!scans.includes(b));if(scans.length)row.append(pick(p,t('Scannen','Scan'),t('Scannen','Scan'),scans));menu?.prepend(...rest);tools.remove()}
  if(batch&&menu&&!batch.open){const open=el(p,'button','',batch.querySelector('summary')?.textContent||'');open.type='button';open.dataset.menuIcon='list';open.dataset.lookBatch='';open.onclick=()=>{batch.hidden=false;batch.open=true;batch.querySelector('textarea')?.focus()};menu.prepend(open);batch.hidden=true;batch.addEventListener('toggle',()=>{if(!batch.open)batch.hidden=true})}
 }
@@ -86,7 +99,7 @@ const strong=css=>css.split(';').filter(Boolean).map(x=>x+'!important').join(';'
 const rule=host=>([selector,css])=>weightless(selector).map(x=>host+' :where('+x+'):not(#a#b#c#d#e#f#g)').join(',')+'{'+strong(css)+'}';
 const sheet=(rows,media,host=HOST)=>media?'@media('+media+'){'+rows.map(rule(host)).join('')+'}':rows.map(rule(host)).join('');
 // Inside a form a choice keeps its fields. Only what switches the view of a page is written as words.
-const TABS='main :is(.segmented,.calendar-planner-tabs,.studio-segments,.care-chips:is(.pantry-filters,.todo-lists,.pet-switch,.trip-choice)):not(form *,fieldset *,.care-editor *,.shopping-editor *,.wall-editor *,[hidden])';
+const TABS='main :is(.segmented,.calendar-planner-tabs,.studio-segments,.care-chips:is(.pantry-filters,.todo-lists,.pet-switch)):not(form *,fieldset *,.care-editor *,.shopping-editor *,.wall-editor *,[hidden])';
 const PARTS=ON_PAGE+',main .shopping-workflow-toolbar',BARE=ON_PAGE.replaceAll('main ',''),FIRST='main :is(.pageintro,.look-tally,.look-line,.look-choices,.segmented,.task-pages)+:is('+BARE+'),main .studio-toolbar+:is('+BARE+'),main .experience-today-grid .experience-today-tasks,main .shopping-quick,main .cyc-column:first-child>:first-child,main .look-first';
 const WINDOWS=['.hp-dialog','.experience-import-dialog','.page-help','.ah-tour-card'],WINDOW_FOLD='.hp-dialog details:not(.hp-receipt-item)';
 const FAQ='.ah-tour-card details',SHOP='main.experience-shopping-focus',MODE=':host([data-look=new][data-shopping-mode])';
@@ -217,6 +230,14 @@ export const CALM_CSS=sheet([
  ['main .calendar-view-toolbar>.calendar-event-views','flex:1 1 200px;width:auto;min-width:0'],
  ['main .calendar-view-toolbar>.calendar-event-filter:not([open])>:not(summary)','display:none'],
  // Trips
+ ['main .trip-chooser','display:inline-flex;align-items:center;gap:10px;width:auto;max-width:100%;min-height:44px;margin:-6px 0;padding:0;background:none;border:0;box-shadow:none;color:var(--ink);font:inherit;letter-spacing:inherit;text-align:start;white-space:normal'],
+ [':is(main,dialog) .trip-picks>.trip-pick','background:none;border-radius:0;padding:8px 0'],
+ [':is(main,dialog) .trip-picks .care-actions','display:flex;flex-wrap:wrap;gap:8px'],
+ [':is(main,dialog) .trip-outline','background:none;border:1px solid var(--line-strong,color-mix(in srgb,var(--ink) 28%,transparent));color:var(--ink);font-size:15px;font-weight:600'],
+ ['main .trip-entry>button.trip-quiet','width:auto;min-height:44px;margin:0;padding:8px 0'],
+ ['main .trip-later>summary>small','flex:1;min-width:0;margin:0;color:var(--muted);font-size:14px;font-weight:400;text-align:end;overflow-wrap:anywhere'],
+ ['main .trip-later>summary','gap:12px'],
+ ['main .trip-later>summary>span','flex:0 1 auto'],
  ['main .trip-progress','display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-width:none'],
  ['main .trip-progress>p','display:flex;flex-wrap:wrap;gap:0 5px;margin:0;font-size:15px;line-height:1.4'],
  ['main .trip-progress>.trip-share','justify-content:space-between;gap:0 16px;font-size:14px;color:var(--muted)'],

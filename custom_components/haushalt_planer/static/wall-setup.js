@@ -1,12 +1,13 @@
 // Setting up the wall displays: a list of the displays, templates for a new one, one page per display with a
 // handful of rows, and the way onto the tablet. Everything lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.92.0';
-import {calendarOnly,calendarView} from './wall-calendar.js?v=0.92.0';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.92.0';
-import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.92.0';
-import {wallOptions} from './wall-cards.js?v=0.92.0';
-import {createStage,openWallEditor} from './wall-editor.js?v=0.92.0';
-import {rowMenu} from './menu-ui.js?v=0.92.0';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.92.1';
+import {calendarOnly,calendarView} from './wall-calendar.js?v=0.92.1';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.92.1';
+import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.92.1';
+import {wallOptions} from './wall-cards.js?v=0.92.1';
+import {LAYOUT_KEYS,createStage,openWallEditor} from './wall-editor.js?v=0.92.1';
+import {OWN_WIDTH,PAGE_CARDS,viewKind} from './wall-household.js?v=0.92.1';
+import {rowMenu} from './menu-ui.js?v=0.92.1';
 
 export const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 const EXPERIENCE={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
@@ -16,7 +17,7 @@ const DEVICE_KINDS=['light','switch','input_boolean','fan','scene','script','cli
 
 // Where somebody is in the setup. It survives a redraw of the page and ends when the settings are left.
 const places=new WeakMap();
-const placeOf=p=>{let s=places.get(p);if(!s){s={view:'list',id:'',page:'',rooms:null,folder:null,kind:'kitchen',edit:null,press:'',find:''};places.set(p,s)}return s};
+const placeOf=p=>{let s=places.get(p);if(!s){s={view:'list',id:'',page:'',rooms:null,folder:null,kind:'family',kept:{},edit:null,press:'',find:''};places.set(p,s)}return s};
 export function forgetWallSetup(p){places.delete(p)}
 /** For the search in the settings: opens the page with the setting that was found. */
 export function wallSetupShow(p,name){
@@ -27,7 +28,7 @@ export function wallSetupShow(p,name){
 
 const svg=body=>'<svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">'+body+'</svg>',box=(x,y,w,h,c='a',r=5)=>'<rect class="ws-'+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/>';
 const DRAWN={
- family:svg(box(10,10,31,80)+box(46,10,31,80)+box(82,10,31,80)+box(119,10,31,37,'b')+box(119,53,31,37,'b')),
+ family:svg('<text class="ws-ink" x="10" y="29">18:40</text><path class="ws-c" d="M66 34V21L82 10L98 21V34Z"/><path class="ws-b" d="M58 35H106V38H58Z"/><circle class="ws-c" cx="134" cy="22" r="8"/>'+box(10,46,140,8,'b',3)+[0,1,2].map(i=>'<circle class="ws-c" cx="'+(15+i*34)+'" cy="66" r="4"/>'+box(10+i*34,75,26,3,'b',1.5)+box(10+i*34,82,20,3,'b',1.5)+box(10+i*34,89,24,3,'b',1.5)).join('')+box(116,62,34,31,'b')),
  kitchen:svg(box(10,10,88,37)+box(104,10,46,37)+box(10,53,88,37,'b')+box(104,53,46,37,'b')),
  calendar:svg([0,1,2].map(r=>[0,1,2,3,4,5,6].map(c=>box(10+c*20.4,10+r*28,16,23,[1,5,10,17].includes(r*7+c)?'b':'a',4)).join('')).join('')),
  frame:svg('<rect class="ws-sky" width="160" height="100"/><path class="ws-hill" d="M0 62Q40 40 84 58T160 50V100H0Z"/><path class="ws-hill2" d="M0 80Q50 62 100 78T160 74V100H0Z"/><text class="ws-light" x="12" y="88">08:15</text>'),
@@ -35,7 +36,7 @@ const DRAWN={
  bed:svg('<rect class="ws-night" width="160" height="100"/><text class="ws-glow" x="80" y="60" text-anchor="middle">06:30</text>')
 };
 const TEMPLATES=[
- ['family','Familie','Family','Wer macht heute was','Who Does What Today'],
+ ['family','Familie','Family','Alles auf einer Seite','Everything on One Page'],
  ['kitchen','Küche','Kitchen','Essen, Einkauf, Vorräte','Meals, Shopping, Pantry'],
  ['calendar','Kalender','Calendar','Woche nach Personen','Week by person'],
  ['frame','Bilderrahmen','Picture Frame','Fotos und Uhr','Photos and Clock'],
@@ -50,7 +51,7 @@ export function wallTemplate(kind,draft,states={}){
  const base={calendar_view:{mode:'cards',range:'week',group:'person',tasks:true},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null};
  const first=(...ids)=>[...ids,...WALL_WIDGETS.filter(x=>!ids.includes(x))];
  return {
-  family:{...base,settings:only('tasks','calendar','meals','weather')},
+  family:{...base,settings:{...only('tasks',...PAGE_CARDS.filter(id=>WALL_WIDGETS.includes(id)&&widgetAvailable(draft,id))),wall_season:true,wall_forecast:true},background:{mode:'theme'}},
   kitchen:{...base,settings:only('meals','shopping','pantry','calendar'),order:first('meals','shopping','pantry','calendar'),zones:{meals:'main',shopping:'main'}},
   calendar:{...base,settings:only('calendar'),calendar_view:{mode:'calendar',range:'week',group:'person',tasks:true}},
   frame:{...base,settings:only('calendar','weather'),options:{rest_first:true,idle:1},experience:{...EXPERIENCE,mode:'photos',overlays:['clock'],actions:[]}},
@@ -75,6 +76,24 @@ function displayOf(p,draft,id){
   layout:()=>profile||draft.wall_layout||{},
   setLayout(values){if(profile)Object.assign(profile,values);else draft.wall_layout={...(draft.wall_layout||{}),...values};done()},
   view:()=>calendarView(draft,profile),
+  kind(){return viewKind(this.layout(),effectiveBackground(draft,profile).mode,calendarOnly(this.view()))},
+  // One page needs nothing arranged and the background of the app. What somebody arranged before comes back with the cards.
+  setKind(kind,kept){
+   const was=this.kind(),id=profile?.id||'';if(kind===was)return;
+   const place=profile||(draft.wall_layout={...(draft.wall_layout||{})}),scene=profile?profile.background:draft.wall_background;
+   if(was!=='page'&&kind==='page')kept[id]=structuredClone({layout:Object.fromEntries(LAYOUT_KEYS.filter(k=>place[k]!==undefined).map(k=>[k,place[k]])),scene});
+   if(kind!=='calendar'&&was==='calendar')this.setView({mode:'cards'});
+   if(kind==='calendar')this.setView({mode:'calendar'});
+   if(kind==='page'){
+    for(const k of LAYOUT_KEYS)delete place[k];if(profile)Object.assign(profile,{order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal'});
+    if(effectiveBackground(draft,profile).mode!=='theme'){if(profile)profile.background={mode:'theme'};else draft.wall_background={mode:'theme'}}
+   }
+   if(kind==='cards'&&this.kind()==='page'){
+    const old=kept[id];if(old){for(const k of LAYOUT_KEYS)delete place[k];Object.assign(place,structuredClone(old.layout));if(old.scene){if(profile)profile.background=structuredClone(old.scene);else draft.wall_background=structuredClone(old.scene)}else if(profile)delete profile.background}
+    if(this.kind()==='page')place.width_percent=OWN_WIDTH;
+   }
+   done();
+  },
   setView(values){if(profile)profile.calendar_view={...calendarView(draft,profile),...values};else draft.wall_calendar_view={...calendarView(draft,null),...values};done()}
  };
 }
@@ -169,6 +188,13 @@ export function bindWallSetup(p,t,host,draft,api){
   const rows=(p.data?.people||[]).map(x=>nav(x.name,s.rooms?.[x.id]?roomLine(s.rooms[x.id]):t('Noch nicht eingerichtet','Not set up yet'),()=>go({view:'room',id:x.id}),{key:'person-'+x.id,mine:true}));
   return [head(t('Für wen ist es?','Who is it for?'),()=>go({view:'new'})),hint(t('Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente groß und können Hilfe rufen.','Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.')),list(...rows)];
  }
+ // What the page could show as well. One tap adds it, nothing is switched on without being asked.
+ const missing=d=>{
+  const off=PAGE_CARDS.map(x=>'wall_'+x).filter(key=>{const id=key.slice(5);return !d.show(key)&&(!WALL_WIDGETS.includes(id)||widgetAvailable(draft,id))&&(id!=='weather'||d.get('wall_weather_entity')||ids('weather').length)});
+  if(!off.length)return null;
+  const box=el(p,'div',null,'wall-setup-missing'),add=button(p,t('Alles einschalten','Switch All On'),()=>{for(const key of off){if(key==='wall_weather'&&!d.get('wall_weather_entity'))d.set('wall_weather_entity',ids('weather')[0]);d.set(key,true)}again('mode-page')},'secondary');
+  add.dataset.wallFill='';box.append(hint([t('Passt noch dazu: ','Would fit as well: '),comma(off.map(key=>t(...WALL_SWITCHES.find(x=>x[0]===key).slice(1,3))))]),add);return box;
+ };
  function displayPage(){
   const d=displayOf(p,draft,s.id);if(s.id&&!d.profile)return listPage();
   const arrange=button(p,t('Gestalten','Arrange'),()=>edit(d.id),'active'),run=button(p,t('Hier starten','Start Here'),()=>start(d.id),'secondary');arrange.dataset.wallLive='';run.dataset.wallStart='';
@@ -181,7 +207,9 @@ export function bindWallSetup(p,t,host,draft,api){
   const open=page=>()=>go({view:'page',page,id:d.id});
   const needs=d.options().idle&&d.experience().mode==='photos'&&!d.options().photos&&(d.profile?.options?.rest_first||d.options().rest_first)?nav(t('Fotos auswählen','Choose Photos'),t('Noch kein Ordner gewählt','No folder chosen yet'),open('rest'),{key:'photos'}):null;
   const rows=list(needs,nav(t('Inhalt','Content'),contentLine(d),open('content'),{key:'content'}),nav(t('Aussehen','Appearance'),lookLine(d),open('look'),{key:'look'}),nav(t('Ruhe und Nacht','Idle and Night'),restLine(d),open('rest'),{key:'rest'}),nav(t('Sperre','Lock'),lockLine(d),open('lock'),{key:'lock'}),nav(t('Auf dem Tablet öffnen','Open on the Tablet'),t('QR-Code und Adresse','QR Code and Address'),open('tablet'),{key:'tablet'}));
-  const left=el(p,'div',null,'wall-setup-stage'),right=el(p,'div',null,'wall-setup-rows'),both=el(p,'div',null,'wall-setup-both');left.append(previewBox(d,true),foot(arrange,run));right.append(rows);both.append(left,right);
+  const kind=d.kind(),about={page:t('Alles steht auf einer Seite: Uhr und Wetter oben, darunter der Tag von allen.','Everything on one page: clock and weather at the top, everybody\'s day below.'),cards:t('Du ordnest die Karten selbst an und wählst einen Hintergrund.','You arrange the cards yourself and choose a background.'),calendar:t('Ein Kalender füllt den ganzen Bildschirm.','A calendar fills the whole screen.')};
+  const view=[choice(t('Das zeigt der Bildschirm','What the screen shows'),'mode',[['page',t('Eine Seite','One Page')],['cards',t('Karten','Cards')],['calendar',t('Nur Kalender','Calendar Only')]],kind,x=>d.setKind(x,s.kept),true),hint(about[kind]),kind==='page'?missing(d):null].filter(Boolean);
+  const left=el(p,'div',null,'wall-setup-stage'),right=el(p,'div',null,'wall-setup-rows'),both=el(p,'div',null,'wall-setup-both');left.append(previewBox(d,true),foot(arrange,run));right.append(part('',...view),rows);both.append(left,right);
   return [head(nameOf(d.id),()=>go({view:'list'}),menu),both];
  }
  const pageHead=(d,title)=>{const h=head(title,()=>go({view:'display',id:d.id}));h.querySelector('h2').append(' ',own(el(p,'small',nameOf(d.id))));return h};
@@ -213,17 +241,17 @@ export function bindWallSetup(p,t,host,draft,api){
   return null;
  }
  function contentPage(d){
-  const v=d.view(),only=calendarOnly(v),out=[part('',choice(t('Das zeigt der Bildschirm','What the screen shows'),'mode',[['cards',t('Karten','Cards')],['calendar',t('Nur Kalender','Calendar Only')]],v.mode,mode=>d.setView({mode}),true))];
+  const v=d.view(),only=calendarOnly(v),page=d.kind()==='page',out=[];
   const show=key=>{const [,de,en]=WALL_SWITCHES.find(x=>x[0]===key),n=toggle(t(de,en),key,d.show(key),x=>{if(x&&key==='wall_weather'&&!d.get('wall_weather_entity')&&ids('weather').length)d.set('wall_weather_entity',ids('weather')[0]);d.set(key,x)},{redraw:true});n.querySelector('input').dataset.wallShow=key;const more=d.show(key)?cardOptions(d,key):null;return more?[n,more]:[n]};
   if(only){
    out.push(part(t('Kalender','Calendar'),choice(t('Zeitraum','Range'),'range',[['day',t('Tag','Day')],['week',t('Woche','Week')],['month',t('Monat','Month')]],v.range,range=>d.setView({range}),true),v.range!=='month'&&choice(t('Aufteilung','Arrangement'),'group',[['person',t('Nach Personen','By Person')],['together',t('Gemeinsam','Together')]],v.group,group=>d.setView({group})),v.range!=='month'&&toggle(t('Aufgaben der laufenden Woche zeigen','Show tasks of the current week'),'calendar-tasks',v.tasks,x=>d.setView({tasks:x})),hint(t('Welcher Kalender wem gehört, legst du unter Gestalten fest.','Under Arrange you set which calendar belongs to whom.'))));
   }else{
    const missing=WALL_WIDGETS.filter(id=>!widgetAvailable(draft,id));
-   out.push(part(t('Karten','Cards'),show('wall_tasks'),...WALL_WIDGETS.filter(id=>widgetAvailable(draft,id)).map(id=>show('wall_'+id)),hint([t('Größe und Reihenfolge änderst du unter Gestalten.','Size and order are changed under Arrange.'),missing.length?[' ',t('Ausgeschaltete Module: ','Modules switched off: '),comma(missing.map(cardName))]:''])));
+   out.push(part(t('Karten','Cards'),show('wall_tasks'),...WALL_WIDGETS.filter(id=>widgetAvailable(draft,id)).map(id=>show('wall_'+id)),hint([page?t('Was leer ist, steht klein in der Zeile unten.','What is empty stays small in the line at the bottom.'):t('Größe und Reihenfolge änderst du unter Gestalten.','Size and order are changed under Arrange.'),missing.length?[' ',t('Ausgeschaltete Module: ','Modules switched off: '),comma(missing.map(cardName))]:''])));
    const o=d.options(),cards=['tasks',...WALL_WIDGETS.filter(id=>widgetAvailable(draft,id))],START={morning:{from:'06:00',to:'09:00',cards:['tasks','timetable','calendar','weather']},evening:{from:'18:00',to:'22:00',cards:['tomorrow','timetable','waste','meals']}};
    const times=(key,name,help)=>{const now=o.parts?.[key],set=next=>{const parts={...(d.options().parts||{})};if(next)parts[key]=next;else delete parts[key];if(p.wallPreview)p.wallPreview.part=next?key:'';d.option('parts',parts)};
     return [toggle(name,'part-'+key,!!now,on=>set(on?{...START[key],cards:START[key].cards.filter(x=>cards.includes(x))}:null),{redraw:true,help}),now?sub((()=>{const g=el(p,'div',null,'wall-setup-two');g.append(input(t('Von','From'),key+'-from','time',now.from,x=>x&&set({...now,from:now.from=x}),{required:true}),input(t('Bis','Until'),key+'-to','time',now.to,x=>x&&set({...now,to:now.to=x}),{required:true}));return g})(),el(p,'span',t('In dieser Zeit zeigen','Show during this time'),'wall-setup-label'),chips(name,key+'-card',cards.map(x=>[x,cardName(x)]),x=>now.cards.includes(x),x=>set({...now,cards:now.cards.includes(x)?now.cards.filter(y=>y!==x):[...now.cards,x]}))):null]};
-   out.push(part(t('Morgens und abends','Morning and Evening'),...times('morning',t('Morgens andere Karten','Other cards in the morning'),t('Zum Beispiel Stundenplan und Aufgaben vor der Schule','For example timetable and tasks before school')),...times('evening',t('Abends andere Karten','Other cards in the evening'),t('Zum Beispiel ein Blick auf morgen','For example a look at tomorrow'))));
+   out.push(part(t('Morgens und abends','Morning and Evening'),...times('morning',t('Morgens andere Karten','Other cards in the morning'),t('Zum Beispiel Stundenplan und Aufgaben vor der Schule','For example timetable and tasks before school')),...times('evening',t('Abends andere Karten','Other cards in the evening'),t('Zum Beispiel ein Blick auf morgen','For example a look at tomorrow')),page&&(o.parts?.morning||o.parts?.evening)?hint(t('In dieser Zeit stehen die Karten einzeln, danach kommt die eine Seite zurück.','During this time the cards stand on their own, afterwards the one page returns.')):null));
   }
   if(!only){
    const o=d.options(),rules=o.home_cards||{},tracked=(p.draft?.people||p.data?.people||[]).filter(x=>String(x.entity||'').startsWith('person.')),cards=['tasks',...WALL_WIDGETS.filter(id=>widgetAvailable(draft,id))],set=(id,who)=>{const next={...(d.options().home_cards||{})};if(who)next[id]=who;else delete next[id];d.option('home_cards',next)};
@@ -243,10 +271,11 @@ export function bindWallSetup(p,t,host,draft,api){
  function lookPage(d){
   const a=d.access(),o=d.options(),l=d.layout(),scene=backgroundPicker(p,t,{value:d.profile?d.profile.background:effectiveBackground(draft,null),fallback:d.profile?effectiveBackground(draft,null):null,change:next=>{if(!d.profile)draft.wall_background=next||{};else if(next)d.profile.background=next;else delete d.profile.background;d.done()}});scene.dataset.wallBackgroundEditor='';
   const access=(key,text,help='')=>toggle(text,key,a[key],v=>d.setAccess(key,v),{help});
+  const kind=d.kind(),turns=kind==='page'?hint(t('Mit eigenem Hintergrund zeigt das Display einzelne Karten.','With a background of your own the display shows single cards.')):null;
   return [pageHead(d,t('Aussehen','Appearance')),beside(d,
-   part(t('Hintergrund','Background'),scene),
+   part(t('Hintergrund','Background'),turns,scene),
    part(t('Uhr und Schrift','Clock and Text'),slider(t('Größe der Uhr','Clock size'),'clock_size',50,200,10,o.clock_size,' %',v=>d.option('clock_size',v)),slider(t('Textgröße','Text size'),'text_scale',100,160,5,a.text_scale,' %',v=>d.setAccess('text_scale',v)),select(t('Schriftart','Font'),'font',[['system','System'],['sans',t('Gut lesbar','Easy to Read')],['serif',t('Mit Serifen','Serif')],['mono',t('Feste Zeichenbreite','Monospace')]],a.font,v=>d.setAccess('font',v))),
-   part(t('Karten','Cards'),choice(t('Aufteilung','Arrangement'),'size',[['columns',t('Nebeneinander','Side by Side')],['stacked',t('Untereinander','Stacked')]],l.size==='stacked'?'stacked':'columns',v=>d.setLayout({size:v==='stacked'?'stacked':'balanced'}),true),l.size==='stacked'?null:choice(t('Schmale Spalte','Narrow column'),'side',[['left',t('Links','Left')],['right',t('Rechts','Right')]],l.side==='left'?'left':'right',v=>d.setLayout({side:v})),l.size==='stacked'?null:slider(t('Breite der schmalen Spalte','Width of the narrow column'),'width',24,60,1,l.width_percent??30,' %',v=>d.setLayout({width_percent:v})),choice(t('Abstände','Spacing'),'density',[['compact',t('Eng','Tight')],['normal','Normal'],['spacious',t('Weit','Wide')]],l.density||'normal',v=>d.setLayout({density:v})),slider(t('Deckkraft vor dem Hintergrund','Opacity in front of the background'),'opacity',70,100,5,a.opacity,' %',v=>d.setAccess('opacity',v))),
+   kind==='page'?null:part(t('Karten','Cards'),choice(t('Aufteilung','Arrangement'),'size',[['columns',t('Nebeneinander','Side by Side')],['stacked',t('Untereinander','Stacked')]],l.size==='stacked'?'stacked':'columns',v=>d.setLayout({size:v==='stacked'?'stacked':'balanced'}),true),l.size==='stacked'?null:choice(t('Schmale Spalte','Narrow column'),'side',[['left',t('Links','Left')],['right',t('Rechts','Right')]],l.side==='left'?'left':'right',v=>d.setLayout({side:v})),l.size==='stacked'?null:slider(t('Breite der schmalen Spalte','Width of the narrow column'),'width',24,60,1,l.width_percent??30,' %',v=>d.setLayout({width_percent:v})),choice(t('Abstände','Spacing'),'density',[['compact',t('Eng','Tight')],['normal','Normal'],['spacious',t('Weit','Wide')]],l.density||'normal',v=>d.setLayout({density:v})),slider(t('Deckkraft vor dem Hintergrund','Opacity in front of the background'),'opacity',70,100,5,a.opacity,' %',v=>d.setAccess('opacity',v))),
    part(t('Leichter sehen und tippen','Easier to See and Tap'),access('large_targets',t('Große Schaltflächen','Large buttons')),access('contrast',t('Hoher Kontrast','High contrast')),access('patterns',t('Formen und Muster zusätzlich zu Farben','Shapes and patterns in addition to colours')),access('reduced_motion',t('Keine Bewegung','No motion')),access('eink',t('Für E-Ink-Displays','For e-ink displays'),t('Schwarz auf weiß, ohne Bewegung','Black on white, without motion'))),
    likeDefault(d,LOOK_KEYS.some(k=>d.profile?.accessibility?.[k]!==undefined&&d.profile.accessibility[k]!==({...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})})[k])||d.profile?.options?.clock_size!==undefined,()=>{const base={...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})};if(d.profile.accessibility)for(const k of LOOK_KEYS)d.profile.accessibility[k]=base[k];if(d.profile.options)delete d.profile.options.clock_size}))];
  }

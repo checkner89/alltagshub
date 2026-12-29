@@ -447,20 +447,40 @@ A page has one filled button. Adding becomes the filled one only once something 
 
 ## Trips
 
-- The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress stands in three tiles, before, packing and leaving, each with "n of m" and its own bar.
+- The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress counts preparation, packing and leaving apart, never as one number. The name of the trip is the switch to all other trips, there is no strip of trips on the page.
+- What comes next stands first: at most three rows, each with one sentence and one button, only the first button filled. While they are away, the place comes before everything else. A row only appears when the data is there and the person may see it. The page never switches its part by itself.
+- A form asks for what is needed first. Everything else waits in folds that say what is inside or what is already filled in. What saving changes elsewhere stands in a quiet box right above the button.
+- A secret such as an access code is covered by dots of a fixed number. It is fetched after a tap, covered again after 15 seconds, when the window loses focus and when the page is left. It is never part of the data of the page.
 - Everything that happens in order stands in one timeline: hour and day on the left, a dot, then the place or the way. A ring is home, a full dot a place, a dotted line a drive. Hours, address, route and the button for them stand with the place or drive they belong to, never in a card of their own.
-- Every drive has the same route buttons in one row. Only on the next drive the first one is filled. With several places only the one that matters now is open.
+- Only the next drive has a route button, one, for the map app used last. The others wait under "Another Map App". The way to every other place is in its menu. With several places only the one that matters now is open.
 - From 1180 px the timeline, payments and kitty stand on the left, the list on the right. Below that one part shows at a time, chosen with a segmented control. Nothing scrolls by itself.
 - Where there is room the map stands beside the address of its place, otherwise below.
 - A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.
-- Route buttons stand side by side, the app that fits the device comes first. Everything rarer waits behind the three dots.
+- Shared things show who takes care with a small face. Taking care and packing are two separate controls.
 - Nothing is looked up while somebody types. A search starts with a tap and says beside the button what is sent and to whom.
 - Check-in and check-out are two equal tiles: name, hour, day. A tap edits them. Contact facts stand below as name and value, a phone number and an email address are links.
 - When to leave is an hour in the timeline, followed by driving time and distance, then breaks and extra time in small print. One line below the timeline says how sure it is and when it was worked out. Extra time that is more than usual gets its reason.
 - What the trip changes at home stands in one section: who counts as away, planned meals, food that goes off. Each line has at most one button, and lines without a finding are not shown.
-- Money: the open amount first, then the bar, then the rows by date, paid ones last. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
+- Money: three sums side by side, still open, paid and total, then the rows by date, paid ones last with a green tick, the day and the name. The main action is filled, marking as paid is outlined, the invoice is a quiet button with the receipt symbol. A deposit that was paid is not an expense, only a part that was kept is. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
 - New things for the list are asked for in a window: what, for whom, when, how many. "Add and Continue" keeps it open for the next one, focus returns to the name.
 
+### The household on one page (from 0.92.1)
+
+An unchanged wall display shows the household as one page (`wall-household.js`, `WALL_HOUSEHOLD_CSS`). It carries `data-wall-layout-view="household"`, and every rule of this layout starts there. Rooms, the calendar view, the lock, the screensaver and arranged displays never match it.
+
+- **When:** only without an own arrangement, sizes, order, times of day or background, and only where the browser knows container queries. Everything else keeps the cards.
+- **Order:** head, warnings, strip of the day, people, week, foot. Reading order and focus order are the same as what is seen.
+- **Surface:** one page without cards. Hairlines and space separate the parts, the strip is the only tinted area. A warning has a tinted row, a triangle and words, never a coloured edge.
+- **Sizes** depend on the width of the wall itself (`cqw`), so the editor and the preview show the same picture as the tablet. Breakpoints are written as ratios, not as devices. Up to 950 px the page scrolls and the foot stays.
+- **Palette:** linen by day, deep green at night, marks and bars from the accent of the theme. Contrast and e-ink use black and white without the picture.
+- **Quiet lines:** a widget that knows it is empty (`data-wall-quiet`) becomes a few words in the foot. Unknown or failed data is never called empty.
+- **Numbers:** a sum of minutes only if every open task has one. A share only with a total above zero. A mission is left out only if it is the same goal as the bar above.
+- **Nodes are moved, not copied**, so listeners, focus and data attributes stay and nothing is loaded twice.
+- Targets are at least 44 px. With four people or more the minutes stand below the task.
+
+**Three views, one choice (from 0.92.1):** a display shows One Page, Cards or Calendar Only. The choice stands on the page of the display and in the editor, with the preview above it. One Page drops the arrangement and the background, and a parts list says which cards would still fit. The editor hides what only works with cards and says so.
+
+**Season picture** (`wall-season.js`): nine own drawings with a night version each for the dark theme and the night dimming, no image files. It follows the switch `wall_season`, moves once for up to 4 seconds and never again because of a redraw. A lock, the screensaver, a hidden tab or reduced motion stop it at once. It is hidden from screen readers, takes no taps and its ids are unique on the page.
 ## Setting up wall displays
 
 - The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.
@@ -542,3 +562,13 @@ The look everybody sees since 0.91.0. There is no switch in the app. The previou
 - Numbers stand in sentences. Amounts wait behind a tap, names and amounts never appear on the printed card, and nobody is compared with anyone.
 - Every page fits 320 x 568 px with the longest names. The part above the buttons scrolls, the buttons never move.
 - Swipe, arrow keys and buttons do the same. The focus goes to the heading of the new page.
+
+### Pages with little on them (from 0.92.1)
+
+- **One next step:** an empty page shows a heading, one sentence and one main button. Other ways to begin stand below as quiet buttons. Search, filters, statistics and the three dots come with the first entry.
+- **Say it once:** no second card for the same emptiness. A list without entries is one sentence, not a frame.
+- **Empty meal days** are one row: the day and one button per meal. The full card returns with the first dish.
+- **The scene on the start page** is 144 px high on phones, so the first task stands on the first screen.
+- **The order follows the content:** without tasks and appointments an open shopping list moves up. An arrangement of your own is never touched.
+- **A question instead of an empty page:** if the page cannot know whose tasks to show, it asks for the profile, and it only offers buttons the person is allowed to use.
+- **A missing entry is named at the field.** The button for the next step stays active and leads there.
