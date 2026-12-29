@@ -9412,7 +9412,6 @@ without anybody taking care	sans personne qui s’en occupe	zonder iemand die er
 Accommodation	Hébergement	Accommodatie
 Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well. You change and delete them in the calendar app, Home Assistant does not offer that for CalDAV yet.	Choisis ensuite les calendriers ici. Les nouveaux rendez-vous apparaissent alors aussi sur iPhone, iPad et Mac. Tu les modifies et les supprimes dans l’application de calendrier, Home Assistant ne le propose pas encore pour CalDAV.	Kies daarna hier de agenda’s. Nieuwe afspraken verschijnen dan ook op iPhone, iPad en Mac. Wijzigen en verwijderen doe je in de agenda-app, Home Assistant biedt dat voor CalDAV nog niet aan.
 You can add new events here. To change one, use your calendar app, because Home Assistant does not offer that for this calendar yet.	Tu peux ajouter de nouveaux rendez-vous ici. Pour en modifier un, utilise ton application de calendrier, car Home Assistant ne le propose pas encore pour ce calendrier.	Nieuwe afspraken kun je hier toevoegen. Wijzigen doe je in je agenda-app, want Home Assistant biedt dat voor deze agenda nog niet aan.
-Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.	Jusqu’à ce que l’IA ait terminé, la photo se trouve brièvement dans le dossier multimédia partagé de Home Assistant. Elle est ensuite supprimée.	Tot de AI klaar is, staat de foto even in de gedeelde mediamap van Home Assistant. Daarna wordt die verwijderd.
 Open the folder .storage of your Home Assistant configuration, for example through the network share (Samba) or in a downloaded backup.	Ouvre le dossier .storage de ta configuration Home Assistant, par exemple via le partage réseau (Samba) ou dans une sauvegarde téléchargée.	Open de map .storage van je Home Assistant-configuratie, bijvoorbeeld via de netwerkmap (Samba) of in een gedownloade back-up.
 Open “Settings” in Home Assistant, then “Devices & services” and KidsChores there.	Ouvre « Paramètres » dans Home Assistant, puis « Appareils et services » et là KidsChores.	Open in Home Assistant „Instellingen”, dan „Apparaten en diensten” en daar KidsChores.
 Choose “Download diagnostics” in the menu with the three dots.	Choisis « Télécharger les diagnostics » dans le menu aux trois points.	Kies in het menu met de drie puntjes „Download diagnostieken”.
@@ -9427,3 +9426,156 @@ The files are only read for the import and are not stored.	Les fichiers sont lus
 This file has no data from KidsChores, ChoreOps or Family Hub.	Ce fichier ne contient pas de données de KidsChores, ChoreOps ou Family Hub.	In dit bestand staan geen gegevens uit KidsChores, ChoreOps of Family Hub.
 Please choose only files from one app and one household.	Choisis uniquement des fichiers d’une seule application et d’un seul foyer.	Kies alleen bestanden uit één app en één huishouden.
 The window could not be loaded. Please try again.	La fenêtre n’a pas pu être chargée. Réessaie.	Het venster kon niet worden geladen. Probeer het opnieuw.
+A Week by the Sea	Une semaine à la mer	Een week aan zee
+A few pieces of paper	Quelques bouts de papier	Een paar snippers
+A short moment when somebody ticks something off here	Un petit moment quand quelqu’un coche quelque chose ici	Een kort moment als iemand hier iets afvinkt
+Add Something	Ajouter quelque chose	Iets toevoegen
+Advent: Paper Star	Avent : étoile en papier	Advent: papieren ster
+All Year	Toute l’année	Het hele jaar
+All settled.	Tout est réglé.	Alles is verrekend.
+Alltagshub Keyboard	Clavier Alltagshub	Alltagshub-toetsenbord
+Also Today	Aussi aujourd’hui	Ook vandaag
+Approved devices always stay, even when they were not used for a long time.	Les appareils approuvés restent toujours, même s’ils n’ont pas servi depuis longtemps.	Goedgekeurde apparaten blijven altijd staan, ook als ze lang niet gebruikt zijn.
+Assigned to	Attribué à	Toegewezen aan
+Autumn: Leaves	Automne : feuilles	Herfst: bladeren
+Backup restored. Reminders and automatic restocking stay off until you switch them on again.	Sauvegarde restaurée. Les rappels et le réapprovisionnement automatique restent désactivés jusqu’à ce que tu les réactives.	Back-up teruggezet. Herinneringen en automatisch aanvullen blijven uit tot je ze weer aanzet.
+Busiest week	Semaine la plus chargée	Drukste week
+Capital letters	Majuscules	Hoofdletters
+Certain Months	Certains mois	Bepaalde maanden
+Charging Cables	Câbles de charge	Oplaadkabels
+Child and Dog	Enfant et chien	Kind en hond
+Choose at least one month or “All Year”.	Choisis au moins un mois ou « Toute l’année ».	Kies minstens één maand of ‘Het hele jaar’.
+Season: Choose at least one month or “All Year”.	Saison : choisis au moins un mois ou « Toute l’année ».	Seizoen: kies minstens één maand of ‘Het hele jaar’.
+Choose your home and your household. It then goes on by itself.	Choisis ton logement et ton foyer. La suite arrive toute seule.	Kies je woning en je huishouden. Daarna gaat het vanzelf verder.
+Christmas: Santa	Noël : père Noël	Kerst: kerstman
+Cleaning Supplies	Produits d’entretien	Schoonmaakmiddelen
+Cleaning Together	Ménage ensemble	Samen poetsen
+Close Keyboard	Fermer le clavier	Toetsenbord sluiten
+Coming Along	Du voyage	Gaan mee
+Confetti	Confettis	Confetti
+Confirm Dose	Confirmer la prise	Dosis bevestigen
+Confirm Feeding	Confirmer le repas	Voeren bevestigen
+Confirm It Is Done	Confirmer que c’est fait	Bevestigen dat het gedaan is
+Confirm Receipt	Confirmer la réception	Ontvangst bevestigen
+Confirm Walk	Confirmer la promenade	Wandeling bevestigen
+Demo · Changes Stay Here	Démo · Les modifications restent ici	Demo · Wijzigingen blijven hier
+Dentist	Dentiste	Tandarts
+Dinner with Friends	Dîner entre amis	Eten met vrienden
+Done Today	Fait aujourd’hui	Vandaag gedaan
+Easter: Painted Egg	Pâques : œuf peint	Pasen: beschilderd ei
+Favourite Moment	Moment préféré	Favoriet moment
+Final Payment for the Holiday Home	Solde de la maison de vacances	Restbetaling vakantiehuis
+First Tasks	Premières tâches	Eerste taken
+First week	Première semaine	Eerste week
+Fits tablets and phones. If no keyboard appears when you tap, for example on a Raspberry Pi, choose the Alltagshub keyboard.	Convient aux tablettes et aux téléphones. Si aucun clavier n’apparaît quand tu touches un champ, par exemple sur un Raspberry Pi, choisis le clavier Alltagshub.	Geschikt voor tablets en telefoons. Verschijnt er geen toetsenbord als je tikt, bijvoorbeeld op een Raspberry Pi, kies dan het Alltagshub-toetsenbord.
+Flat Evening	Soirée coloc	Huisavond
+For example an egg at Easter and a rocket on New Year’s Eve	Par exemple un œuf à Pâques et une fusée au Nouvel An	Bijvoorbeeld een ei met Pasen en een vuurpijl met oud en nieuw
+For shopping, appointments and tasks on the display. You enter PINs and login details as before.	Pour les courses, les rendez-vous et les tâches à l’écran. Les codes PIN et les identifiants se saisissent comme avant.	Voor boodschappen, afspraken en taken op het display. Pincodes en inloggegevens voer je in zoals voorheen.
+Forget	Oublier	Vergeten
+Forget revoked devices by themselves after 90 days	Oublier automatiquement les appareils révoqués après 90 jours	Ingetrokken apparaten na 90 dagen vanzelf vergeten
+Forget this device? Its access ends at once. Whoever still uses it has to register it again.	Oublier cet appareil ? Son accès prend fin tout de suite. Si quelqu’un l’utilise encore, il faudra l’enregistrer à nouveau.	Dit apparaat vergeten? De toegang stopt meteen. Wie het nog gebruikt, moet het opnieuw registreren.
+Further Down	Plus bas	Verder naar beneden
+Halloween: Bat	Halloween : chauve-souris	Halloween: vleermuis
+Holidays could not be loaded	Les jours fériés n’ont pas pu être chargés	Feestdagen konden niet worden geladen
+ID Cards	Cartes d’identité	Identiteitskaarten
+In Season Now	De saison	Nu in het seizoen
+In use right now	Utilisé en ce moment	Nu in gebruik
+Include Holidays	Inclure les fêtes	Feestdagen meenemen
+Keyboard	Clavier	Toetsenbord
+Keyboard on this display	Clavier sur cet écran	Toetsenbord op dit display
+Last used	Dernière utilisation	Laatst gebruikt
+Leash and Bowl	Laisse et gamelle	Riem en bak
+Letters	Lettres	Letters
+Living Alone	Seul	Alleen
+Loading holidays	Chargement des jours fériés	Feestdagen laden
+Loading school breaks	Chargement des vacances scolaires	Schoolvakanties laden
+Loading tasks	Chargement des tâches	Taken laden
+Log a Walk	Noter une promenade	Wandeling noteren
+Milk and bread, or: dentist tomorrow at 3 pm	Lait et pain, ou : dentiste demain à 15 h	Melk en brood, of: morgen om 15 uur tandarts
+Motion is switched off on this device right now. Then it stays with the tick.	Les animations sont désactivées sur cet appareil en ce moment. Dans ce cas, il n’y a que la coche.	Beweging staat op dit apparaat nu uit. Dan blijft het bij het vinkje.
+New Year: Rocket	Nouvel An : fusée	Oud en nieuw: vuurpijl
+Nights away	Nuits hors de la maison	Nachten van huis
+Not Fed Yet	Pas encore nourri	Nog niet gevoerd
+Nothing Coming Up	Rien de prévu	Niets gepland
+Nothing is due in the next 30 days.	Aucune échéance dans les 30 prochains jours.	De komende 30 dagen hoeft er niets.
+Nothing planned yet.	Rien de prévu pour l’instant.	Nog niets gepland.
+Numbers and signs	Chiffres et signes	Cijfers en tekens
+Of those, in season	Dont de saison	Waarvan in het seizoen
+On the Menu Today	Au menu aujourd’hui	Vandaag op tafel
+One more question: An apartment or a house?	Encore une question : appartement ou maison ?	Nog één vraag: appartement of huis?
+One more question: Who lives there?	Encore une question : qui y habite ?	Nog één vraag: wie woont er?
+Only a preview. No device is connected here.	Juste un aperçu. Aucun appareil n’est connecté ici.	Alleen een voorbeeld. Hier wordt geen apparaat verbonden.
+Only the people you select are added.	Seules les personnes que tu choisis sont ajoutées.	Alleen de mensen die je kiest, worden toegevoegd.
+Only the tick	Seulement la coche	Alleen het vinkje
+Our trip	Notre voyage	Onze reis
+Our trips	Nos voyages	Onze reizen
+Out and About	De sortie	Eropuit
+Payment due today	Paiement à faire aujourd’hui	Betaling vandaag
+Rain Jackets	Vestes de pluie	Regenjassen
+Read It as a List Instead	Plutôt lire en liste	Liever als lijst lezen
+Registered on	Enregistré le	Geregistreerd op
+Remove Request	Supprimer la demande	Aanvraag verwijderen
+Remove this request?	Supprimer cette demande ?	Deze aanvraag verwijderen?
+Sample Household	Foyer d’exemple	Voorbeeldhuishouden
+Saturday, 11 AM	Samedi, 11 h	Zaterdag, 11 uur
+School breaks could not be loaded	Les vacances scolaires n’ont pas pu être chargées	Schoolvakanties konden niet worden geladen
+Set the Table	Mettre la table	Tafel dekken
+Settlement	Remboursement	Verrekening
+Snow crystals in winter, leaves in autumn	Des cristaux de neige en hiver, des feuilles en automne	Sneeuwkristallen in de winter, bladeren in de herfst
+Space Bar	Barre d’espace	Spatiebalk
+Speak Instead	Plutôt parler	Liever spreken
+Spring: Blossom	Printemps : fleur	Lente: bloesem
+Start with	Commencer avec	Beginnen met
+Start with Suggestions	Commencer avec des suggestions	Beginnen met suggesties
+Start without Tasks	Commencer sans tâches	Zonder taken beginnen
+Stock past its date, not counted	Stock périmé, non compté	Voorraad over datum, niet meegerekend
+Summer: Sun	Été : soleil	Zomer: zon
+Sunday, 3 PM	Dimanche, 15 h	Zondag, 15 uur
+System Keyboard	Clavier du système	Systeemtoetsenbord
+Take this device off the list?	Retirer cet appareil de la liste ?	Dit apparaat van de lijst halen?
+Tap a heart to put that moment in large letters at the top of the card.	Touche un cœur pour mettre ce moment en grand en haut de la carte.	Tik op een hartje om dat moment groot bovenaan de kaart te zetten.
+Tap a text field and the keys appear at the bottom of the screen. A connected keyboard keeps working.	Touche un champ de texte et les touches apparaissent en bas de l’écran. Un clavier branché continue de fonctionner.	Tik op een tekstveld en de toetsen verschijnen onder in beeld. Een aangesloten toetsenbord blijft werken.
+Tap the field. If no keyboard appears, choose the Alltagshub keyboard.	Touche le champ. Si aucun clavier n’apparaît, choisis le clavier Alltagshub.	Tik op het veld. Verschijnt er geen toetsenbord, kies dan het Alltagshub-toetsenbord.
+Tap the task. Nothing is saved.	Touche la tâche. Rien n’est enregistré.	Tik op de taak. Er wordt niets opgeslagen.
+Tap what suits you.	Touche ce qui te convient.	Tik aan wat bij je past.
+The Year as a List	L’année en liste	Het jaar als lijst
+The page could not be loaded. Please try again.	La page n’a pas pu être chargée. Réessaie.	De pagina kon niet worden geladen. Probeer het opnieuw.
+The tick appears as usual.	La coche apparaît comme d’habitude.	Het vinkje verschijnt zoals altijd.
+This Is How It Looks on the Wall	Voilà à quoi ça ressemble au mur	Zo ziet het er aan de muur uit
+This is this device. Forget it and end its access at once? You then have to register it again.	C’est cet appareil-ci. L’oublier et couper son accès tout de suite ? Tu devras ensuite l’enregistrer à nouveau.	Dit is dit apparaat zelf. Vergeten en de toegang meteen beëindigen? Je moet het daarna opnieuw registreren.
+Time of Year	Période de l’année	Tijd van het jaar
+To Match Today	Selon le jour	Passend bij vandaag
+To Match the Season	Selon la saison	Passend bij het seizoen
+Toilet Paper	Papier toilette	Toiletpapier
+Trial text	Texte d’essai	Probeertekst
+Trip Planned Together.	Voyage organisé ensemble.	Reis samen gepland.
+Trips Planned Together.	Voyages organisés ensemble.	Reizen samen gepland.
+Try Typing	Essayer d’écrire	Typen uitproberen
+Try a Picture	Essayer un motif	Motief uitproberen
+Typing	Saisie	Invoer
+Use Keyboard	Écrire au clavier	Typen
+Waiting for Approval	En attente d’approbation	Wacht op goedkeuring
+Waits for your approval	Attend ton accord	Wacht op jouw goedkeuring
+Walks Today	Promenades aujourd’hui	Wandelingen vandaag
+Weather unavailable right now	Météo indisponible pour le moment	Weer nu niet beschikbaar
+Weekly Groceries	Courses de la semaine	Weekboodschappen
+When Do We Clean Together?	Quand fait-on le ménage ensemble ?	Wanneer poetsen we samen?
+When Ticking Off	En cochant	Bij het afvinken
+When Ticking Off on the Wall Display	En cochant sur l’écran mural	Bij het afvinken op het wanddisplay
+When Ticking Off: Confetti or Season	En cochant : confettis ou saison	Bij het afvinken: confetti of seizoen
+While it is being read, people with access to local media can see the receipt photo. It is in the shared media folder of Home Assistant for that time and is deleted afterwards.	Pendant la lecture, les personnes ayant accès aux médias locaux peuvent voir la photo du ticket. Elle se trouve alors dans le dossier multimédia partagé de Home Assistant et est ensuite supprimée.	Tijdens het lezen kunnen mensen met toegang tot lokale media de foto van de bon zien. Die staat zolang in de gedeelde mediamap van Home Assistant en wordt daarna verwijderd.
+Who Owes Whom?	Qui doit à qui ?	Wie is wie iets schuldig?
+Winter: Snow Crystals	Hiver : cristaux de neige	Winter: sneeuwkristallen
+Without New Tasks	Sans nouvelles tâches	Zonder nieuwe taken
+Write something first.	Écris d’abord quelque chose.	Schrijf eerst iets.
+Write something with the keys below. None of it is saved.	Écris quelque chose avec les touches ci-dessous. Rien n’est enregistré.	Schrijf iets met de toetsen hieronder. Er wordt niets opgeslagen.
+You add your own later.	Tu ajouteras les tiennes plus tard.	Je voegt later je eigen taken toe.
+change is being saved	modification en cours d’enregistrement	wijziging wordt opgeslagen
+changes are being saved	modifications en cours d’enregistrement	wijzigingen worden opgeslagen
+devices in use. An admin can forget an old device in Alltagshub under “Users & Devices”. Then you can go on here.	appareils utilisés. Un admin peut oublier un ancien appareil dans Alltagshub sous « Utilisateurs et appareils ». Tu pourras ensuite continuer ici.	apparaten in gebruik. Een beheerder kan in Alltagshub onder ‘Gebruikers en apparaten’ een oud apparaat vergeten. Daarna gaat het hier verder.
+devices in use. Forget an old device to make room for a new one.	appareils utilisés. Oublie un ancien appareil pour faire de la place à un nouveau.	apparaten in gebruik. Vergeet een oud apparaat om plaats te maken voor een nieuw.
+from {day}	à partir du {day}	vanaf {day}
+too much	en trop	te veel
+{n} nights	{n} nuits	{n} nachten
+Suggested Task	tâche proposée	voorgestelde taak
+Suggested Tasks	tâches proposées	voorgestelde taken

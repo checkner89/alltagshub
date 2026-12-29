@@ -1,24 +1,12 @@
 // The house on the wall display through the year: nine drawn motifs, each for day and night.
 // Everything is generated here from fixed values. Nothing is loaded and no household data is drawn.
-import {easterSunday} from './seasonal-greetings.js?v=0.92.1';
+import {MOTIFS,motifOf} from './seasonal-greetings.js?v=0.93.0-beta.1';
 
-export const MOTIFS=['winter','spring','easter','summer','autumn','halloween','advent','christmas','newyear'];
-/** Which motif belongs to a household day. Null means: draw nothing. UTC only counts whole calendar days here. */
+export {MOTIFS};
+/** Which motif belongs to a household day. Null means: draw nothing. */
 export function wallSeason(today,{enabled=false,holidays=true,night=false,plain=false,locked=false,reduce=false}={}){
- if(!enabled||plain||locked||!/^\d{4}-\d{2}-\d{2}$/.test(today||''))return null;
- const at=Date.parse(today+'T12:00:00Z');if(!Number.isFinite(at)||new Date(at).toISOString().slice(0,10)!==today)return null;
- const year=Number(today.slice(0,4)),month=Number(today.slice(5,7)),day=today.slice(5);
- let key=month<3||month===12?'winter':month<6?'spring':month<9?'summer':'autumn';
- if(holidays){
-  // The first Sunday of Advent is three weeks before the last Sunday before Christmas Day.
-  const christmas=Date.UTC(year,11,25,12),advent=christmas-((new Date(christmas).getUTCDay()||7)+21)*864e5;
-  if(day==='12-31'||day==='01-01')key='newyear';
-  else if(day>='12-24'&&day<='12-26')key='christmas';
-  else if(at>=advent&&day<'12-24')key='advent';
-  else if(day==='10-31')key='halloween';
-  else if(month===3||month===4){const since=at-Date.parse(easterSunday(year)+'T12:00:00Z');if(since===0||since===864e5)key='easter'}
- }
- return {key,night,animate:!reduce&&!night};
+ const key=!enabled||plain||locked?null:motifOf(today,holidays);
+ return key&&{key,night,animate:!reduce&&!night};
 }
 
 // ---- the drawing ---------------------------------------------------------------------------------------------------

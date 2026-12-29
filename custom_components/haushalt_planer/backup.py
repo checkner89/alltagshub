@@ -187,6 +187,7 @@ def validated(data,scope,current,today):
                     row['checklist_auto']=auto
                 for k in ('manual','manual_date','skipped','one_time','event_created','after_next'):
                     if k in x: row[k]=flag(x[k])
+                if x.get('superseded') is True and row.get('skipped'): row['superseded']=True
                 if x.get('gap_skip') and row.get('skipped'): row['gap_skip']=txt(x['gap_skip'],240)
                 if x.get('early_for'):
                     check(day(x['early_for'])==start+timedelta(days=7)); row['early_for']=day(x['early_for']).isoformat()
@@ -487,6 +488,12 @@ def _archive_document(raw):
     check(isinstance(doc['scope'],str) and doc['scope'] in SCOPES and isinstance(doc['data'],dict))
     return doc
 
+def rests(file,new):
+    """Whether something that rang or ordered by itself is quiet after the restore, so that somebody has to switch it on again."""
+    on=lambda d:(any(x.get('reminder',{}).get('enabled') for x in d.get('people',[])),any(x.get('auto_restock') for x in d.get('pantry',[])))
+    file.seek(0)
+    with zipfile.ZipFile(file) as z: old=_archive_document(z.read('alltagshub.json'))['data']
+    return any(a and not b for a,b in zip(on(old),on(new)))
 def read_archive(file,current,today):
     file.seek(0)
     with zipfile.ZipFile(file) as z:

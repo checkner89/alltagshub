@@ -6,7 +6,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|trip-due|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|settings-merge|page-return|recipe-yield|fuel-chart|shopping-stats|money|demo-homes|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|trip-due|access-devices|tick-effects|wall-keyboard|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -1629,7 +1629,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    const asked=await page.evaluate(()=>window.toolsCalls.length);
    await main.locator('input[type=file][accept="image/jpeg,image/png"]').first().setInputFiles({name:'bon.jpg',mimeType:'image/jpeg',buffer:Buffer.from(receipt,'base64')});
    await main.getByText(t('3 Artikel erkannt. Bitte prüfen.','3 items found. Please check them.')).waitFor({timeout:60000});
-   assert.deepEqual(await main.locator('article').evaluateAll(rows=>rows.map(r=>[...r.querySelectorAll('input')].slice(0,3).map(x=>x.value))),[['VOLLMILCH','2','2.38'],['ROGGENBROT','1','2.49'],['PFAND','1','0.25']]);
+   assert.deepEqual(await main.locator('article').evaluateAll(rows=>rows.map(r=>{const x=[...r.querySelectorAll('input')];return [x[0],x[1],r.querySelector('.hp-receipt-cost input')].map(x=>x.value)})),[['VOLLMILCH','2','2.38'],['ROGGENBROT','1','2.49'],['PFAND','1','0.25']]);
    assert.equal(await main.locator('input[type=date]').first().inputValue(),'2026-11-27');
    assert.equal(await page.evaluate(()=>window.toolsCalls.length),asked);
    await main.locator('textarea').fill(t('REWE 28.11.2026\n2 x Joghurt 2,40 A\nSUMME 2,30','REWE 28.11.2026\n2 x Yogurt 2.40 A\nTOTAL 2.30'));
@@ -1638,7 +1638,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await main.getByText(t('1 Artikel erkannt. Bitte prüfen.','1 item found. Please check it.')).waitFor();
    await main.getByText(t('Berechnet','Calculated'),{exact:false}).scrollIntoViewIfNeeded();
    const item=main.locator('.hp-receipt-item'),head=item.locator('summary');
-   assert.equal(await item.evaluate(x=>x.open),false);assert.match(await head.innerText(),t(/Joghurt[^]*2 Stk\.[^]*2,40/,/Yogurt[^]*2 pcs[^]*2\.40/));
+   assert.equal(await item.evaluate(x=>x.open),false);assert.match(await head.innerText(),t(/Joghurt[^]*2 Stk\./,/Yogurt[^]*2 pcs/));assert.equal(Number(await main.getByLabel(t('Preis (€)','Price (€)')).inputValue()),2.4,'the price stands in the row and can be changed there');
    await head.click();await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
    // The article number can be read and changed. A wrong one opens the item again and says why.
    const article=main.getByLabel(t('Artikelnummer (optional)','Article number (optional)'));await article.fill('12');await head.click();
@@ -1668,13 +1668,15 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await article.dispatchEvent('change');assert.equal(await main.locator('.hp-receipt-item select').last().inputValue(),'p1');
    // 2.40 against 2.30: nothing is balanced on its own, nothing is saved before somebody decides.
    const confirm=main.getByText(t('Einkauf bestätigen','Confirm Purchase')),gapBox=main.locator('.hp-receipt-gap'),fix=main.getByLabel(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price=main.getByLabel(t('Preis (€)','Price (€)'));
-   assert.equal(Number(await fix.inputValue()),0);assert.match(await gapBox.innerText(),t(/Artikel 2,40\s€ · Bon 2,30\s€ · Differenz 0,10\s€/,/Items .?2\.40.? · Receipt .?2\.30.? · Difference .?0\.10/));
+   assert.equal(Number(await fix.inputValue()),0);assert.match(await gapBox.innerText(),t(/Bon 2,30\s€ · Artikel 2,40\s€ · 0,10\s€ zu viel/,/Receipt .?2\.30.? · Items .?2\.40.? · .?0\.10.? too much/));
    await confirm.click();await main.getByText(t('Die Artikel passen noch nicht zum Bonbetrag.','The items do not match the receipt total yet.'),{exact:false}).waitFor();
    const day=main.locator('input[type=date]').first();await day.fill('');await main.getByText(t('Bitte das Kaufdatum eintragen.','Please enter the purchase date.')).first().waitFor();
    await confirm.click();assert.equal(await main.getByText(t('Bitte das Kaufdatum eintragen.','Please enter the purchase date.')).count(),2);await page.waitForFunction(()=>{let x=document.activeElement;while(x?.shadowRoot)x=x.shadowRoot.activeElement;return x?.type==='date'});await day.fill('2026-11-28');
    assert.equal(await page.evaluate(()=>window.toolsCalls.some(x=>x.op==='checkout')),false);await gapBox.scrollIntoViewIfNeeded();await shot('receipt-difference-mobile');
    // A corrected price closes the difference, a changed one opens it again.
    await price.fill('2.30');assert.equal(await gapBox.isVisible(),false);assert.equal(await main.locator('.hp-receipt-doubt').isVisible(),false);await price.fill('2.40');assert.equal(await gapBox.isVisible(),true);assert.match(await main.locator('.hp-receipt-doubt').innerText(),t(/vielleicht 2,30/,/2\.30/));
+   // The guess is taken over with a tap and only then.
+   const guess=main.locator('.hp-receipt-fix');assert.match(await guess.getAttribute('aria-label'),t(/^Übernehmen · 2,30/,/^Apply · .?2\.30/));await guess.click();assert.equal(Number(await price.inputValue()),2.3);assert.equal(await gapBox.isVisible(),false);await price.fill('2.40');
    await gapBox.getByRole('button',{name:t('Rest als Korrektur übernehmen','Apply the Rest as Adjustment')}).click();assert.equal(Number(await fix.inputValue()),-.1);assert.equal(await gapBox.isVisible(),false);
    await main.getByText(t('Einkauf bestätigen','Confirm Purchase')).click();
    await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===230&&x.adjustment===-10&&x.lines[0].product_id==='p1'&&x.lines[0].code==='400123'&&x.note==='REWE'&&x.date==='2026-11-28'&&Number(x.lines[0].quantity)===2));
@@ -2772,11 +2774,11 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    await press('[data-wall-focus="cal-month"]');assert.equal(await range(),'month');assert.ok(await page.evaluate(()=>window.reads.every(x=>(x.days??7)<=42)&&window.reads.at(-1).wall_view===true));
    // The profile choice sits in one row with Exit. Showing more needs the PIN, showing less does not.
    const pick=live.locator('.wall-session .wall-display-pick'),value=()=>page.evaluate(()=>window.panel.wallProfileId||'');
-   const place=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-choice').getBoundingClientRect(),b=n.querySelector('.wall-exit').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.max(b.left-a.right,a.left-b.right)}});assert.ok(place.middle<=2&&place.gap>=6&&place.gap<=24,JSON.stringify(place));
+   const place=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-choice').getBoundingClientRect(),b=n.querySelector('.wall-exit:not(.wall-dictate)').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.max(b.left-a.right,a.left-b.right)}});assert.ok(place.middle<=2&&place.gap>=6&&place.gap<=24,JSON.stringify(place));
    await pick.selectOption('kids');assert.equal(await value(),'kids');
    await pick.selectOption('hall');await live.locator('.wall-pin').waitFor();assert.equal(await value(),'kids');
    for(const digit of '2468')await page.evaluate(d=>[...window.panel.shadowRoot.querySelectorAll('.wall-pin-keys button')].find(b=>b.textContent.trim()===d).click(),digit);await page.evaluate(()=>window.panel.shadowRoot.querySelector('.wall-pin-keys button:last-child').click());await page.waitForFunction(()=>window.panel.wallProfileId==='hall');assert.equal(await page.evaluate(()=>window.panel.wallMode),true,'the wall keeps running');
-   await page.evaluate(()=>{window.panel.data.preferences.wall_profile_switch=false;window.panel.render()});assert.equal(await pick.count(),0);assert.ok(await live.locator('.wall-exit').count());
+   await page.evaluate(()=>{window.panel.data.preferences.wall_profile_switch=false;window.panel.render()});assert.equal(await pick.count(),0);assert.ok(await live.locator('.wall-exit:not(.wall-dictate)').count());
    // Cards on the same own picture.
    await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_calendar_view={mode:'cards'};p.render()});await live.locator('.wall-person').first().waitFor();
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-wall-background.png',import.meta.url)),animations:'disabled'});
@@ -2858,10 +2860,10 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
 
  // 0.90.1: the look back on the year, every year around New Year's Eve.
  const yearData=de=>({year:2026,until:'2026-12-31',final:true,ready:true,preview:false,years:[2026,2025],
-  household:{total:1284,months:[88,94,101,97,110,104,92,85,113,121,146,133],detail:Array.from({length:12},(_,i)=>i===10?{peak:14,days:[14],several:27}:{peak:9,days:[3,17],several:20}),weekly:25,share:28,best:{date:'2026-11-14',count:14},first:'2026-01-02',goals:7,since:'',tasks:[{name:de?'Spülmaschine ausräumen':'Empty the dishwasher',count:212},{name:de?'Müll rausbringen':'Take out the bins',count:98},{name:de?'Bad putzen':'Clean the bathroom',count:51}]},
+  household:{total:1284,months:[88,94,101,97,110,104,92,85,113,121,146,133],detail:Array.from({length:12},(_,i)=>i===10?{peak:14,days:[14],several:27}:{peak:9,days:[3,17],several:20}),weekly:25,share:28,best:{date:'2026-11-14',count:14},week:{start:'2026-11-09',count:41},first:'2026-01-02',goals:7,since:'',tasks:[{name:de?'Spülmaschine ausräumen':'Empty the dishwasher',count:212},{name:de?'Müll rausbringen':'Take out the bins',count:98},{name:de?'Bad putzen':'Clean the bathroom',count:51}]},
   personal:{total:412,months:[30,31,33,32,38,34,31,28,36,40,42,37],detail:[],weekly:8,share:0,best:null,first:'2026-01-02',goals:7,since:'',tasks:[]},
-  kitchen:{planned_days:246,cooked:131,recipes:38,top:{name:de?'Spinatnudeln':'Spinach pasta',count:17},others:de?['Linsensuppe','Ofengemüse']:['Lentil soup','Roast vegetables']},shopping:{count:96,cents:512340,ticked:2310,restocks:19,restock:{name:de?'Kaffee':'Coffee',count:11},store:{name:de?'Wochenmarkt':'Farmers market',count:41},item:{name:de?'Milch':'Milk',count:58},since:''},
-  vehicles:{stops:24,cents:153200,km:11840,services:1,cars:[{name:'Kombi',stops:24,cents:153200,km:11840,from:'2026-01-04',to:'2026-12-20'}]},care:{done:5,items:[{name:de?'Filter wechseln':'Change the filter',count:4}],bookings:3}});
+  kitchen:{planned_days:246,cooked:131,recipes:38,season:44,top:{name:de?'Spinatnudeln':'Spinach pasta',count:17},others:de?['Linsensuppe','Ofengemüse']:['Lentil soup','Roast vegetables']},shopping:{count:96,cents:512340,ticked:2310,restocks:19,restock:{name:de?'Kaffee':'Coffee',count:11},store:{name:de?'Wochenmarkt':'Farmers market',count:41},item:{name:de?'Milch':'Milk',count:58},since:''},
+  vehicles:{stops:24,cents:153200,km:11840,services:1,cars:[{name:'Kombi',stops:24,cents:153200,km:11840,from:'2026-01-04',to:'2026-12-20'}]},care:{done:5,items:[{name:de?'Filter wechseln':'Change the filter',count:4}],bookings:3},trips:{count:2,nights:12,items:[{name:de?'Hütte in den Bergen':'Cabin in the Hills',nights:1},{name:de?'Ostsee':'Baltic Sea',nights:11}]}});
  for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.90 year in review '+(phone?'phone':'desktop'),async()=>{
   const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone,reducedMotion:'reduce'}),errors=[];page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
   const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'?page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url)),animations:'disabled'}):null;
@@ -2876,6 +2878,8 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    assert.match(await card.innerText(),de?/Euer Jahr\s*2026/:/Your Year Together\s*2026/);await noOverflow(page);if(!phone)await capture('year-review-card');
    const start=card.locator('[data-year-open]');assert.ok((await start.boundingBox()).height>=44);await start.click();
    const story=page.locator('dialog.year-review');await story.waitFor();assert.match(await story.innerText(),de?/Bei euch brennt Licht\./:/Your Lights Are On\./);
+   // The same year to read in peace, and back again.
+   await story.locator('.year-as-list').click();const text=await story.innerText();assert.match(text,de?/Ihr habt 1\.284 Aufgaben erledigt[\s\S]*Stärkste Woche[\s\S]*9\. November[\s\S]*Davon passend zur Saison\s*44[\s\S]*Ostsee/:/Together you finished 1,284 tasks[\s\S]*Busiest week[\s\S]*November 9[\s\S]*Of those, in season\s*44[\s\S]*Baltic Sea/);assert.equal(/5[.,]123/.test(text),false,'amounts stay out of the list');assert.equal(await story.evaluate(n=>n.querySelector('.year-stage').scrollWidth-n.querySelector('.year-stage').clientWidth),0);await capture('year-review-list'+(phone?'-phone':''));await story.locator('.year-back').click();assert.equal(await story.getAttribute('data-page'),'start');assert.equal(await story.locator('.year-list').count(),0);
    await page.addScriptTag({path:fileURLToPath(new URL('../node_modules/axe-core/axe.min.js',import.meta.url))});
    const seen=[],next=story.locator('.year-next'),at=()=>story.getAttribute('data-page'),check=async id=>{
     const state=await story.evaluate(n=>({wide:n.scrollWidth-n.clientWidth,stage:n.querySelector('.year-stage').scrollWidth-n.querySelector('.year-stage').clientWidth,foot:n.querySelector('.year-foot').getBoundingClientRect().bottom<=innerHeight+1,small:[...n.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().height<43.5).map(b=>b.className||b.textContent)}));assert.deepEqual([state.wide<=1,state.stage<=1,state.foot,state.small],[true,true,true,[]],id);
@@ -2897,14 +2901,16 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
     if(id==='shopping'){assert.equal(await story.getByText(/5[.,]123/).isVisible().catch(()=>false),false);await story.locator('.year-money>summary').click();assert.equal(await story.getByText(/5[.,]123/).isVisible(),true)}
     if(id==='end')break;await next.click();
    }
-   assert.deepEqual(seen,['start','tasks','months','habits','kitchen','shopping','car','care','end']);
+   assert.deepEqual(seen,['start','tasks','months','habits','kitchen','shopping','car','care','trips','end']);
    const keep=story.locator('.year-keep input'),print=story.locator('.year-print');assert.equal(await keep.count(),3);assert.equal(/Alex|Sam|€/.test(await story.locator('.year-keep').innerText()),false);
    await page.evaluate(()=>{window.printed=[];window.open=()=>{const doc=document.implementation.createHTMLDocument(''),w={document:doc,focus(){},print(){window.printed.push(doc.body.innerText||doc.body.textContent)}};return w}});
-   await keep.nth(0).uncheck();await print.click();const paper=await page.evaluate(()=>window.printed);assert.equal(paper.length,1);assert.equal(paper[0].includes('November'),false,'what was left out is not printed');assert.ok(paper[0].includes(de?'Spülmaschine ausräumen':'Empty the dishwasher'));
+   await keep.nth(0).uncheck();await print.click();const paper=await page.evaluate(()=>window.printed);assert.equal(paper.length,1);assert.equal(paper[0].includes(de?'Unsere Reisen':'Our trips'),false,'what was left out is not printed');assert.ok(paper[0].includes('November'));assert.ok(paper[0].includes(de?'Spülmaschine ausräumen':'Empty the dishwasher'));
    for(let i=1;i<3;i++)await keep.nth(i).uncheck();assert.ok(await print.isDisabled());await keep.nth(0).check();
+   // One moment may stand at the top in large letters. Choosing it brings it back onto the card.
+   const love=story.locator('.year-love');assert.equal(await love.count(),3);await love.nth(2).click();assert.equal(await love.nth(2).getAttribute('aria-pressed'),'true');assert.ok(await keep.nth(2).isChecked());await print.click();const loved=await page.evaluate(()=>window.printed.at(-1));assert.ok(loved.includes(de?'Lieblingsmoment':'Favourite Moment'));assert.equal(loved.split(de?'Spülmaschine ausräumen':'Empty the dishwasher').length,2,'the moment is printed once');await check('end with a favourite');await capture('year-review-end'+(phone?'-phone':''));await love.nth(2).click();assert.equal(await love.nth(2).getAttribute('aria-pressed'),'false');
    // Keys and swipe do what the buttons do.
-   await story.locator('.year-head').focus();await page.keyboard.press('ArrowLeft');assert.equal(await at(),'care');
-   const box=await story.locator('.year-kicker').boundingBox(),x=box.x+90,y=box.y+box.height/2;await page.mouse.move(x-60,y);await page.mouse.down();await page.mouse.move(x+60,y);await page.mouse.up();assert.equal(await at(),'car');
+   await story.locator('.year-head').focus();await page.keyboard.press('ArrowLeft');assert.equal(await at(),'trips');assert.match(await story.innerText(),de?/2\s+Reisen zusammen geplant\.[\s\S]*Hütte in den Bergen\s*1 Nacht[\s\S]*Nächte unterwegs\s*12/:/2\s+Trips Planned Together\.[\s\S]*Cabin in the Hills\s*1 night[\s\S]*Nights away\s*12/);
+   const box=await story.locator('.year-kicker').boundingBox(),x=box.x+90,y=box.y+box.height/2;await page.mouse.move(x-60,y);await page.mouse.down();await page.mouse.move(x+60,y);await page.mouse.up();assert.equal(await at(),'care');
    // A change in the household does not close the story.
    await page.evaluate(()=>window.panel.render());assert.equal(await story.count(),1);await page.keyboard.press('Escape');await story.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.yearOpen),'');
    // Hidden on the start page for this year, still in the statistics with a choice of years, and back next year.
@@ -3082,7 +3088,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    assert.equal(await faces.getAttribute('aria-label'),(de?'Isst mit':'Eating')+': Alex, Sam');assert.equal(await faces.locator('.person-face').count(),2);assert.equal(await faces.locator('img').count(),1);
    assert.doesNotMatch(await meals.locator('.wall-list').innerText(),/Alex|Sam/);
    const choice=live.locator('.wall-display-choice');assert.match(await choice.innerText(),de?/Anzeige/:/Layout/);assert.ok(await choice.locator('svg').count());
-   const row=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-choice').getBoundingClientRect(),b=n.querySelector('.wall-exit').getBoundingClientRect(),s=n.querySelector('.wall-display-pick').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.round(b.left-a.right),height:Math.round(a.height),inside:s.right<=a.right&&s.left>=a.left,whole:(()=>{const pick=n.querySelector('.wall-display-pick'),c=getComputedStyle(pick),x=document.createElement('canvas').getContext('2d');x.font=c.font;return s.width-parseFloat(c.paddingInlineEnd)-8-x.measureText(pick.selectedOptions[0].textContent).width})()}});
+   const row=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-choice').getBoundingClientRect(),b=n.querySelector('.wall-exit:not(.wall-dictate)').getBoundingClientRect(),s=n.querySelector('.wall-display-pick').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.round(b.left-a.right),height:Math.round(a.height),inside:s.right<=a.right&&s.left>=a.left,whole:(()=>{const pick=n.querySelector('.wall-display-pick'),c=getComputedStyle(pick),x=document.createElement('canvas').getContext('2d');x.font=c.font;return s.width-parseFloat(c.paddingInlineEnd)-8-x.measureText(pick.selectedOptions[0].textContent).width})()}});
    // On a phone the choice is one round button next to the exit. The list with the full names opens from every point of it.
    if(phone){assert.ok(row.middle<=2&&row.gap===8&&row.height>=48&&row.inside,JSON.stringify(row));assert.ok(await choice.evaluate(n=>{const a=n.getBoundingClientRect(),b=n.querySelector('select').getBoundingClientRect();return b.width>=a.width-4&&b.height>=a.height-4&&!!n.querySelector('select').getAttribute('aria-label')}))}
    else assert.ok(row.middle<=2&&row.gap===12&&row.height>=48&&row.inside&&row.whole>=-.5,JSON.stringify(row));
@@ -3290,7 +3296,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
  for(const lang of ['de','en'])await test(lang+' wall display: people columns, photo frame and child lock',async()=>{
   const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await page.clock.install({time:new Date('2026-12-11T17:30:00')});
+  await page.clock.install({time:new Date('2026-12-11T17:30:00+01:00')});
   await page.goto(url);
   await page.evaluate(async({fixture,lang})=>{
    await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const de=lang==='de',tr=(a,b)=>de?a:b;
@@ -3341,7 +3347,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-wall-photo.png',import.meta.url)),animations:'disabled'});
   await page.locator('.wall-saver').click();
   await page.locator('.wall-saver').waitFor({state:'detached'});
-  await page.locator('.wall-exit').click();
+  await page.locator('.wall-exit:not(.wall-dictate)').click();
   await page.locator('.wall-pin').waitFor();
   await page.locator('[data-wall-focus="pin-1"]').waitFor();
   assert.equal(await page.locator('.wall-pin').getAttribute('aria-labelledby'),'wall-pin-heading');
@@ -3354,7 +3360,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   await page.locator('[data-wall-focus="pin-1"]').press('Escape');
   await page.locator('.wall-pin').waitFor({state:'detached'});
   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.wallFocus),'exit');
-  await page.locator('.wall-exit').click();
+  await page.locator('.wall-exit:not(.wall-dictate)').click();
   await page.locator('[data-wall-focus="pin-1"]').waitFor();
   await page.keyboard.press('1');await page.keyboard.press('2');await page.keyboard.press('Backspace');
   assert.match(await page.locator('.wall-pin-dots').getAttribute('aria-label'),/^1 /);
@@ -3372,7 +3378,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
   // A failed status request must not be interpreted as "no PIN".
   await page.evaluate(()=>{window.failWallStatus=true});
-  await page.locator('.wall-exit').click();
+  await page.locator('.wall-exit:not(.wall-dictate)').click();
   await page.locator('[data-wall-pin-retry]').waitFor();
   assert.ok(await page.locator('.wall').isVisible());
   assert.equal(await page.locator('.wall-key').filter({hasText:/^OK$/}).count(),0);
@@ -3403,7 +3409,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   await page.locator('.wall .wall-avatar-photo').waitFor();
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-wall-profile.png',import.meta.url)),animations:'disabled'});
-  await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
+  await page.locator('.wall-exit:not(.wall-dictate)').click();await page.locator('.wall').waitFor({state:'detached'});
   await page.evaluate(()=>{const p=window.panel;p.wallProfileId='';p.data.preferences.wall_experience={mode:'clock',source:'',position:'top-right',fit:'contain',scale:80,overlays:['clock','weather'],actions:[{id:'emergency',kind:'contacts',title:'Emergency',content:'Fixture: 112'},{id:'wifi',kind:'wifi',title:'Guest Wi-Fi',content:'image.guest_wifi'},{id:'private-note',kind:'private',title:'Protected Note',content:''},{id:'generated-wifi',kind:'wifi_local',title:'Generated QR',content:''}]};p.startWall()});
   await page.locator('.wall-quick-actions').waitFor();
   await page.locator('.wall').getByRole('button',{name:'Emergency',exact:true}).click();
@@ -3458,7 +3464,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   assert.match(await page.locator('[data-wall-live-camera]').getAttribute('src'),/\/api\/camera_proxy_stream\/camera\.fixture\?token=fixture-only/);
   await page.locator('.wall-saver').click();
   assert.equal(await page.locator('[data-wall-live-camera]').count(),0);
-  await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
+  await page.locator('.wall-exit:not(.wall-dictate)').click();await page.locator('.wall').waitFor({state:'detached'});
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_accessibility={privacy:'locked',kiosk:true,idle_lock:1,eink:true,patterns:true,text_scale:140,large_targets:true};p.startWall()});
   await page.locator('.wall-identity-lock').waitFor();
   assert.equal(await page.locator('.wall-body').count(),0);
@@ -3488,7 +3494,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   const quickLogin=await page.evaluate(()=>window.calls.filter(x=>x.type?.endsWith("/wall")&&x.payload?.action==='kiosk_login').at(-1).payload);
   assert.equal(quickLogin.person,'s');assert.equal('pin' in quickLogin,false);
   const switcher=page.locator('.wall-profile-switch');await switcher.waitFor();
-  const profileBox=await switcher.boundingBox(),exitBox=await page.locator('.wall-exit').boundingBox();
+  const profileBox=await switcher.boundingBox(),exitBox=await page.locator('.wall-exit:not(.wall-dictate)').boundingBox();
   assert.ok(Math.abs(profileBox.x+profileBox.width+8-exitBox.x)<1,'the profile stays next to the exit '+JSON.stringify([profileBox,exitBox]));
   assert.ok(Math.abs(profileBox.y+profileBox.height/2-exitBox.y-exitBox.height/2)<1);
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-wall-switch.png',import.meta.url)),animations:'disabled'});
@@ -3506,7 +3512,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   await page.locator('[data-wall-discreet="true"]').waitFor();
   await page.locator('[data-wall-discreet="true"] .wall-event-marker').first().waitFor();
   assert.equal(await page.locator('.wall [data-wall-discreet="true"]').getByText(lang==='de'?'Elternabend':'Parents evening',{exact:true}).count(),0);
-  await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
+  await page.locator('.wall-exit:not(.wall-dictate)').click();await page.locator('.wall').waitFor({state:'detached'});
   await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={privacy:'off'}});
   // A response from a previous access epoch must not reopen the wall or
   // display calendar content after an access change.
@@ -6025,7 +6031,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 room display settings and t
   await careHousehold(page,lang,{role:'child',data:{room_display:'m',tasks:[{id:'t1',name:tr('Zähne putzen','Brush teeth'),date:'2026-12-06',done:false}],shopping:[]},care:{room:{person:'m',name:'Mila',style:'child',sleep:'19:30',winddown:30,help:true,eink:false,wake_today:'00:01',wake_tomorrow:'06:45',date:'2026-12-06',call:null,medicines:[]}}});
   await page.locator('main.child-dashboard').waitFor();await page.locator('.child-medicine').waitFor();assert.match(await page.locator('.child-medicine').innerText(),/Vitamin D/);assert.doesNotMatch(await page.locator('.child-medicine').innerText(),/Allerg/);await noOverflow(page);
   await page.locator('.child-room-start').click();await page.locator('.wall.is-room .room-clock').waitFor();await noOverflow(page);
-  await page.locator('.wall-exit').click();await page.locator('main.child-dashboard').waitFor();
+  await page.locator('.wall-exit:not(.wall-dictate)').click();await page.locator('main.child-dashboard').waitFor();
   await page.evaluate(()=>{const p=window.panel;p.startWall('p')});assert.equal(await page.locator('.wall').count(),0,'not for another person');
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
@@ -6171,11 +6177,11 @@ for(const width of [320,390,820,1280])await test('overdue rows keep name and but
  const rows=[{id:'free',task:'t',name:'Geschenke einpacken',person:'',date:late,minutes:45,done:false}];
  await openHost077(page,'de',{data:{rows,overdue:rows,self_person:'p',people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}]}});
  await page.evaluate(()=>{panel.tab='week';panel.render()});
- const row=await page.evaluate(()=>{const t=[...panel.shadowRoot.querySelectorAll('main .task')].find(x=>x.querySelector('.claim-button'));const box=s=>{const r=t.querySelector(s)?.getBoundingClientRect();return r&&r.width?{l:r.left,r:r.right,t:r.top,b:r.bottom}:null};return {row:{l:t.getBoundingClientRect().left,r:t.getBoundingClientRect().right},name:box('.taskcheck'),claim:box('.claim-button'),late:box('.task-overdue>summary'),more:box('.task-options:not(.task-overdue)>summary')}});
+ const row=await page.evaluate(()=>{const t=[...panel.shadowRoot.querySelectorAll('main .task')].find(x=>x.querySelector('.claim-button'));const box=s=>{const r=t.querySelector(s)?.getBoundingClientRect();return r&&r.width?{l:r.left,r:r.right,t:r.top,b:r.bottom}:null};return {row:{l:t.getBoundingClientRect().left,r:t.getBoundingClientRect().right},name:box(t.querySelector('.late-name')?'.late-name':'.taskcheck'),claim:box('.claim-button'),late:box('.task-overdue>summary'),more:box('.task-options:not(.task-overdue)>summary')}});
  assert(row.claim.r<=row.row.r+1&&row.name.r<=row.row.r+1,JSON.stringify(row));
  if(width<=600)assert(row.name.r-row.name.l>=(row.row.r-row.row.l)*.75&&row.claim.t>=row.name.b-1,'the name has the line, buttons follow below: '+JSON.stringify(row));
  else assert(row.more.l>=row.claim.r-1&&row.claim.t<=row.name.b,'the three dots are last: '+JSON.stringify(row));
- if(row.late)assert(Math.abs(row.late.t-row.claim.t)<=1&&row.late.r<=row.claim.l,'both buttons on one line: '+JSON.stringify(row));
+ if(row.late)assert(Math.abs(row.late.t-row.claim.t)<=1&&(width<=600?row.claim.r<=row.late.l:row.late.r<=row.claim.l),'both buttons on one line: '+JSON.stringify(row));
  assert.deepEqual(page.pageErrors077,[]);await page.close();
 });
 for(const phone of [true,false])await test('the focus frame belongs to the keyboard, not to a tap '+(phone?'phone':'desktop'),async()=>{
@@ -6657,7 +6663,7 @@ for(const lang of ['de','en'])await test(lang+' 0.91 wall display setup: templat
   // Each page opens in both looks and on every width, and leads back to the display.
   for(const look of ['classic','new']){await switchLook(page,look);await wall.locator('[data-wall-open="content"]').waitFor();
    const space=await wall.locator('.wall-setup-head .row-more>summary').evaluate(n=>{const r=n.getBoundingClientRect();return n.closest('.settings-group').getBoundingClientRect().right-(r.left+r.width/2+9)});assert.ok(space>=0,(look==='new'?'new':'old look')+': the three dots are cut off by '+-space);
-   for(const key of ['content','look','rest','lock','tablet']){await wall.locator('[data-wall-open="'+key+'"]').click();for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:844});await adapted(page);await noOverflow(page)}await back();await wall.locator('[data-wall-open="content"]').waitFor()}}
+   for(const key of ['content','look','rest','typing','lock','tablet']){await wall.locator('[data-wall-open="'+key+'"]').click();for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:844});await adapted(page);await noOverflow(page)}await back();await wall.locator('[data-wall-open="content"]').waitFor()}}
   // Switched off means off, and the draft says so before anything is saved.
   await wall.locator('[data-wall-open="content"]').click();const card=wall.locator('input[data-wall-show="wall_shopping"]'),was=await card.isChecked();await card.setChecked(!was);assert.equal((await list())[0].settings.wall_shopping,!was);await back();
   await wall.locator('[data-wall-open="rest"]').click();await wall.locator('select[data-wall-set="idle"]').selectOption('5');assert.equal((await list())[0].options.idle,5);await back();
@@ -7672,7 +7678,7 @@ for(const lang of ['de','en'])await test(lang+' 0.92.1 a shared flat is asked fo
   await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',guide_done:false}});await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,states:{}};p.setupState=null;p.tab='setup';p.render()});
   await page.locator('.setup-where [data-value=apartment]').click();await page.locator('.setup-home[data-household=flat]').click();await page.locator('.setup-assistant[data-step=people]').waitFor();
   const skip=page.locator('.setup-skip'),need=page.locator('#setup-need'),next=page.locator('.setup-foot .setup-next'),name=page.locator('.setup-add input');
-  assert.equal(await skip.isVisible(),false);assert.match(await need.innerText(),lang==='de'?/Trag zuerst deinen Namen ein und tippe auf „Hinzufügen“/:/Enter your name first, then tap “Add”/);
+  assert.equal(await skip.isVisible(),false);assert.match(await need.innerText(),lang==='de'?/Trag zuerst deinen Namen ein/:/Enter your name first/);
   await next.click();assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.matches('.setup-add input')),true);await flatSizes(page,async()=>assert.ok(await need.isVisible()));
   await name.fill('Alex');await page.locator('.setup-add button').click();await page.locator('.setup-assistant[data-step=people]').waitFor();assert.equal(await need.isVisible(),false);await skip.click();await page.locator('.setup-assistant[data-step=overview]').waitFor();assert.deepEqual(errors,[]);
  }finally{await page.close()}
@@ -8417,7 +8423,7 @@ for(const lang of ['de','en'])await test(lang+' 0.92.1 household wall display: o
  try{
   const wall=await householdWall(page,lang);assert.equal(await wall.getAttribute('data-wall-layout-view'),'household');
   for(const [width,height,single] of [[3401,1111,true],[1536,864,true],[1440,900,true],[1024,768,true],[390,844,false],[320,640,false]]){await page.setViewportSize({width,height});assert.equal(await checkWall(wall,single),3,width+'x'+height);
-   if(!single){const foot=await page.locator('.wall-exit').boundingBox();assert.ok(foot.y+foot.height<=height,'the buttons stay in reach');assert.ok(await wall.evaluate(r=>r.scrollHeight>r.clientHeight))}
+   if(!single){const foot=await page.locator('.wall-exit:not(.wall-dictate)').boundingBox();assert.ok(foot.y+foot.height<=height,'the buttons stay in reach');assert.ok(await wall.evaluate(r=>r.scrollHeight>r.clientHeight))}
    const heads=await page.evaluate(()=>['.wall-when','.wall-head-weather','.wall-season'].map(q=>window.panel.shadowRoot.querySelector('.wall '+q).getBoundingClientRect()).map(b=>({x:b.x,y:b.y,right:b.right,bottom:b.bottom})));assert.ok(heads[1].x>=heads[0].right-1,'time and weather side by side at '+width);if(width<950)assert.ok(heads[2].y>=heads[0].bottom-1,'the picture stands below at '+width);
   }
   await page.setViewportSize({width:1536,height:864});
@@ -8491,7 +8497,7 @@ await test('0.92.1 household wall display: own arrangements, backgrounds and pla
  try{
   const wall=await householdWall(page,'de'),view=()=>wall.getAttribute('data-wall-layout-view'),set=async prefs=>{await page.evaluate(x=>{Object.assign(window.panel.data.preferences,x);window.panel.render()},prefs);await wall.waitFor()};
   assert.equal(await view(),'household');assert.equal(await page.locator('.wall-season').count(),1);
-  await set({wall_background:{mode:'gradient',gradient:'dawn'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);assert.equal(await page.locator('.wall-top .wall-exit').count(),1);
+  await set({wall_background:{mode:'gradient',gradient:'dawn'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);assert.equal(await page.locator('.wall-top .wall-exit:not(.wall-dictate)').count(),1);
   await set({wall_background:{mode:'theme'},wall_calendar_view:{mode:'calendar'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);
   await set({wall_calendar_view:{mode:'cards'}});assert.equal(await view(),'household');
   for(const access of [{eink:true},{contrast:true}]){await set({wall_accessibility:access});assert.equal(await view(),'household');assert.equal(await page.locator('.wall-season').count(),0)}
@@ -8525,6 +8531,651 @@ await test('0.92.1 all nine motifs on the wall display, by day and by night',asy
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_night=false;p.data.today='2026-07-01';p.render()});assert.equal((await shown()).play,true);await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('.wall .wall-season').getAnimations({subtree:true}).length,null,{timeout:500});
   assert.equal(await wall.evaluate(r=>new Set([...r.querySelectorAll('[id]')].map(n=>n.id)).size===r.querySelectorAll('[id]').length),true);
   assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// ---- 0.93 ---------------------------------------------------------------------------------------------------------------------
+const PET_PICTURE='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const tripPets=[{id:'luna',name:'Luna',species:'dog',photo:PET_PICTURE,log:[],today:[],duties:[],cares:[]},{id:'momo',name:'Kater Momo von der langen Brücke am See',species:'cat',photo:'',log:[],today:[],duties:[],cares:[]},{id:'old',name:'Bello',species:'dog',photo:'',archived:true,log:[],today:[],duties:[],cares:[]}];
+for(const lang of ['de','en'])await test(lang+' 0.93 trips: the dog and the cat stand next to the people who come along',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await lifeHousehold(page,lang,{data:{pets:structuredClone(tripPets)}});await page.evaluate(()=>{const p=window.panel;p.data.trips.rows[0].pets=['luna','momo','old','gone'];p.render()});await route(page,'trips');
+  const faces=page.locator('.trips-view .trip-faces-row').first();await faces.waitFor();
+  const shown=()=>faces.evaluate(n=>({name:n.getAttribute('aria-label'),people:n.querySelectorAll('.person-face').length,pets:[...n.querySelectorAll('.pet-photo')].map(x=>x.querySelector('img')?'photo':x.querySelector('svg')?'paw':'')}));
+  assert.deepEqual(await shown(),{name:'Alex, Kim, Mia, Luna, Kater Momo von der langen Brücke am See',people:3,pets:['photo','paw']});
+  // Only a pet comes along: no empty place where the people would be.
+  await page.evaluate(()=>{const x=window.panel.data.trips.rows[0];window.was=x.people;x.people=[];x.pets=['luna'];window.panel.render()});assert.deepEqual(await shown(),{name:'Luna',people:0,pets:['photo']});
+  await page.evaluate(()=>{const x=window.panel.data.trips.rows[0];x.people=window.was;x.pets=['luna','momo'];window.panel.render()});
+  for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+  await page.setViewportSize({width:390,height:900});
+  // The choice shows the same pictures, and choosing sends the pets on their own, never as people.
+  await page.evaluate(()=>window.panel.shadowRoot.querySelector('.trip-acts>summary').click());await page.getByRole('button',{name:lang==='de'?'Bearbeiten':'Edit',exact:true}).first().click();
+  const pick=page.locator('.trips-view [data-kit-chip=luna]');await pick.waitFor();assert.equal(await pick.locator('.pet-photo img').count(),1);assert.equal(await page.locator('.trips-view [data-kit-chip=momo] .pet-photo svg').count(),1);assert.equal(await page.locator('.trips-view [data-kit-chip=old]').count(),0);
+  await page.locator('.trips-view [data-kit-chip=momo]').click();assert.equal(await page.locator('.trips-view [data-kit-chip=momo]').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.trips-view [data-kit-chip=momo] .pet-photo svg').count(),1);
+  await noOverflow(page);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('0.93 a list with 100 tasks: quick taps cost one redraw, every row keeps its place',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const day='2026-12-06',rows=Array.from({length:100},(_,i)=>({...fixture.rows[0],id:String(i+1),task:'t'+(i+1),name:'Aufgabe '+(i+1),date:day,person:'p',person_name:'Alex',minutes:10,done:false,skipped:false,room_ids:[],room_names:[]}));
+  await careHousehold(page,'de',{data:{self_person:'p',tasks:rows.map(r=>({...fixture.tasks[0],id:r.task,name:r.name,minutes:10,enabled:true,planned:true,fixed:''})),rows,calendar_rows:rows,overdue:[],swaps:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure']}}});
+  await page.evaluate(()=>{const p=window.panel,d=window.careData,was=p.hass.callWS;window.sent=[];d.people.forEach((x,i)=>{x.entity='person.'+x.id});p.hass={...p.hass,states:{...p.hass.states,'person.p':{state:'home',attributes:{user_id:p.hass.user.id,friendly_name:'Alex'}}},callWS:async v=>{const x=v.payload;if(!v.type.endsWith('/change'))return was(v);window.sent.push(x);d.revision=(d.revision||0)+1;if(x.action==='toggle')for(const list of [d.rows,d.calendar_rows])for(const r of list)if(r.id===x.id)r.done=x.done;return x.brief?{revision:d.revision}:structuredClone(d)}};p.data=structuredClone(d);p.render()});
+  await route(page,'my-tasks');await page.locator('main[data-long-list] .task').first().waitFor();
+  const got=await page.evaluate(async()=>{
+   const p=window.panel,root=p.shadowRoot,was=p.renderInPlace.bind(p);let draws=0;p.renderInPlace=()=>{draws++;was()};
+   const boxes=[...root.querySelectorAll('[data-toggle]')].filter(x=>!x.checked&&x.getBoundingClientRect().width).slice(20,30);boxes[0].scrollIntoView({block:'center'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   const top=scrollY,count=()=>root.querySelector('[data-my-group] .head .count').textContent,start=count(),neighbour=boxes[9].closest('.task').nextElementSibling;
+   for(const b of boxes){b.click();await new Promise(r=>setTimeout(r,30))}
+   const during={draws,kept:neighbour.isConnected,done:boxes.every(b=>b.isConnected&&b.checked&&b.closest('.task').classList.contains('done')),count:Number(start)-Number(count()),model:p.data.rows.filter(r=>r.done).length,moved:Math.abs(scrollY-top)};
+   await new Promise(r=>setTimeout(r,900));return {during,draws,sent:window.sent.filter(x=>x.action==='toggle').map(x=>x.id),ids:boxes.map(b=>b.dataset.toggle),left:Number(start)-Number(count())};
+  });
+  assert.deepEqual(got.during,{draws:0,kept:true,done:true,count:10,model:10,moved:0});assert.ok(got.draws>=1&&got.draws<=3,'draws '+got.draws);assert.deepEqual(got.sent,got.ids);assert.equal(got.left,10);
+  // The focus ring of a row far down is not cut off, and an open menu reaches over its row.
+  assert.equal(await page.evaluate(()=>getComputedStyle(window.panel.shadowRoot.querySelector('main .task')).contentVisibility),'auto');
+  await noOverflow(page);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 devices: an old one can go, the page says which one, when and why not',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await lifeHousehold(page,lang,{});
+  await page.evaluate(()=>{
+   const p=window.panel,was=p.hass.callWS,at=n=>new Date(Date.now()-n*86400000).toISOString();window.calls=[];window.refuse=false;
+   const row=(id,name,status,more)=>({id,name,status,user_id:'kim',created:at(40),active:false,...more});
+   window.admin={revision:5,device_limit:12,forget_revoked:false,shopping_lists:[],profiles:[{id:'boss',name:'Alex',role:'admin',is_admin:true},{id:'kim',name:'Kim',role:'member',avatar:'default',managed:true,has_password:true}],devices:[
+    row('one','Tablet','approved',{used:at(3)}),row('two','Tablet','approved',{}),row('three','Küchentablet mit einem ziemlich langen Namen am Kühlschrank','approved',{used:at(0),active:true}),row('ask','Handy','pending'),row('off','Altes Handy','revoked',{revoked:at(5)}),...Array.from({length:8},(_,i)=>row('n'+i,'Gerät '+i,'approved',{used:at(20+i)}))]};
+   p.hass={...p.hass,callWS:async v=>{
+    if(!v.type.endsWith('/access'))return was(v);const x=v.payload,a=window.admin;window.calls.push(x);if(x.action==='admin_list')return structuredClone(a);
+    if(['forget','forget_revoked','revoke','approve'].includes(x.action)){if(window.refuse)throw Object.assign(Error('Unknown error'),{code:'unknown_error'});if(x.revision!==a.revision)throw Error('outdated');a.revision++;if(x.action==='forget')a.devices=a.devices.filter(d=>d.id!==x.device);if(x.action==='forget_revoked')a.forget_revoked=x.on;return {revision:a.revision}}
+    return {session_valid:true,role:'admin'}}};
+   localStorage.setItem(p.accessKey(),JSON.stringify({id:'three',credential:'x'}));p.data.settings_unlocked=true;p.accessAdmin=structuredClone(window.admin);p.render()});
+  const list=page.locator('[data-access-devices]'),row=id=>page.locator('[data-access-device="'+id+'"]'),names=id=>row(id).getByRole('button').allInnerTexts();await list.waitFor();
+  assert.deepEqual(await names('ask'),de?['Freigeben','Anfrage entfernen']:['Approve','Remove Request']);assert.deepEqual(await names('one'),de?['Widerrufen','Vergessen']:['Revoke','Forget']);
+  assert.match(await row('three').innerText(),de?/Dieses Gerät[\s\S]*Gerade in Benutzung/:/This Device[\s\S]*In use right now/);assert.match(await row('two').innerText(),de?/Zuletzt benutzt: Unbekannt/:/Last used: Unknown/);assert.match(await row('one').innerText(),de?/Zuletzt benutzt: vor 3 Tagen/i:/Last used: 3 days ago/i);
+  assert.match(await list.locator('.access-full').innerText(),de?/Kim: 12 von 12 Geräten belegt/:/Kim: 12 of 12 devices in use/);
+  const answer=async yes=>{const d=page.locator('dialog[open]');await d.waitFor();const text=await d.innerText();await d.getByRole('button').nth(yes?1:0).click();await d.waitFor({state:'detached'});return text},asked=()=>page.evaluate(()=>window.calls.filter(x=>x.action==='forget').map(x=>x.device));
+  await row('two').getByRole('button',{name:de?'Vergessen':'Forget'}).click();assert.match(await answer(false),de?/Der Zugriff endet sofort/:/access ends at once/);assert.deepEqual(await asked(),[]);
+  // The server could not save: the device is still there, and the page says so.
+  await page.evaluate(()=>{window.refuse=true});await row('two').getByRole('button',{name:de?'Vergessen':'Forget'}).click();await answer(true);await page.locator('.access-main [role=alert]').waitFor();assert.equal(await row('two').count(),1);await page.evaluate(()=>{window.refuse=false;window.calls=[]});
+  await row('two').getByRole('button',{name:de?'Vergessen':'Forget'}).click();await answer(true);await row('two').waitFor({state:'detached'});assert.equal(await row('one').count(),1);assert.deepEqual(await asked(),['two']);assert.equal(await list.locator('.access-full').count(),0);
+  await row('three').getByRole('button',{name:de?'Vergessen':'Forget'}).click();assert.match(await answer(false),de?/Das ist dieses Gerät/:/This is this device/);
+  await list.locator('.access-old>summary').click();await row('off').getByRole('button',{name:de?'Vergessen':'Forget'}).click();await answer(true);await row('off').waitFor({state:'detached'});
+  await row('ask').getByRole('button',{name:de?'Anfrage entfernen':'Remove Request'}).click();await answer(true);await row('ask').waitFor({state:'detached'});
+  await list.locator('input[type=checkbox]').click();await page.waitForFunction(()=>window.admin.forget_revoked===true&&window.panel.shadowRoot.querySelector('[data-access-devices] input').checked);
+  for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page);assert.ok(await list.getByRole('button').evaluateAll(all=>all.every(b=>b.getBoundingClientRect().height>=43.5)))}
+  // Loading, no connection, no permission and really empty are four different things.
+  const refresh=page.locator('[data-action=access-admin-refresh]'),alert=page.locator('.access-main [role=alert]'),before=await list.locator('[data-access-device]').count();
+  await page.evaluate(()=>{const p=window.panel,was=p.hass.callWS;window.answer=null;p.hass={...p.hass,callWS:v=>v.payload?.action==='admin_list'?new Promise((ok,no)=>{window.answer={ok:()=>ok(structuredClone(window.admin)),no}}):was(v)}});
+  for(const error of [{code:'connection_lost',message:'Connection lost'},{code:'unauthorized',message:'Unauthorized'}]){
+   await refresh.click();assert.match(await refresh.innerText(),de?/Wird geladen/:/Loading/);assert.equal(await refresh.isDisabled(),true);await page.evaluate(e=>window.answer.no(e),error);
+   await alert.waitFor();assert.ok((await alert.innerText()).length>10);assert.equal(await list.locator('[data-access-device]').count(),before);assert.equal(await refresh.isDisabled(),false);
+  }
+  await page.evaluate(()=>{window.kept=window.admin.devices;window.admin.devices=[]});await refresh.click();await page.evaluate(()=>window.answer.ok());await list.getByText(de?'Noch keine registrierten Geräte.':'No registered devices yet.').waitFor();assert.equal(await alert.count(),0);
+  await page.evaluate(()=>{window.admin.devices=window.kept});
+  // A new device that finds no place says what to do.
+  await page.evaluate(()=>{const p=window.panel,was=p.hass.callWS;localStorage.removeItem(p.accessKey());p.hass={...p.hass,callWS:async v=>{if(v.payload?.action==='register')throw Object.assign(Error('12/12'),{code:'device_limit'});return was(v)}};p.accessAdmin=null;p.accessGate={role:'member',managed:true,has_password:true};p.accessDeviceState='';p.render()});
+  await page.locator('[data-access-name]').fill('Neues Handy');await page.locator('[data-action=access-register]').click();assert.match(await page.locator('.access-login [role=alert],.access-main [role=alert]').first().innerText(),de?/12 von 12 Geräten belegt\. Ein Admin/:/12 of 12 devices in use\. An admin/);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('0.93 waiting ticks: online it says they are being saved, offline that they are sent later',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,'de',{});await page.evaluate(()=>{const p=window.panel,c=p.platformClient;c.pendingLate=()=>true;c.pendingCount=k=>k==='tasks'?window.wait:0;c.isOnline=()=>window.up;window.wait=3;window.up=true;p.tab='my-tasks';p.render()});
+  const note=page.locator('.offline-queue');await note.waitFor();assert.equal(await note.innerText(),'3 Änderungen werden gespeichert');
+  await page.evaluate(()=>{window.wait=1;window.panel.render()});assert.equal(await note.innerText(),'1 Änderung wird gespeichert');
+  await page.evaluate(()=>{window.up=false;window.panel.render()});assert.equal(await note.innerText(),'Offline gespeichert, wird gesendet, sobald die Verbindung zurück ist: 1');assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('0.93 calendar: the week is there at once, however slow school breaks or a calendar are',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,'de');
+  await page.evaluate(()=>{
+   const p=window.panel,d=window.careData,was=p.hass.callWS,later=(ms,v)=>new Promise((ok,no)=>setTimeout(()=>v instanceof Error?no(v):ok(v),ms)),add=(s,n)=>new Date(Date.parse(s+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+   window.wait={get:120,events:200,holidays:5000};window.asked=[];window.flight=0;window.most=0;window.busy=0;window.fail=false;window.bump=add;window.mark=w=>'w'+w.replaceAll('-','');
+   p.hass={...p.hass,states:{...p.hass.states,'calendar.familie':{entity_id:'calendar.familie',state:'off',attributes:{friendly_name:'Familie'}}},callWS:async v=>{
+    const x=v.payload||{};
+    if(v.type.endsWith('/get')){const week=v.week||d.week;window.asked.push('get '+week);const rows=week===d.week?d.rows:[{task:'t',person:'p',person_name:'Alex',minutes:10,done:false,skipped:false,room_ids:[],room_names:[],id:'r'+week,date:week,name:'Aufgabe der Woche '+window.mark(week)}];await later(window.wait.get);return {...structuredClone(d),calendar_week:week,calendar_rows:rows,calendar_mode:week===d.week?'current':week<d.week?'history':'preview',calendar_recorded:true}}
+    if(v.type.endsWith('/calendar_read')&&x.mode==='regional_holidays'){window.asked.push('holidays '+x.kind+' '+x.week);if(window.busy-->0)return later(20,Object.assign(Error('busy'),{code:'busy'}));if(window.fail)return later(20,Object.assign(Error('no'),{code:'unavailable'}));await later(window.wait.holidays);return {week:x.week,region:x.region,kind:x.kind,events:x.kind==='school'?[{start:x.week,end:add(x.week,7),summary:'Ferien '+window.mark(x.week),kind:'break'}]:[],upcoming:[]}}
+    if(v.type.endsWith('/calendar_read')){const week=x.week;window.asked.push('events '+week);window.flight++;window.most=Math.max(window.most,window.flight);try{if(window.flight>3)throw Object.assign(Error('busy'),{code:'busy'});await later(window.wait.events)}finally{window.flight--}return {week,events:[{calendar:'calendar.familie',start:add(week,1),end:add(week,2),summary:'Termin '+window.mark(week)}],failed:[]}}
+    return was(v)}};
+   Object.assign(d.preferences,{holiday_region:'DE-NW',holiday_school:true,holiday_public:true});p.data.preferences={...p.data.preferences,...d.preferences};p.setCalendarSelection(['calendar.familie'],false);p.tab='week';p.render()});
+  const main=page.locator('main.workspace-main'),now=await page.evaluate(()=>window.careData.week),plus=n=>page.evaluate(n=>window.bump(window.careData.week,n*7),n),text=()=>main.innerText(),m=w=>'w'+w.replaceAll('-','');
+  await page.getByText('Termin '+m(now)).first().waitFor({timeout:3000});
+  // Breaks take five seconds. The events and tasks are long there, and after a moment the page says what is still coming.
+  await page.getByText('Ferien werden geladen').waitFor({timeout:2000});assert.doesNotMatch(await text(),/konnten nicht/);
+  const tap=action=>page.evaluate(action=>{const p=window.panel,root=p.shadowRoot,t=performance.now();root.querySelector('[data-action="'+action+'"]').click();return new Promise(ok=>requestAnimationFrame(()=>ok({ms:performance.now()-t,first:root.querySelector('[data-agenda-date]').dataset.agendaDate})))},action);
+  const one=await plus(1),jump=await tap('week-next');assert.equal(jump.first,one);assert.ok(jump.ms<200,'ms '+jump.ms);
+  await page.getByText('Aufgabe der Woche '+m(one)).first().waitFor();await page.getByText('Termin '+m(one)).first().waitFor();assert.doesNotMatch(await text(),new RegExp('Termin '+m(now)));
+  // Straight back: tasks and events of that week are already here, nothing is asked twice.
+  const before=await page.evaluate(()=>window.asked.filter(x=>x.startsWith('events')).length);const back=await tap('week-prev');assert.equal(back.first,now);assert.match(await text(),new RegExp('Termin '+m(now)));
+  assert.equal(await page.evaluate(()=>window.asked.filter(x=>x.startsWith('events')).length),before);
+  // Ten taps in a row all count. Only the last week is loaded from the calendars, and an old answer never lands in a new week.
+  await page.evaluate(()=>{window.asked=[];window.most=0;window.wait={get:60,events:900,holidays:30}});
+  await page.evaluate(async()=>{for(let i=0;i<10;i++){window.panel.shadowRoot.querySelector('[data-action=week-next]').click();await new Promise(ok=>setTimeout(ok,40))}});
+  const ten=await plus(10);assert.equal(await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-agenda-date]').dataset.agendaDate),ten);
+  await page.getByText('Termin '+m(ten)).first().waitFor();await page.getByText('Aufgabe der Woche '+m(ten)).first().waitFor();await page.getByText('Ferien '+m(ten)).first().waitFor();
+  const got=await page.evaluate(()=>({events:window.asked.filter(x=>x.startsWith('events')),gets:window.asked.filter(x=>x.startsWith('get')).length,most:window.most}));assert.deepEqual(got.events,['events '+ten]);assert.ok(got.gets<=8,'gets '+got.gets);assert.equal(got.most,1);
+  assert.doesNotMatch(await text(),/konnten nicht/);
+  // Busy is not a failure. A real failure says so and can be tried again, the plan stays usable.
+  await page.evaluate(()=>{window.busy=2});await tap('week-next');const nine=await plus(11);await page.getByText('Ferien '+m(nine)).first().waitFor({timeout:6000});assert.doesNotMatch(await text(),/konnten nicht/);
+  await page.evaluate(()=>{window.fail=true});await tap('week-next');const eight=await plus(12);await page.getByText('Ferien konnten nicht geladen werden').waitFor();await page.getByText('Termin '+m(eight)).first().waitFor();
+  await noOverflow(page);await page.evaluate(()=>{window.fail=false});await page.locator('[data-regional-retry]').click();await page.getByText('Ferien '+m(eight)).first().waitFor();assert.equal(await page.locator('.regional-note').count(),0);
+  // The server says no to the new week: back to this week with a message, never a page that waits for ever.
+  await page.evaluate(()=>{const p=window.panel,was=p.hass.callWS;p.hass={...p.hass,callWS:async v=>{if(v.type.endsWith('/get')&&v.week&&window.no)throw Error('Kaputt');return was(v)}};window.no=true});
+  // A week that is known stays open instead.
+  await tap('week-prev');await page.waitForFunction(()=>/Kaputt/.test(window.panel.error)&&!window.panel.busy);await page.waitForTimeout(100);assert.deepEqual(await page.evaluate(()=>[window.panel.weekStart,window.panel.data.calendar_week]),[nine,nine]);assert.match(await text(),new RegExp('Termin '+m(nine)));
+  await tap('week-today');await page.waitForFunction(()=>!window.panel.error&&!window.panel.busy);
+  await tap('week-prev');await page.waitForFunction(now=>window.panel.shadowRoot.querySelector('[data-agenda-date]')?.dataset.agendaDate===now,now);assert.match(await page.evaluate(()=>window.panel.error),/Kaputt/);assert.equal(await page.evaluate(()=>!!window.panel.data.calendar_loading),false);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 late tasks on the phone: one compact row, every control does only its own thing',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:900},hasTouch:true,isMobile:true}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const late={...fixture.rows[0],id:'late',task:'tl',name:'Handtücher waschen und danach ordentlich aufhängen',description:'Bitte bei 60 Grad waschen und nicht in den Trockner geben.',date:'2026-11-28',person:'p',person_name:'Alex',minutes:10,done:false,skipped:false,rooms:['bad'],room_ids:['bad'],room_names:['Bad'],checklist:['Sortieren','Waschen','Aufhängen','Falten'],checklist_done:[]};
+  const plain={...late,id:'plain',task:'tp',name:'Müll',description:'',checklist:[],room_ids:[],room_names:[],rooms:[]},kim={...late,id:'kim',task:'tk',name:'Bad putzen',person:'q',person_name:'Kim',checklist:[]};
+  await careHousehold(page,lang,{data:{self_person:'p',people:[{...fixture.people[0],id:'p',name:'Alex'},{...fixture.people[0],id:'q',name:'Kim'}],rooms:[{id:'bad',name:'Bad'}],overdue:[late,plain,kim],rows:[{...late,id:'now',task:'tn',name:'Heute dran',date:'2026-12-06'}],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure','checklist_toggle']}}});
+  await page.evaluate(()=>{const p=window.panel;p._hass.user={...p._hass.user,is_admin:true}});
+  await route(page,'my-tasks');const row=page.locator('[data-late-row=late]');await row.waitFor();
+  if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'late-'+lang+'.png'});
+  const at=q=>row.locator(q),sent=()=>page.evaluate(()=>window.careCalls.filter(x=>x.action==='toggle').length);
+  const size=await row.evaluate(n=>n.getBoundingClientRect().height);assert.ok(size<=140,'height '+size);
+  for(const q of ['.late-name','.late-check','.task-overdue>summary','label.taskcheck']){const b=await at(q).boundingBox();assert.ok(b.height>=43.5&&b.width>=43.5,q+' '+JSON.stringify(b))}
+  // Your own name is left out here, everything else is there: day, room and minutes.
+  assert.match(await row.innerText(),de?/Bad.*28\. Nov.* · 10 Min\./:/Bad.*28.* · 10 min/);assert.doesNotMatch(await row.innerText(),/Alex|60 Grad/);assert.equal(await page.locator('[data-late-row=plain] .late-check').count(),0);
+  // The name opens the description and who it belongs to, and does not tick.
+  await at('.late-name').tap();assert.match(await row.innerText(),/60 Grad[^]*(Zuständig|Assigned to): Alex/);assert.equal(await at('.late-name').getAttribute('aria-expanded'),'true');
+  await page.evaluate(()=>window.panel.render());assert.match(await row.innerText(),/60 Grad/,'stays open');await at('.late-name').tap();assert.doesNotMatch(await row.innerText(),/60 Grad/);
+  // The checklist opens below and neither ticks nor opens the menu; the menu does not tick either.
+  await at('.late-check').tap();assert.equal(await at('.task-checklist-items input').count(),4);assert.ok(await at('.task-checklist-items').isVisible());assert.equal(await at('.task-overdue[open]').count(),0);assert.equal(await at('[data-toggle]').isChecked(),false);
+  await page.evaluate(()=>window.panel.render());assert.ok(await at('.task-checklist-items').isVisible(),'stays open');await at('.late-check').tap();assert.equal(await at('.task-checklist-items').isVisible(),false);
+  await at('.task-overdue>summary').tap();assert.equal(await at('.task-overdue [data-recovery]').count(),3);assert.equal(await at('.task-checklist[open]').count(),0);assert.equal(await at('[data-toggle]').isChecked(),false);
+  const menu=await at('.task-overdue .task-menu').boundingBox();assert.ok(menu.x>=0&&menu.x+menu.width<=390,JSON.stringify(menu));await at('.task-overdue>summary').tap();assert.equal(await sent(),0);
+  // Everybody's tasks keep the names. Narrow, wide and with large letters nothing runs over.
+  await route(page,'week');assert.match(await page.locator('[data-late-row=kim]').innerText(),/Kim/);assert.match(await page.locator('[data-late-row=late]').innerText(),/Alex/);
+  for(const [width,scheme,zoom] of [[320,'light',1],[430,'dark',1],[390,'light',2]]){await page.setViewportSize({width,height:900});await page.emulateMedia({colorScheme:scheme});await route(page,'my-tasks');
+   await page.evaluate(z=>{const s=window.panel.shadowRoot;for(const n of s.querySelectorAll('.late-row *'))if(z>1)n.style.setProperty('font-size',parseFloat(getComputedStyle(n).fontSize)>24?'32px':'28px','important')},zoom);
+   const over=await row.evaluate(n=>[...n.querySelectorAll('.late-name,.late-check,.task-overdue>summary,.late-copy>*')].filter(x=>x.offsetWidth&&x.getBoundingClientRect().right>n.getBoundingClientRect().right+3).map(x=>x.className||x.tagName));assert.deepEqual(over,[],width+' '+zoom);
+   const c=await at('.late-check').boundingBox(),l=await at('.task-overdue>summary').boundingBox();assert.ok(c.x+c.width<=l.x+1||l.y>=c.y+c.height-1,'the buttons do not cover each other '+width);
+   if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'late-'+lang+'-'+width+'-'+zoom+'.png'})}
+  // Without the right to move tasks and without a checklist there is no empty line; a wide screen keeps the normal row.
+  await page.setViewportSize({width:390,height:900});await page.evaluate(()=>{const p=window.panel;p._hass.user={...p._hass.user,is_admin:false};p.render()});
+  assert.equal(await page.locator('[data-late-row=plain] .late-actions').count(),0);assert.ok((await page.locator('[data-late-row=plain]').boundingBox()).height<=84);
+  await page.evaluate(()=>{const p=window.panel;p._hass.user={...p._hass.user,is_admin:true};p.render()});
+  await page.setViewportSize({width:1100,height:900});await page.waitForTimeout(400);await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('.late-row').count(),0);assert.match(await page.locator('main.workspace-main').innerText(),/60 Grad/);
+  // Ticking still works from the box.
+  await page.setViewportSize({width:390,height:900});await page.evaluate(()=>window.panel.render());await page.locator('[data-late-row=plain] [data-toggle]').tap();await page.waitForTimeout(900);assert.equal(await sent(),1);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 recipes with a season: chosen in the recipe, first in the plan on that day',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:900},hasTouch:true,isMobile:true}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,lang,{data:{today:'2027-04-28',week:'2027-04-26',calendar_week:'2027-04-26',preferences:{...fixture.preferences,recipes_enabled:true,meals_enabled:true,pantry_enabled:true}}});
+  await page.evaluate(()=>{const p=window.panel,was=p.hass.callWS;window.reads=[];p.hass={...p.hass,callWS:async v=>{const x=v.payload||{};
+   if(v.type.endsWith('/recipe_read')&&x.action==='list'&&'date' in x){window.reads.push(x);const may=x.date>='2027-05-01';return {items:may?[{id:'s',title:'Spargelpfanne',season_months:[5,6],in_season:true},{id:'n',title:'Nudeln'}]:[{id:'n',title:'Nudeln'},{id:'s',title:'Spargelpfanne',season_months:[5,6],in_season:false}],total:2,page:0,page_size:24}}
+   if(v.type.endsWith('/recipe_read')&&x.action==='list')return {items:[],total:0,page:0,page_size:24};
+   if(v.type.endsWith('/meal_read')){window.reads.push(x);return x.action==='suggest_recipes'?{revision:p.data.revision,items:[{id:'s',title:'Spargelpfanne',covered:2,missing:0,unknown:0,season_months:[5,6],in_season:true},{id:'n',title:'Nudeln',covered:2,missing:0,unknown:0}]}:{week:x.week,items:[],batch_sources:[]}}
+   return was(v)}}});
+  await page.evaluate(()=>{const p=window.panel;p.tab='recipes';p.recipeDraft={...p.recipeBlank(),id:'r1',title:'Kürbissuppe',yield:'4',ingredients:'500 g Kürbis'};p.recipeEditing=true;p.render()});
+  const box=page.locator('.recipe-season');await box.waitFor();const pressed=()=>box.locator('[aria-pressed=true]').evaluateAll(l=>l.map(x=>x.dataset.id)),text=()=>box.locator('[data-season-text]').innerText(),tap=id=>box.locator('[data-id="'+id+'"]').tap();
+  assert.deepEqual(await pressed(),['all']);await page.locator('[data-recipe-field=title]').fill('Kürbissuppe scharf');
+  // Certain months without a month: the page asks, and saving explains what is missing instead of sending.
+  await tap('some');assert.match(await text(),de?/Wähle mindestens einen Monat/:/Choose at least one month/);await page.locator('[data-action=recipe-save]').tap();
+  assert.match(await page.evaluate(()=>window.panel.error),de?/Saison/:/Season/);assert.equal(await page.evaluate(()=>window.careCalls.filter(x=>x.action==='recipe_edit').length),0);
+  await tap('autumn');assert.equal(await text(),de?'September bis November':'September to November');assert.deepEqual(await pressed(),['some','autumn','9','10','11']);
+  await tap('winter');assert.equal(await text(),de?'September bis Februar':'September to February');await tap('autumn');assert.equal(await text(),de?'Dezember bis Februar':'December to February');await tap('4');assert.equal(await text(),de?'April, Dezember bis Februar':'April, December to February');
+  for(const b of await box.locator('button').all()){const r=await b.boundingBox();assert.ok(r.height>=43.5&&r.x>=0&&r.x+r.width<=390,JSON.stringify(r))}
+  assert.equal(await page.locator('[data-recipe-field=title]').inputValue(),'Kürbissuppe scharf','what was typed stays');await noOverflow(page);
+  if(process.env.LOOK){await box.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.LOOK+'season-'+lang+'.png'})}
+  await page.locator('[data-action=recipe-save]').tap();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='recipe_edit'));
+  const sent=await page.evaluate(()=>window.careCalls.find(x=>x.action==='recipe_edit'));assert.deepEqual(sent.season_months,[1,2,4,12]);assert.equal('season_open' in sent,false);
+  // Back to all year is sent as an empty list, so an old season goes away.
+  await page.evaluate(()=>{const p=window.panel;window.careCalls.length=0;p.recipeDraft={...p.recipeBlank(),id:'r1',title:'K',yield:'4',season_months:[5]};p.recipeEditing=true;p.render()});assert.equal(await text(),de?'Mai':'May');await tap('all');await page.locator('[data-action=recipe-save]').tap();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='recipe_edit'));assert.deepEqual(await page.evaluate(()=>window.careCalls[0].season_months),[]);
+  // Planning: the day of the meal goes along, another day asks again, and the note is a plain line.
+  await page.evaluate(()=>{const p=window.panel;p.recipeEditing=false;p.tab='meals';p.mealWeek='2027-04-26';p.render()});await page.evaluate(()=>window.panel.mealClick('meal-add','2027-04-30'));await page.evaluate(()=>{window.panel.mealPickerOpen=true;window.panel.render();return window.panel.mealRecipeSearch(0)});
+  const list=page.locator('[data-meal-results]');assert.doesNotMatch(await list.innerText(),/Saison|Season/);
+  const day=page.locator('[data-meal-field=date]');await day.fill('2027-05-02');await page.waitForFunction(()=>window.reads.at(-1)?.date==='2027-05-02');await list.getByText(de?'Jetzt Saison · Mai–Jun':'In Season Now · May–Jun').waitFor();
+  assert.match(await list.innerText(),/^Spargelpfanne/);await page.evaluate(()=>window.panel.mealPantrySuggest());assert.equal(await page.evaluate(()=>window.reads.at(-1).date),'2027-05-02');assert.match(await page.locator('.meal-suggestions').innerText(),de?/Jetzt Saison/:/In Season Now/);
+  await noOverflow(page);if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'seasonplan-'+lang+'.png'});await shoot(page,lang+'-recipe-season');assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+// The short moment after a tick: Off by default, once per tap, only here, and gone after a second.
+const tickHousehold=async(page,lang,extra={})=>{
+ const row=(id,name,more={})=>({...fixture.rows[0],id,task:id,name,date:'2026-12-31',minutes:10,person:'p',person_name:'Alex',done:false,skipped:false,rooms:[],room_ids:[],room_names:[],checklist:[],...more});
+ await careHousehold(page,lang,{data:{self_person:'p',access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure']},today:'2026-12-31',week:'2026-12-28',calendar_week:'2026-12-28',rows:Array.from({length:12},(_,i)=>row('k'+i,'Aufgabe '+(i+1))),...extra}});
+ await page.evaluate(()=>{window.made=[];const p=window.panel;new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.dataset?.tickEffect){const r=n.getBoundingClientRect();window.made.push([n.dataset.tickEffect,Math.round(r.x),Math.round(r.y)])}}).observe(p.shadowRoot,{childList:true,subtree:true})});
+};
+const tickPrefs=(page,value)=>page.evaluate(v=>{const p=window.panel;p.openTickSettings();return new Promise(r=>{const go=()=>{const d=p.shadowRoot.querySelector('dialog.tick-sheet');if(!d)return setTimeout(go,20);d.querySelector('[data-tick-choice="'+v.tick+'"]').click();const day=d.querySelector('[role=switch]');if(day.checked!==(v.tick_days!==false))day.click();d.querySelector('.tick-sheet-foot .active').click();setTimeout(r,60)};go()})},value);
+const layerGone=page=>page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('.tick-layer'),null,{timeout:1300,polling:20});
+for(const lang of ['de','en'])await test(lang+' 0.93 ticking off: nothing at first, one rocket on New Year’s Eve, never a second one',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await tickHousehold(page,lang);await route(page,'my-tasks');const box=i=>page.locator('main [data-toggle="k'+i+'"]').first(),made=()=>page.evaluate(()=>window.made),sent=()=>page.evaluate(()=>window.careCalls.filter(x=>x.action==='toggle').length);
+  // Off: not a single extra node.
+  await box(0).tap();await page.waitForTimeout(700);assert.deepEqual(await made(),[]);assert.equal(await page.evaluate(()=>window.panel.shadowRoot.querySelectorAll('.tick-layer').length),0);
+  // The window: a sample task, nine pictures, and only "Save" keeps anything.
+  await page.evaluate(()=>window.panel.openTickSettings());const sheet=page.locator('dialog.tick-sheet');await sheet.waitFor();assert.equal(await sheet.locator('[aria-checked=true]').getAttribute('data-tick-choice'),'off');assert.equal(await sheet.locator('select').isVisible(),false);
+  await sheet.locator('[data-tick-choice=seasonal]').tap();assert.equal(await sheet.locator('select option').count(),10);if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'tick-'+lang+'.png'});await shoot(page,lang+'-tick-effects');
+  await sheet.locator('select').selectOption('easter');await sheet.locator('[data-tick-sample]').tap();await page.waitForFunction(()=>window.made.length===1);assert.equal((await made())[0][0],'easter');assert.equal(await sent(),1,'the sample changes nothing');
+  await noOverflow(page);await sheet.locator('.tick-sheet-foot button').first().tap();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('alltagshub:device:v1:')))||'{}').tick||'off'),'off');
+  await tickPrefs(page,{tick:'seasonal'});await page.evaluate(()=>{window.made.length=0});
+  await box(1).scrollIntoViewIfNeeded();const at=await box(1).boundingBox();await box(1).tap();await page.waitForFunction(()=>window.made.length===1);const [key,x,y]=(await made())[0];assert.equal(key,'newyear');assert.ok(Math.abs(x-at.x-at.width/2)<30&&Math.abs(y-at.y-at.height/2)<30||y>=84,JSON.stringify([x,y,at]));
+  assert.deepEqual(await page.evaluate(()=>{const n=window.panel.shadowRoot.querySelector('.tick-layer');return [n.getAttribute('aria-hidden'),getComputedStyle(n).pointerEvents]}),['true','none']);
+  if(process.env.LOOK){await page.waitForTimeout(430);await page.screenshot({path:process.env.LOOK+'rocket-'+lang+'.png'})}
+  await layerGone(page);
+  // Data that arrives, a redraw, another page and a new panel start nothing.
+  await page.evaluate(async()=>{const p=window.panel;for(const r of window.careData.rows)if(r.id==='k1')r.done=true;await p.load();p.render()});await route(page,'dashboard');await route(page,'my-tasks');assert.equal((await made()).length,1);
+  // Taking it back ends the moment, and ticking again on purpose may celebrate once more.
+  const unfold=()=>page.evaluate(()=>{for(let n=window.panel.shadowRoot.querySelector('main [data-toggle=k1]');n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true});await unfold();
+  await box(1).tap();await page.waitForTimeout(200);assert.equal((await made()).length,1);await unfold();await box(1).tap();await page.waitForFunction(()=>window.made.length===2);
+  // Ten quick ticks: every one counts, never more than two pictures at the same time.
+  const before=await sent();let most=0;for(let i=2;i<12;i++){await page.evaluate(i=>window.panel.shadowRoot.querySelector('main [data-toggle="k'+i+'"]').click(),i);most=Math.max(most,await page.evaluate(()=>window.panel.shadowRoot.querySelectorAll('[data-tick-effect]').length))}
+  assert.ok(most<=2,String(most));await page.waitForFunction(n=>window.careCalls.filter(x=>x.action==='toggle').length===n,before+10);await layerGone(page);
+  // Changing the page takes a running moment away at once.
+  await page.evaluate(()=>{const p=window.panel;p.data={...p.data,rows:p.data.rows.map(r=>({...r,done:false}))};p.render()});await box(3).tap();await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.tick-layer'));await page.evaluate(()=>{const p=window.panel;p.tab='dashboard';p.render()});assert.equal(await page.locator('.tick-layer').count(),0);
+  // Less motion on the device: only the tick.
+  await page.evaluate(()=>{window.made.length=0});await page.emulateMedia({reducedMotion:'reduce'});await route(page,'my-tasks');await box(4).tap();await page.waitForTimeout(400);assert.deepEqual(await made(),[]);await page.emulateMedia({reducedMotion:'no-preference'});
+  // Without holidays the last day of the year is a winter day.
+  await tickPrefs(page,{tick:'seasonal',tick_days:false});await box(5).tap();await page.waitForFunction(()=>window.made.length===1);assert.equal((await made())[0][0],'winter');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('de 0.93 ticking off: approval, a photo task and a refusal celebrate nothing',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await tickHousehold(page,'de');await tickPrefs(page,{tick:'confetti'});await route(page,'my-tasks');
+  await page.evaluate(()=>{const p=window.panel;p.platformClient.toggleTask=()=>null;const was=p.hass.callWS;window.answer='pending';p.hass={...p.hass,callWS:async v=>{const x=v.payload||{};if(x.action==='toggle'){if(window.answer==='no')throw Object.assign(Error('Nicht erlaubt'),{code:'unauthorized'});const done=window.answer==='done';return {...p.data,rows:p.data.rows.map(r=>r.id===x.id?{...r,done,review_pending:!done}:r)}}return was(v)}}});
+  const tick=id=>page.evaluate(id=>window.panel.mutate({action:'toggle',id,done:true}),id);
+  await tick('k0');await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>window.made.length),0,'waiting for approval');
+  await page.evaluate(()=>{window.answer='no'});await tick('k1');await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>window.made.length),0,'refused');
+  await page.evaluate(()=>{window.answer='done'});await tick('k2');await page.waitForFunction(()=>window.made.length===1);assert.equal(await page.evaluate(()=>window.made[0][0]),'confetti');
+  // A tick at the very top or bottom edge stays inside the window.
+  for(const [w,h] of [[320,568],[390,844],[800,480],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>{window.made.length=0;const p=window.panel;p.data={...p.data,rows:p.data.rows.map(r=>({...r,done:false}))};p.render()});
+   for(const id of ['k0','k11']){await page.locator('main [data-toggle="'+id+'"]').first().scrollIntoViewIfNeeded();await tick(id);await page.waitForFunction(n=>window.made.length>=n,id==='k0'?1:2)}
+   for(const [,x,y] of await page.evaluate(()=>window.made))assert.ok(x>=40&&x<=w-40&&y>=80&&y<=h-15,JSON.stringify([w,h,x,y]))}
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('de 0.93 ticking off: a child gets one picture, the wall display decides for itself',async()=>{
+ const page=await browser.newPage({viewport:{width:1024,height:768}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await tickHousehold(page,'de');await tickPrefs(page,{tick:'seasonal'});const made=()=>page.evaluate(()=>window.made.map(x=>x[0]));
+  // The wall: the phone's choice changes nothing, the display's own one does, a locked or calm display stays still.
+  await page.evaluate(()=>{Element.prototype.requestFullscreen=async()=>{};const p=window.panel;Object.assign(p.data.preferences,{wall_idle:0,wall_tasks:true});p.wallMode=true;p.render()});
+  const press=async id=>page.locator('.wall [data-wall-focus="task-'+id+'"]').first().click();await press('k0');await page.waitForTimeout(400);assert.deepEqual(await made(),[]);
+  const set=x=>page.evaluate(x=>{const p=window.panel;Object.assign(p.data.preferences,x);p.data.rows=p.data.rows.map(r=>({...r,done:false}));window.made.length=0;p.render()},x);
+  await set({wall_tick:{tick:'confetti',tick_days:true}});await press('k1');await page.waitForFunction(()=>window.made.length===1);assert.deepEqual(await made(),['confetti']);
+  await set({wall_accessibility:{eink:true}});await press('k2');await page.waitForTimeout(400);assert.deepEqual(await made(),[]);
+  // A child: one tick, one picture, one change. Waiting for approval is not done yet.
+  await page.evaluate(()=>{const p=window.panel;p.wallMode=false;window.made.length=0;p.data={...p.data,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle'],child_dashboard:'adventure'},tasks:[{id:'one',name:'Zähne putzen',date:p.data.today,done:false},{id:'two',name:'Tisch decken',date:p.data.today,done:false}],shopping:[],personal_week:{done:3,total:7}};p.tab='dashboard';window.toggled=[];
+   p.request=async(type,v)=>{if(v?.action!=='toggle')return p.data;window.toggled.push(v.id);const next=structuredClone(p.data),row=next.tasks.find(x=>x.id===v.id);if(v.id==='two')row.review_pending=true;else row.done=v.done;return next};p.render()});
+  await page.locator('[data-tick-settings]').first().waitFor();
+  await page.locator('main [data-action="access-task-toggle"]').first().click();await page.waitForFunction(()=>window.made.length===1);assert.deepEqual(await made(),['newyear']);assert.deepEqual(await page.evaluate(()=>window.toggled),['one']);
+  await page.waitForFunction(()=>!window.panel.accessWorking);await page.locator('main [data-action="access-task-toggle"][data-id="two"]').first().click();await page.waitForFunction(()=>window.toggled.length===2);await page.waitForTimeout(300);assert.equal((await made()).length,1);
+  await page.locator('[data-tick-settings]').first().click();await page.locator('dialog.tick-sheet').waitFor();assert.equal(await page.locator('dialog.tick-sheet [aria-checked=true]').getAttribute('data-tick-choice'),'seasonal');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('en 0.93 ticking off on the wall display: set per display, kept only after saving',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await openSettingsPanel(page,'en',{wall_idle:0});const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator(':scope > summary').click();await wallPages(wall,'default','look');
+  const row=wall.locator('[data-wall-open="tick"]'),sheet=page.locator('dialog.tick-sheet'),draft=()=>page.evaluate(()=>window.panel.draft.preferences.wall_tick||{});assert.match(await row.innerText(),/^Off/);
+  await row.click();await sheet.locator('[data-tick-choice=seasonal]').click();await sheet.locator('.store-sheet-close').click();assert.deepEqual(await draft(),{});
+  await row.click();await sheet.locator('[data-tick-choice=seasonal]').click();await sheet.locator('[role=switch]').uncheck();await sheet.getByRole('button',{name:'Apply',exact:true}).click();assert.deepEqual(await draft(),{tick:'seasonal',tick_days:false});assert.match(await row.innerText(),/^To Match the Season/);
+  assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),true);await noOverflow(page);if(process.env.LOOK){await row.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.LOOK+'tickwall.png'})}assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 receipt that does not add up: the rows in question, one tap per guess, total only without any item',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',t=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,lang,{data:{shopping:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure','shopping_add']}}});
+  await page.evaluate(()=>{const p=window.panel;Object.assign(p.data.preferences,{shopping_enabled:true,pantry_enabled:true});window.sent=[];const was=p.request.bind(p);p.request=async(type,v)=>{if(v?.action!=='household_tools')return was(type,v);window.sent.push(structuredClone(v));if(v.op==='checkout'){await new Promise(r=>setTimeout(r,150));return {spend_id:'s1'}}return {today:'2026-12-06',revision:1,lists:[],stores:[],prices:[{store:null,total:0,unknown:0,items:[]}],spend:[],products:[{id:'p1',name:'Bio-Reis Flakes'}],aliases:[],codes:[]}}});
+await route(page,'shopping');const tool=page.locator('[data-household-tools="shopping"]');if(!await tool.isVisible())await page.locator('.page-more>summary').click();await tool.click();
+  const main=page.locator('.hp-dialog');await main.waitFor();const fold=main.getByText(t('Kassenbon übernehmen','Import Receipt'),{exact:true}).first();if(!await main.locator('textarea').isVisible())await fold.click();
+  const text='MUSTERMARKT\n400111 Bio-Reis Flakes 0,85 A\n400222 Spülmittel 50 9,75 B\n400111 Bio-Reis Flakes 9,85 A\n400555 Glasreiniger 1,99 B\n400333 Birnen lose 1,20 A\n09,928 kg x 1,29 EUR/kg\nSofortstorno\n400333 Birnen lose -1,20 A\n400444 Birnen regional 1,56 A\n0,922 kg x 1,69 EUR/kg\nBezahlung Karte\nBetrag 6,00 EUR\n95.12.2026 12:39';
+  const read=async()=>{await main.locator('textarea').fill(text);await main.getByText(t('Entwurf aus Text erstellen','Make Draft from Text')).click();await main.locator('.hp-receipt-gap').waitFor()},bookings=()=>page.evaluate(()=>window.sent.filter(x=>x.op==='checkout'));
+  await read();const gap=main.locator('.hp-receipt-gap'),prices=main.locator('.hp-receipt-cost input'),confirm=main.getByText(t('Einkauf bestätigen','Confirm Purchase'));
+  assert.match(await gap.innerText(),t(/Bon 6,00\s€ · Artikel 24,00\s€ · 18,00\s€ zu viel/,/Receipt €6\.00 · Items €24\.00 · €18\.00 too much/));
+  // The impossible day is not taken over, it is asked for.
+  const day=main.locator('input[type=date]').first();assert.equal(await day.inputValue(),'');await day.fill('2026-12-05');
+  // Nothing is saved, and the first doubtful price is in the hand.
+  await confirm.click();await page.waitForFunction(()=>{let x=document.activeElement;while(x?.shadowRoot)x=x.shadowRoot.activeElement;return x?.value==='9.75'});assert.deepEqual(await bookings(),[]);assert.deepEqual(await prices.evaluateAll(x=>x.map(i=>i.value)),['0.85','9.75','9.85','1.99','1.56']);
+  await noOverflow(page);if(process.env.LOOK){await page.screenshot({path:process.env.LOOK+'receipt-'+lang+'.png'})}
+  await gap.scrollIntoViewIfNeeded();await shoot(page,lang+'-receipt-prices');
+  const fixes=main.locator('.hp-receipt-fix:visible');assert.equal(await fixes.count(),2);await fixes.first().click();assert.equal(await gap.isVisible(),true,'one tap changes one price');await main.locator('.hp-receipt-fix:visible').click();assert.equal(await gap.isVisible(),false);
+  // Two quick taps are one purchase.
+  await confirm.evaluate(b=>{b.click();b.click()});await page.waitForFunction(()=>window.sent.some(x=>x.op==='checkout'));await page.waitForTimeout(350);
+  let done=await bookings();assert.equal(done.length,1);assert.deepEqual([done[0].cents,done[0].adjustment,done[0].date,done[0].lines.map(x=>x.cents),done[0].total_only],[600,0,'2026-12-05',[85,75,85,199,156],undefined]);
+  // Only the total: no item, no pantry. Closing the window books nothing at all.
+  await read();await main.locator('input[type=date]').first().fill('2026-12-05');await main.getByLabel(t('Auch als Vorräte einbuchen','Also add to pantry')).check();await gap.getByRole('button',{name:t(/Nur Gesamtbetrag · 6,00/,/Total Only · €6\.00/)}).click();await confirm.click();await page.waitForFunction(()=>window.sent.filter(x=>x.op==='checkout').length===2);
+  done=await bookings();assert.deepEqual([done[1].total_only,done[1].stock,done[1].cents,done[1].lines.length],[true,false,600,1]);await page.waitForTimeout(250);
+  await read();await main.getByRole('button',{name:t('Schließen','Close'),exact:true}).first().click();await main.waitFor({state:'detached'});assert.equal((await bookings()).length,2);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 demo: tick at once, three households, back to the same setup',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',t=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,lang);await page.evaluate(()=>{window.before=JSON.stringify(window.panel.data);window.panel.startDemo()});
+  const calls=await page.evaluate(()=>window.careCalls.length),row=page.locator('.demo-task').filter({has:page.locator('input:not(:checked)')}).first();
+  // The first open task is on the first screen of a phone and is ticked there, nothing moves under the finger.
+  const at=await row.boundingBox();assert.ok(at.y+at.height<844,'first task ends at '+(at.y+at.height));const key=await row.locator('input').getAttribute('data-demo-toggle');
+  const box=page.locator('[data-demo-toggle="'+key+'"]');await box.click();assert.equal(await box.isChecked(),true);assert.ok(Math.abs((await box.locator('xpath=ancestor::div[contains(@class,"demo-task")]').boundingBox()).y-at.y)<2);
+  await noOverflow(page);if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'demo-'+lang+'.png',fullPage:true});await shoot(page,lang+'-demo-home');
+  await page.getByRole('button',{name:t('Rückgängig','Undo')}).first().click();
+  for(const [home,pages] of [['family',['pets','trips','wall','tasks']],['flat',['kitty','polls','wall']],['single',['my-tasks','wall']]]){
+   await page.evaluate(()=>window.panel.demoClick('demo-page','dashboard'));await page.locator('.demo-homes [data-id="'+home+'"]').click();await page.locator('.demo-homes [data-id="'+home+'"][aria-pressed="true"]').waitFor();
+   for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});for(const k of ['dashboard',...pages]){await page.evaluate(k=>window.panel.demoClick('demo-page',k),k);await noOverflow(page);if(process.env.LOOK&&width!==320)await page.screenshot({path:process.env.LOOK+'demo-'+lang+'-'+home+'-'+k+'-'+width+'.png'})}}
+   await page.setViewportSize({width:390,height:844});
+  }
+  assert.equal(await page.evaluate(()=>window.careCalls.length),calls,'the demo asks nothing');await page.locator('[data-action="demo-exit"]').click();assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)===window.before),true);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+await test('0.93 discarding the profile brings the quiet hours back, also without a time field, and says what is missing',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await careHousehold(page,'de');await page.evaluate(()=>{const p=window.panel;p.startDemo();p.demoClick('demo-page','challenges')});
+  const box=page.locator('[data-progress-settings]'),start=box.locator('[data-progress-option="feedback_start"]'),end=box.locator('[data-progress-option="feedback_end"]');await box.locator('summary').first().click();
+  // Some browsers have no time field and treat it as text. That is where it stayed empty.
+  await box.evaluate(b=>b.querySelectorAll('[type=time]').forEach(x=>{x.type='text'}));await start.fill('21:15');await box.locator('[data-op="discard"]').click();assert.deepEqual([await start.inputValue(),await end.inputValue()],['22:00','07:00']);
+  await box.locator('summary').first().click();await start.fill('');await box.locator('[data-op="profile"]').click();
+  assert.match(await box.locator('[data-profile-message]').innerText(),/Bitte prüfe:\s+Ruhezeit ab/);assert.equal(await start.evaluate(x=>x.getRootNode().activeElement===x),true);
+  await start.fill('21:15');await box.locator('[data-op="profile"]').click();await page.waitForFunction(()=>window.panel.demoState.progressOptions?.feedback_start==='21:15');
+  await page.locator('[data-progress-settings] summary').first().click();await start.fill('20:00');await page.locator('[data-op="discard"]').click();assert.equal(await start.inputValue(),'21:15','the saved value, not the default');
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 setup: every household with nobody, one and several people from Home Assistant, saved once',async()=>{
+ const page=await browser.newPage({viewport:{width:320,height:568}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));
+ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=page.locator('.setup-foot .setup-next'),home=(k,v)=>k==='where'?page.locator('.setup-where [data-value='+v+']'):page.locator('.setup-home[data-household='+v+']');
+ const begin=async names=>{await page.evaluate(()=>{if(window.panel)window.panel.setupState=null;for(const k of Object.keys(localStorage))if(k.startsWith('alltagshub:setup-'))localStorage.removeItem(k)}).catch(()=>{});await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',home_type:'',guide_done:false}});await page.evaluate(names=>{const p=window.panel;p.hass={...p.hass,states:Object.fromEntries(names.map((name,i)=>['person.p'+i,{entity_id:'person.p'+i,state:'home',attributes:{friendly_name:name,...(i?{}:{user_id:p.hass.user.id})}}]))};
+  const ask=p.request.bind(p);p.request=async(kind,x)=>x?.preview?{rows:x.tasks.slice(0,2).map(y=>({name:y.name,person_name:x.people[0].name,date:'2027-01-12'})),share:x.people.map(y=>({name:y.name,minutes:40}))}:ask(kind,x);p.setupState=null;p.tab='setup';p.render()},names);await at('home')};
+ try{
+  // The first page of a small phone: the demo stands above the list and all four households fit on the screen.
+  await begin([]);const demo=await page.locator('.setup-demo-button').boundingBox();for(const id of ['single','couple','family','flat']){const b=await home('who',id).boundingBox();assert.ok(b.y>demo.y&&b.y+b.height<=568,id+' ends at '+(b.y+b.height));assert.ok(b.height>=44)}
+  if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'setup-'+lang+'-320.png'});assert.match(await page.locator('.setup-lead').innerText(),tr(/Wähle Wohnraum und Haushalt\. Danach geht es automatisch weiter\./,/Choose your home and your household/));
+  // One answer: the page says which one is missing and the focus is already there. Both orders work.
+  await home('where','house').click();assert.match(await page.locator('.setup-lead').innerText(),tr(/Wer wohnt dort\?/,/Who lives there\?/));assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement.dataset.household),'single');
+  await begin([]);await home('who','couple').click();assert.match(await page.locator('.setup-lead').innerText(),tr(/Wohnung oder Haus\?/,/An apartment or a house\?/));assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement.dataset.value),'apartment');await home('where','house').click();await at('people');
+  for(const [who,names] of [['single',[]],['single',['Alex']],['single',['Alex','Sam']],['couple',[]],['couple',['Alex']],['family',['Alex','Sam','Maximiliane-Charlotte von Hohenfels']],['flat',[]],['flat',['Alex']],['flat',['Alex','Alex','Robin']]]){
+   const label=who+' '+names.length;await begin(names);await home('where','apartment').click();await home('who',who).click();
+   if(!(who==='single'&&names.length)){
+    await at('people');assert.equal(await page.locator('.setup-lead').filter({hasText:tr('Nur ausgewählte Personen werden übernommen.','Only the people you select are added.')}).count(),names.length?1:0,label);
+    // A name that is only typed counts, without a tap on "Add".
+    if(!names.length)await page.locator('.setup-add input').fill('Kim');
+    if(names.length===3&&who==='flat')await page.locator('.setup-twice:visible input').nth(1).fill('Lexi');
+    await noOverflow(page);await next.click();
+   }
+   await at('life');await page.locator('.setup-skip').click();await at('overview');
+   const some=page.locator('[data-start=tasks]'),none=page.locator('[data-start=none]');assert.match(await some.innerText(),tr(/Mit \d+ Vorschlägen starten/,/Start with \d+ Suggested Tasks/));assert.equal(await some.getAttribute('aria-pressed'),'true');
+   const expected=who==='single'?['Kim','Alex','Alex'][names.length]:who==='flat'&&names.length===3?['Alex','Lexi','Robin']:names.length?names:['Kim'],list=[expected].flat();
+   await page.locator('.setup-first li').first().waitFor();if(list.length>1)assert.match(await page.locator('.setup-share').innerText(),new RegExp(tr('Erste Woche','First week')+': '+list[0]+' 40'));else assert.equal(await page.locator('.setup-share').isVisible(),false);await noOverflow(page);
+   if(process.env.LOOK&&label==='family 3'){await page.setViewportSize({width:390,height:844});await page.screenshot({path:process.env.LOOK+'setup-'+lang+'-end.png',fullPage:true});await page.setViewportSize({width:320,height:568})}
+   // A look at the demo leads back to this page with the same answers, and so does a pause. Nothing is saved by it.
+   await none.click();assert.equal(await page.locator('.setup-first').isVisible(),false);assert.equal(await page.locator('.setup-adjust').isVisible(),false);
+   await page.evaluate(()=>{const p=window.panel;p.setupKept=p.setupState;p.startDemo('flat');p.endDemo()});await at('overview');assert.equal(await none.getAttribute('aria-pressed'),'true',label);
+   await page.locator('.setup-later').click();await page.locator('.setup-resume button.active').click();await at('overview');assert.equal(await none.getAttribute('aria-pressed'),'true',label);assert.equal(await page.evaluate(()=>window.careCalls.some(x=>x.action==='configure')),false,label);
+   const empty=who!=='couple';if(!empty)await some.click();await next.click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='configure'));await page.waitForFunction(()=>window.panel.tab==='dashboard');
+   const sent=await page.evaluate(()=>window.careCalls.filter(x=>x.action==='configure'));assert.equal(sent.length,1,label);assert.deepEqual(sent[0].people.map(x=>x.name),list,label);assert.equal(sent[0].tasks.length>0,!empty,label);
+   // Opened again, what is saved is known and nothing is added a second time.
+   await page.evaluate(()=>{const p=window.panel,x=window.careCalls.filter(x=>x.action==='configure').at(-1);p.data={...p.data,people:x.people,tasks:x.tasks,preferences:{...p.data.preferences,...x.preferences}};p.setupState=null;p.tab='setup';p.render()});
+   const again=await page.evaluate(async()=>{const {setupPayload,setupState}=await import('/setup-ui.js'),p=window.panel;p.draft=null;const x=setupPayload(p,setupState(p),(a,b)=>p.shadowRoot.host.localName?b:b);return [x.people.length,x.tasks.length]});assert.deepEqual(again,[list.length,sent[0].tasks.length],label);
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+const pressKeys=async(page,...keys)=>{for(const c of keys)await page.locator([...c].length>1?`[data-key-do="${c}"]`:`[data-key="${c}"]`).click()};
+for(const lang of ['de','en'])await test(lang+' 0.93 wall display: writing with the keys of Alltagshub',async()=>{
+ const page=await browser.newPage({viewport:{width:800,height:480}}),tr=(a,b)=>lang==='de'?a:b;
+ try{
+  const wall=await householdWall(page,lang,{prefs:{wall_keyboard:'own'}}),open=wall.locator('[data-wall-write]'),say=page.locator('dialog.dictate textarea'),pad=page.locator('.wall-keys');
+  // The file with the keys comes only when a window needs it.
+  let loaded=0;page.on('request',r=>{if(r.url().includes('wall-keyboard'))loaded++});
+  await open.click();await pad.waitFor();assert.equal(loaded,1);assert.equal(await say.getAttribute('inputmode'),'none','the keyboard of the system stays away');
+  assert.equal(await page.locator('.wall-keys [data-key]').first().getAttribute('data-key'),'q');assert.equal(await page.locator('.wall-keys-line').first().locator('[data-key]').nth(5).getAttribute('data-key'),tr('z','y'));
+  await page.evaluate(()=>{window.seen=[];const n=window.panel.shadowRoot.querySelector('dialog.dictate textarea');for(const type of ['input','change'])n.addEventListener(type,e=>window.seen.push(type+(e.inputType?':'+e.inputType:'')))});
+  await pressKeys(page,'m','i','l',...tr(['c','h'],['k']));assert.equal(await say.inputValue(),tr('Milch','Milk'),'a capital letter at the start, small ones after it');
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:1024,height:640});await shoot(page,lang+'-wall-typing');await page.setViewportSize({width:800,height:480})}
+  // The cursor and a selection are respected, and the focus stays where it is.
+  await say.evaluate(n=>n.setSelectionRange(0,0));await pressKeys(page,'shift','a','space');assert.equal(await say.inputValue(),tr('A Milch','A Milk'));
+  await say.evaluate(n=>n.setSelectionRange(0,2));await pressKeys(page,'back');assert.equal(await say.inputValue(),tr('Milch','Milk'));
+  await say.evaluate(n=>n.setSelectionRange(n.value.length,n.value.length));await pressKeys(page,'signs','2','signs','back');assert.equal(await say.inputValue(),tr('Milch','Milk'));
+  if(lang==='de'){await pressKeys(page,'ö','ß','back','back');assert.equal(await say.inputValue(),'Milch')}
+  await page.keyboard.type('!');assert.equal(await say.inputValue(),tr('Milch!','Milk!'),'a connected keyboard keeps working');await pressKeys(page,'back');
+  assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement.tagName),'TEXTAREA');
+  // Holding the key down deletes on, letting go stops.
+  await say.fill('eins zwei');await page.evaluate(()=>{const n=window.panel.shadowRoot.querySelector('dialog.dictate textarea');n.setSelectionRange(9,9)});
+  const back=page.locator('[data-key-do=back]');await back.dispatchEvent('pointerdown',{button:0});await page.clock.runFor(700);await back.dispatchEvent('pointerup');const left=(await say.inputValue()).length;assert.ok(left<8&&left>0,String(left));await page.clock.runFor(500);assert.equal((await say.inputValue()).length,left);
+  // Every key is large enough, on the screen, and the field stands above the keys.
+  for(const [width,height] of [[800,480],[1024,600],[600,1024],[320,568]]){
+   await page.setViewportSize({width,height});await page.clock.runFor(50);
+   const seen=await page.evaluate(()=>{const root=window.panel.shadowRoot,pad=root.querySelector('.wall-keys'),box=pad.getBoundingClientRect(),keys=[...pad.querySelectorAll('button')].map(x=>x.getBoundingClientRect()),n=root.querySelector('dialog.dictate textarea').getBoundingClientRect();return {out:keys.filter(b=>b.left<-.5||b.right>innerWidth+.5||b.bottom>innerHeight+.5||b.height<43.9||b.width<20).length,above:n.top>=0&&n.bottom<=box.top,count:keys.length}});
+   assert.deepEqual([seen.out,seen.above],[0,true],width+'x'+height);assert.ok(seen.count>=30);
+  }
+  await page.setViewportSize({width:800,height:480});
+  await say.fill('');await pressKeys(page,'m','i','l',...tr(['c','h'],['k']));await page.evaluate(()=>{window.seen=[]});
+  await pressKeys(page,'close');assert.equal(await pad.count(),0);assert.deepEqual(await page.evaluate(()=>window.seen),[],'closing only puts the keys away');await say.click();await pad.waitFor();
+  await pressKeys(page,'space','back','done');assert.equal(await pad.count(),0);assert.deepEqual(await page.evaluate(()=>window.seen),['input:insertText','input:deleteContentBackward','change']);
+  await page.locator('[data-dictate-to=shopping]').click();assert.deepEqual(await page.locator('.dictate-items>li').allInnerTexts(),[tr('Milch','Milk')]);assert.equal(await pad.count(),0,'nothing to write here');
+  // An appointment: the title has the keys, day and time keep the fields of the browser.
+  await page.getByRole('button',{name:tr('Zurück','Back')}).click();await page.locator('[data-dictate-to=event]').click();await page.locator('.dictate-fields input').first().click();await pad.waitFor();await page.locator('.dictate-fields input[type=date]').focus();assert.equal(await pad.count(),0);assert.equal(await page.locator('.dictate-fields input[type=date]').getAttribute('inputmode'),null);
+  assert.equal(await page.evaluate(()=>JSON.stringify([{...localStorage},{...sessionStorage}]).includes('Mil')),false,'nothing that was typed is kept on the device');
+ }finally{await page.close()}
+});
+await test('0.93 wall display: what was typed is gone when the display locks, changes or is left alone',async()=>{
+ const page=await browser.newPage({viewport:{width:1024,height:600}});
+ try{
+  const wall=await householdWall(page,'de',{prefs:{wall_keyboard:'own',wall_profiles:[{id:'flur',name:'Flur',settings:{}}]}}),window_=page.locator('dialog.dictate'),write=async()=>{await wall.locator('[data-wall-write]').click();await page.locator('.wall-keys').waitFor();await pressKeys(page,'g','e','h');assert.equal(await window_.count(),1)};
+  await write();await page.clock.runFor(100000);await pressKeys(page,'e');await page.clock.runFor(100000);assert.equal(await window_.count(),1,'who still types keeps the window');await page.clock.runFor(30000);assert.equal(await window_.count(),0,'nobody there');
+  await wall.locator('[data-wall-write]').click();assert.equal(await page.locator('dialog.dictate textarea').inputValue(),'','it starts empty again');await page.keyboard.press('Escape');
+  await write();await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={privacy:'locked'}});await page.clock.runFor(6000);assert.equal(await window_.count(),0,'locked');assert.equal(await page.locator('[data-wall-write]').count(),0,'a locked display offers no way to write');
+  await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={kiosk:true};window.panel.render()});assert.equal(await page.locator('[data-wall-write]').count(),0);
+  await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={};window.panel.render()});
+  await write();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});assert.equal(await window_.count(),0,'the screen went away');
+ }finally{await page.close()}
+});
+await test('0.93 wall display: the keys never serve codes and passwords',async()=>{
+ const page=await browser.newPage({viewport:{width:800,height:480}});
+ try{
+  await householdWall(page,'de');
+  const seen=await page.evaluate(async()=>{
+   const p=window.panel,m=await import('/wall-keyboard.js'),box=document.createElement('dialog');box.innerHTML='<input class="a" type="text"><input class="b" type="password"><input class="c" autocomplete="one-time-code"><input class="d" data-no-keys><div class="wall-pin"><input class="e"></div><input class="f" type="number"><textarea class="g" readonly></textarea><input class="h" maxlength="3">';p.shadowRoot.append(box);box.showModal();
+   const off=m.attachKeys(p,(de,en)=>de,box),out={};for(const n of box.querySelectorAll('input,textarea')){n.focus();out[n.className]=[!!box.querySelector('.wall-keys'),n.getAttribute('inputmode')]}
+   const h=box.querySelector('.h');h.focus();for(const c of 'abcd')box.querySelector('[data-key="'+c+'"]').click();const value=h.value;off();const after=[...box.querySelectorAll('[inputmode]')].length,keys=box.querySelectorAll('.wall-keys').length;
+   const signs=[m.lastSign('ab',2),m.lastSign('a👨‍👩‍👧',9),m.lastSign('e\u0301',2),m.lastSign('',0)];box.remove();return {out,value,after,keys,signs}});
+  assert.deepEqual(seen.out,{a:[true,'none'],b:[false,null],c:[false,null],d:[false,null],e:[false,null],f:[false,null],g:[false,null],h:[true,'none']});
+  assert.equal(seen.value,'Abc','the length of the field counts');assert.deepEqual([seen.after,seen.keys],[0,0],'everything is given back');assert.deepEqual(seen.signs,[1,1,0,0]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 wall settings: the keyboard belongs to one display and can be tried out',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),tr=(a,b)=>lang==='de'?a:b;
+ try{
+  await openSettingsPanel(page,lang,{wall_profiles:[{id:'flur',name:'Flur',settings:{}}]});
+  const wall=await openGroup(page,'wall');await wallPages(wall,'flur');const row=page.locator('[data-wall-open="typing"]');assert.match(await row.innerText(),new RegExp(tr('Systemtastatur','System Keyboard')));await row.click();
+  await page.locator('[data-wall-set="keyboard-own"]').click();await page.locator('[data-wall-typing]').click();await page.locator('.wall-keys').waitFor();await pressKeys(page,'h','a');assert.equal(await page.locator('[data-wall-trial]').inputValue(),'Ha');
+  if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'try-'+lang+'.png'});
+  await page.getByRole('button',{name:tr('Schließen','Close'),exact:true}).click();assert.equal(await page.locator('dialog.dictate').count(),0);
+  if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+'typing-'+lang+'.png'});
+  assert.deepEqual(await page.evaluate(()=>{const d=window.panel.draft.preferences;return [d.wall_keyboard||'',d.wall_profiles[0].keyboard]}),['','own']);
+  await page.getByRole('button',{name:tr('Wie beim Standard','Same as Default')}).click();assert.equal(await page.locator('[data-wall-set="keyboard-system"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-wall-typing]').click();await page.locator('[data-wall-trial]').fill('x');assert.equal(await page.locator('.wall-keys').count(),0,'the system brings its own');
+ }finally{await page.close()}
+});
+await test('0.93 wall display: small and upright screens reach everything, today first',async()=>{
+ const page=await browser.newPage({viewport:{width:600,height:1024}});
+ try{
+  const row=(id,name,person)=>({id,name,person,minutes:10,done:false,date:'2026-12-28'}),wall=await householdWall(page,'de',{people:3,rows:['Küche aufräumen','Bad putzen','Wäsche aufhängen','Müll rausbringen','Blumen gießen'].map((n,i)=>row('r'+i,n,'abc'[i%3])),
+   events:[{calendar:'calendar.home',summary:'Zahnarzt',start:'2026-12-28T09:00:00+01:00',end:'2026-12-28T10:00:00+01:00'},{calendar:'calendar.home',summary:'Elternabend',start:'2026-12-28T19:00:00+01:00',end:'2026-12-28T20:30:00+01:00'}],time:'08:28:00',
+   data:{shopping:['Milch','Brot'].map((name,i)=>({id:'s'+i,name,done:false,category:'other'})),trips:{rows:[{id:'t',title:'Ostsee',start:'2027-01-10',end:'2027-01-17',people:['a'],items:[],yours:true,stays:[],legs:[],pays:[{id:'p',kind:'rest',name:'',cents:42000,due:'2026-12-28',paid:false}]}]}},prefs:{trips_enabled:true,wall_trips:true}});
+  const place=()=>page.evaluate(()=>{const r=window.panel.shadowRoot.querySelector('.wall'),y=q=>{const n=r.querySelector(q);return n&&n.getClientRects().length?n.getBoundingClientRect().top:null};return {event:y('.wall-side>[data-wall-widget=calendar]'),tasks:y('.wall-main'),rest:y('.wall-rest'),shop:y('.wall-card[data-wall-widget=shopping]')}});
+  for(const [width,height] of [[600,1024],[480,800],[320,568]]){
+   await page.setViewportSize({width,height});await page.clock.runFor(300);const at=await place();assert.ok(at.event<at.tasks&&at.tasks<at.rest&&at.rest<at.shop,width+' '+JSON.stringify(at));
+   const more=page.locator('[data-wall-further=page]');let turns=0;while(turns<12&&await more.evaluate(n=>!n.hidden&&(n.click(),true))){turns++;
+    // The page glides. The next tap comes when it stands still, like from a person.
+    for(let last=-1,now=0;last!==now;){last=await wall.evaluate(r=>r.scrollTop);await page.waitForTimeout(80);now=await wall.evaluate(r=>r.scrollTop)}await page.clock.runFor(700)}
+   assert.ok(turns>0&&turns<12,'the arrow leads to the end');const end=await wall.evaluate(r=>{const all=[...r.querySelectorAll('.wall-card,.wall-quiet-item')].filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().bottom),bar=r.querySelector('.wall-session').getBoundingClientRect().top;return [r.scrollHeight-r.clientHeight-r.scrollTop<13,Math.max(...all)<=bar+2]});assert.deepEqual(end,[true,true],width+'x'+height);await wall.evaluate(r=>{r.scrollTop=0});
+  }
+  for(const [width,height] of [[800,480],[1024,600]]){
+   await page.setViewportSize({width,height});await page.clock.runFor(300);const seen=await page.evaluate(()=>{const r=window.panel.shadowRoot.querySelector('.wall'),a=r.querySelector('.wall-main').getBoundingClientRect(),b=r.querySelector('.wall-side').getBoundingClientRect(),n=r.querySelector('.wall-side');return {beside:b.left>=a.right-2,rest:r.querySelector('.wall-rest').getClientRects().length,scrolls:n.scrollHeight>n.clientHeight+12,arrow:!r.querySelector('[data-wall-further=side]').hidden,wide:r.scrollWidth<=r.clientWidth+1}});
+   assert.deepEqual(seen,{beside:true,rest:0,scrolls:true,arrow:true,wide:true},width+'x'+height);
+  }
+  // A payment stands with the warnings and without an amount. Without a weather report there is no hole at the top.
+  assert.equal((await wall.locator('.wall-due').innerText()).replace(/\s+/g,' '),'Ostsee Zahlung heute fällig');assert.doesNotMatch(await wall.innerText(),/420/);
+  await page.evaluate(()=>{window.panel.data.preferences.wall_weather_entity='weather.gone';window.panel.render()});assert.equal(await wall.locator('.wall-head-weather').count(),0);assert.match(await wall.locator('.wall-quiet').innerText(),/Wetter gerade nicht verfügbar/);
+  await page.evaluate(()=>{window.panel.data.preferences.wall_weather=false;window.panel.render()});assert.doesNotMatch(await wall.innerText(),/Wetter/);
+  await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={privacy:'discreet'};window.panel.render()});assert.equal(await wall.locator('.wall-due').count(),0);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 search: trips, vehicles, pets and notes open right where they belong',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const trips=structuredClone(tripsExample[lang].trips),far={...structuredClone(trips.rows[0]),id:'far',title:tr('Sommer mit einem wirklich sehr langen Namen für die Hütte','Summer With a Really Very Long Name for the Cabin')};trips.rows.push(far);
+  const car=(id,name)=>({id,name,version:1,plate:'XY-Z 12',fuel:'petrol',unit:'l',fuelings:[],services:[],start_odometer:0,odometer:1000,average_per_100:null,average_price_cents:null,year_cost_cents:0,fueling_count:0,contract:null});
+  const pets=structuredClone(petsExample[lang].plain),second={...structuredClone(pets[0]),id:'second',name:'Bruno'};pets.push(second);
+  await lifeHousehold(page,lang,{data:{trips,pets,vehicles:[car('a','Alpha'),car('b','Beta')],board:{notes:[{id:'n1',kind:'rule',title:'Alpha',text:'',phone:'',mail:'',link:'',ssid:'',secret:false,pinned:false,everyone:true},{id:'n2',kind:'rule',title:tr('Ruhe ab 22 Uhr','Quiet From 10 pm'),text:'',phone:'',mail:'',link:'',ssid:'',secret:false,pinned:false,everyone:true}],meters:[]}},prefs:{vehicles_enabled:true,pets_enabled:true,board_enabled:true}});
+  await page.evaluate(({title})=>{const p=window.panel,was=p.request.bind(p);p.request=async(t,v)=>t==='search'?{groups:[['trips','far',title],['vehicles','b','Beta'],['pets','second','Bruno'],['board','n2','Note'],['meals','x','Never shown']].filter(([k])=>v.kind==='all'||v.kind===k).map(([kind,id,title])=>({kind,total:1,items:[{id,title,detail:'',date:''}]}))}:was(t,v)},{title:far.title});
+  const find=async kind=>{await route(page,'search');await page.locator('[data-global-search]').fill('al');await page.locator('.search-result').first().waitFor();return page.locator('.search-group').filter({has:page.getByRole('heading',{name:kind,exact:true})}).locator('.search-result')};
+  const names=de?['Reisen','Fahrzeuge','Haustiere','Pinnwand']:['Trips','Vehicles','Pets','Board'];
+  assert.equal(await (await find(names[0])).count(),1);await noOverflow(page);assert.deepEqual((await page.locator('[data-global-kind] option').allInnerTexts()).slice(-4),names);
+  await (await find(names[0])).click();await page.locator('.trips-view .trip-hero').waitFor();assert.ok((await page.locator('.trip-hero').innerText()).includes(far.title));await noOverflow(page);
+  await (await find(names[1])).click();await page.locator('.vehicle-card').waitFor();assert.equal(await page.locator('.vehicle-card h2').first().innerText(),'Beta');
+  await (await find(names[2])).click();await page.locator('.pet-switch').waitFor();assert.equal(await page.locator('[data-pet-pick=second]').getAttribute('aria-pressed'),'true');
+  await (await find(names[3])).click();await page.locator('[data-note=n2].search-hit').waitFor();
+  // Switched off means neither a choice nor a hit.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences={...p.data.preferences,trips_enabled:false,vehicles_enabled:false,pets_enabled:false,board_enabled:false}});await route(page,'search');await page.locator('[data-global-search]').fill('alp');await page.waitForTimeout(400);
+  assert.equal(await page.locator('.search-group').filter({hasText:/Beta|Bruno|Note/}).count(),0);assert.equal(await page.locator('[data-global-kind] option').filter({hasText:new RegExp(names.join('|'))}).count(),0);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.93 quiet pages: no zero twice, and a button says what it will do',async()=>{
+ const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true}),de=lang==='de',tr=(a,b)=>de?a:b;
+ try{
+  await careHousehold(page,lang,{data:{overdue:[],rows:[],household_reminders:[]}});await route(page,'notifications');const quiet=page.locator('.org-quiet');await quiet.waitFor();
+  assert.equal(await page.locator('.org-notification-filter').count(),0);assert.equal(await page.getByText(tr('Keine Einträge.','No items.')).count(),0);await noOverflow(page);await shoot(page,lang+'-quiet-notes');
+  await page.evaluate(()=>{const p=window.panel;p.data={...p.data,household_reminders:[{id:'r',version:1,title:'Paket abholen',date:'2020-12-08',time:'',note:'',repeat:'none',done:false}]};p.render()});
+  await page.locator('.org-reminder-row').waitFor();assert.equal(await quiet.count(),0);assert.equal(await page.locator('.organization-view h2').filter({hasText:tr('Kommende 30 Tage','Upcoming 30 Days')}).count(),0);assert.equal(await page.locator('[data-notification-kind] option').count(),2);
+  await page.evaluate(()=>{const p=window.panel;p.calendarTodayPreview=()=>({count:0,entries:[]});});await route(page,'dashboard');const head=page.locator('.experience-today-calendar h3');if(await head.count())assert.equal(await head.innerText(),tr('Termine','Appointments'));
+  // Confirming is a verb. What happened, and by whom, is said afterwards.
+  await petsHousehold(page,lang,{state:'plain'});await route(page,'pets');const food=page.locator('.pet-duty').filter({has:page.getByRole('button',{name:tr(/^Fütterung bestätigen/,/^Confirm Feeding/)})}).first();await food.waitFor();
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}await page.setViewportSize({width:390,height:844});await shoot(page,lang+'-quiet-pets');
+ }finally{await page.close()}
+});
+await test('0.93 child without tasks sees no empty quota',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await careHousehold(page,'de',{role:'child',data:{tasks:[],rows:[],overdue:[]}});await page.locator('.child-hero').waitFor();assert.doesNotMatch(await page.locator('main.child-dashboard').innerText(),/0 \/ 0/);await noOverflow(page);await shoot(page,'de-quiet-child');
+ }finally{await page.close()}
+});
+await test('0.93 turning the phone and changing the window leaves the trip where it was',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),view=page.locator('.trips-view');
+ try{
+  const trips=structuredClone(tripsExample.de.trips);trips.rows.push({...structuredClone(trips.rows[0]),id:'far',title:'Sommerurlaub mit Großeltern, Cousinen und einem sehr langen Namen'});
+  await lifeHousehold(page,'de',{data:{trips}});await page.evaluate(()=>{window.panel.tripOpen='far'});await route(page,'trips');await view.locator('.trip-hero').waitFor();
+  // The place after everything has settled: two equal readings in a row.
+  const place=async()=>{let last='';for(let i=0;i<40;i++){const now=await page.evaluate(()=>{const v=window.panel.shadowRoot,top=v.querySelector('.trips-view .pageintro'),hero=v.querySelector('.trip-hero');return JSON.stringify([Math.round(top.getBoundingClientRect().top+scrollY),Math.round(hero.getBoundingClientRect().top+scrollY),Math.round(hero.getBoundingClientRect().height)])});if(now===last)return JSON.parse(now);last=now;await page.waitForTimeout(80)}return JSON.parse(last)};
+  const start=await place();
+  for(const [width,height] of [[320,844],[390,844],[844,390],[390,844],[1280,900],[390,844],[320,568],[768,1024],[390,844]]){
+   await page.setViewportSize({width,height});const now=await place();await noOverflow(page);assert.ok((await view.locator('.trip-hero').innerText()).includes('Sommerurlaub'));
+   if(width===390)assert.deepEqual(now,start,width+'×'+height);
+  }
+  // Scrolled down it stays down.
+  await page.evaluate(()=>scrollTo(0,500));const at=await page.evaluate(()=>scrollY);assert.ok(at>100);await page.setViewportSize({width:320,height:844});await place();await page.setViewportSize({width:390,height:844});await place();assert.ok(await page.evaluate(()=>scrollY)>100);
+ }finally{await page.close()}
+});
+
+// 0.93: two people in the settings at the same time. What does not touch each other is kept, in both orders.
+for(const first of ['wall','calendar'])await test('0.93 settings: '+first+' saved first, the other one keeps it',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:900}});
+ try{
+  await openHost077(page,'en');
+  const seen=await page.evaluate(async first=>{
+   const p=window.panel;p.askDialog=async()=>true;let store=structuredClone(p.data);const was=p.hass.callWS;window.sent=[];
+   p.hass={...p.hass,callWS:async v=>{const type=v.type.split('/').pop();if(type==='get')return structuredClone(store);if(type!=='change')return was(v);const q=v.payload;window.sent.push(q.revision);if(q.revision!==store.revision)throw {code:'invalid_input',message:'Plan wurde geändert. Bitte neu laden.'};store={...store,people:q.people,tasks:q.tasks,preferences:q.preferences,rooms:q.rooms,revision:store.revision+1};return structuredClone(store)}};
+   const wall=x=>{x.preferences.wall_forecast=false},calendar=x=>{x.people[0].calendar={entity:'calendar.family',limit:3}},[theirs,mine]=first==='wall'?[wall,calendar]:[calendar,wall];
+   p.openSettings('edit-general');mine(p.draft);
+   // The other device saves while this one is still open, and somebody ticks a task.
+   theirs(store);store.revision+=2;
+   const ok=await p.mutate({action:'configure',...p.draft}),now=structuredClone(store);
+   // Both change the same thing: nothing is overwritten, the draft stays and the page asks.
+   p.openSettings('edit-general');p.draft.preferences.wall_forecast=true;p.draft.preferences.wall_tasks=false;store.preferences.wall_forecast=null;store.revision++;
+   const again=await p.mutate({action:'configure',...p.draft});
+   return {ok,sent:window.sent,wall:now.preferences.wall_forecast,calendar:now.people[0].calendar,again,conflict:p.conflict,draft:p.draft?.preferences.wall_tasks,kept:store.preferences.wall_forecast};
+  },first);
+  assert.equal(seen.ok,true);assert.equal(seen.wall,false);assert.deepEqual(seen.calendar,{entity:'calendar.family',limit:3});assert.equal(seen.sent.length,3);
+  assert.equal(seen.again,false);assert.equal(seen.conflict,true);assert.equal(seen.draft,false,'what was typed is still there');assert.equal(seen.kept,null);
+  await page.locator('[data-action="reload-draft"]').first().waitFor();assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// Loading the page again keeps the page, the week and the place. Opening it anew starts at the beginning.
+await test('0.93 meal plan: page, week and place stay after loading again',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:700}});
+ try{
+  const data={preferences:{...fixture.preferences,meals_enabled:true}};await openHost077(page,'en',{data});await page.evaluate(()=>{const p=window.panel;p.tab='meals';return p.load()});
+  await page.locator('[data-action="meal-next"]').first().click();await page.waitForFunction(()=>!window.panel.busy&&window.panel.mealWeek>window.panel.data.week);
+  const week=await page.evaluate(()=>window.panel.mealWeek);
+  // Another page and back.
+  await page.evaluate(()=>{const p=window.panel;p.tab='shopping';p.render()});await page.evaluate(()=>{const p=window.panel;p.tab='meals';return p.load()});assert.equal(await page.evaluate(()=>window.panel.mealWeek),week);
+  await page.locator('.meal-list .meal-day').last().scrollIntoViewIfNeeded();const where=()=>page.evaluate(()=>window.scrollY+(window.panel.shadowRoot.querySelector('main')?.scrollTop||0)),top=await where();assert.ok(top>100,'scrolled '+top);
+  const first=page.goto.bind(page);page.goto=()=>page.reload();await openHost077(page,'en',{data});
+  assert.deepEqual(await page.evaluate(()=>[window.panel.tab,window.panel.mealWeek]),['meals',week]);await page.waitForFunction(top=>Math.abs(window.scrollY+(window.panel.shadowRoot.querySelector('main')?.scrollTop||0)-top)<80,top);
+  page.goto=first;await openHost077(page,'en',{data});assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');
+  // Settings hold drafts and may be locked, they are not opened again.
+  await page.evaluate(()=>window.panel.openSettings('edit-general'));page.goto=()=>page.reload();await openHost077(page,'en',{data});assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.93 wall weather: gone, unavailable and switched off',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'en',{people:2}),asked=()=>page.evaluate(()=>window.calls.filter(v=>v.type==='call_service'&&v.domain==='weather').length);
+  await wall.locator('[data-wall-weather] .wall-weather-temp').waitFor();
+  const state=async change=>{await page.evaluate(change=>{const p=window.panel,s={...p.hass.states};if(change===null)delete s['weather.home'];else s['weather.home']={...s['weather.home'],state:change};p.hass={...p.hass,states:s};p.render()},change);await page.clock.runFor(1500)};
+  for(const change of ['unavailable',null]){await state(change);assert.equal(await page.locator('.wall-weather-temp').count(),0);const words=await page.locator('.wall').innerText();assert.equal(words.match(/Weather unavailable/gi)?.length,1,'said once: '+words.slice(0,200));assert.doesNotMatch(words,/undefined|NaN|weather\.home/)}
+  await page.evaluate(()=>window.useStates({}));await page.evaluate(()=>window.panel.render());await page.locator('.wall [data-wall-weather] .wall-weather-temp').waitFor();
+  // Off means off: no empty box and nobody is asked for a forecast.
+  await page.evaluate(()=>{const p=window.panel;p.data={...p.data,preferences:{...p.data.preferences,wall_weather:false}};p.render()});const before=await asked();
+  for(let i=0;i<6;i++){await page.clock.fastForward(1800e3);await page.clock.runFor(1100)}assert.equal(await page.locator('.wall [data-wall-weather]').count(),0);assert.doesNotMatch(await page.locator('.wall').innerText(),/weather/i);assert.equal(await asked(),before);assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.93 wall display: clock and weather are there once after 100 nights',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  await householdWall(page,'en',{people:2,prefs:{wall_idle:1}});
+  const count=()=>page.evaluate(()=>{const r=window.panel.shadowRoot,n=q=>r.querySelectorAll(q).length;return {wall:n('.wall'),clock:n('.wall-when'),weather:n('.wall [data-wall-weather]'),saver:n('.wall-saver'),nodes:r.querySelectorAll('*').length}});
+  const start=await count();assert.deepEqual([start.wall,start.clock,start.weather,start.saver],[1,1,1,0]);let most=0;
+  for(let i=0;i<100;i++){
+   await page.clock.fastForward(75000);await page.clock.runFor(1100);const asleep=await count();assert.equal(asleep.saver,1,'asleep '+i);
+   // Sometimes the network or the weather is gone while it sleeps.
+   if(i%10===3)await page.evaluate(()=>{const p=window.panel,s={...p.hass.states};s['weather.home']={...s['weather.home'],state:'unavailable'};p.hass={...p.hass,states:s}});
+   if(i%10===4)await page.evaluate(()=>window.useStates({}));
+   await page.locator('.wall-saver').dispatchEvent('pointerdown');const awake=await count();assert.deepEqual([awake.wall,awake.clock,awake.weather,awake.saver],[1,1,i%10===3?0:1,0],'awake '+i);most=Math.max(most,awake.nodes);
+  }
+  assert.ok(most<start.nodes*1.2,'nothing piles up: '+start.nodes+' to '+most);assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+
+// The display belongs to the home. A tablet that is set to another time zone shows the time and the day of the home.
+for(const [zone,at] of [['Pacific/Auckland','20:30'],['America/Los_Angeles','06:10']])await test('0.93 clock, date and week follow the home on a device in '+zone,async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800},timezoneId:zone});
+ try{
+  const wall=await householdWall(page,'en',{today:'2026-12-28',time:at+':00',prefs:{wall_night:true,wall_night_from:'22:00',wall_night_to:'06:00'}});
+  assert.equal(await wall.locator('.wall-clock').first().innerText(),at);assert.match(await wall.locator('.wall-date').first().innerText(),/Monday,? 28 December/);
+  await page.evaluate(()=>{const p=window.panel;p.wallMode=false;p.tab='dashboard';p.data={...p.data,week:'2026-12-28'};p.render()});
+  const strip=page.locator('.studio-week [aria-current="date"]');if(await strip.count())assert.match(await strip.first().innerText(),/Mon\s*28/i);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.93 long languages: keys keep their letter, the save button keeps its text, nothing stays English',async()=>{
+ const page=await browser.newPage({viewport:{width:800,height:480}}),other=async target=>page.evaluate(async target=>{window.panel.hass={...window.panel.hass,locale:{language:target}};const i=await import('/i18n.js');i.attachTranslator(window.panel.shadowRoot,await i.loadDictionary(target))},target);
+ try{
+  // "h" is also the short word for hours and is translated everywhere else.
+  const wall=await householdWall(page,'pl',{prefs:{wall_keyboard:'own'}});await wall.locator('[data-wall-write]').click();await page.locator('.wall-keys').waitFor();assert.equal(await page.locator('.wall-keys [data-key="h"]').innerText(),'H');
+  await page.setViewportSize({width:390,height:844});await openSettingsPanel(page,'fr',{wall_profiles:[{id:'flur',name:'Flur',settings:{}}]});await wallPages(await openGroup(page,'wall'),'flur');await page.locator('[data-wall-open="typing"]').click();await page.locator('[data-wall-set="keyboard-own"]').click();
+  const save=page.locator('[data-settings-savebar] button').filter({hasText:'Enregistrer'});await save.waitFor();assert.deepEqual(await page.locator('[data-settings-savebar] button').evaluateAll(all=>all.filter(b=>b.getClientRects().length&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)),[]);
+  await flatHousehold(page,'en',{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',home_type:'',guide_done:false}});await other('fr');await page.evaluate(()=>{const p=window.panel;p.setupState=null;p.tab='setup';p.render()});
+  await page.locator('.setup-where [data-value=house]').click();await page.locator('.setup-home[data-household=family]').click();await page.locator('.setup-add input').fill('Kim');await page.locator('.setup-foot .setup-next').click();await page.locator('.setup-skip').click();assert.match(await page.locator('[data-start=tasks]').innerText(),/Commencer avec \d+ tâches? proposées?/);
  }finally{await page.close()}
 });
 await browser.close();await new Promise(r=>server.close(r))}

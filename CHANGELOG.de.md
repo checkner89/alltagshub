@@ -2,6 +2,52 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.93.0-beta.1
+
+Abhaken geht schneller und darf ein bisschen Freude machen, Rezepte kennen ihre Jahreszeit, und in der Demo probierst du gleich drei Haushalte aus. Das Wanddisplay bringt eine eigene Tastatur mit, und euer Jahresrückblick erzählt mehr.
+
+### Neu
+
+- **Aufgaben:** Wähle, was beim Abhaken passiert: nichts, Konfetti oder ein Bild passend zur Jahreszeit, vom Schneekristall bis zur Rakete an Silvester. Am Anfang ist es aus, und jedes Gerät und jedes Wanddisplay hat seine eigene Auswahl.
+- **Rezepte und Essensplan:** Sag, in welchen Monaten ein Rezept Saison hat. Beim Planen und bei Vorschlägen stehen Gerichte vorn, die an diesem Tag Saison haben.
+- **Demo:** Schau dich in drei Beispielhaushalten um, mit Kind und Hund, in einer WG oder allein, und hake gleich auf der ersten Seite Aufgaben ab. Nichts davon landet in deinem Haushalt.
+- **Wanddisplay:** Erscheint auf deinem Display keine Tastatur, zum Beispiel auf einem Raspberry Pi, wähle unter Eingabe die Alltagshub-Tastatur.
+- **Benutzer & Geräte:** Bei jedem Gerät steht, wann es zuletzt benutzt wurde. Alte vergisst du von Hand, oder sie verschwinden 90 Tage nach dem Widerrufen von selbst.
+- **Reisen & Packlisten:** Fahren Hund oder Katze mit, stehen sie mit Bild und eigenen Sachen bei euch.
+- **Suche:** Sie findet jetzt auch Reisen, Fahrzeuge, Haustiere und Zettel an der Pinnwand.
+- **Jahresrückblick:** Neu sind eure Reisen, eure vollste Woche und die Gerichte, die ihr zur Saison gekocht habt. Lies das ganze Jahr als ruhige Liste und setz deinen Lieblingsmoment auf die Karte.
+
+### Verbessert
+
+- **Aufgaben:** Haken in langen Listen erscheinen schneller, und keine Zeile springt, während du tippst. Solange noch etwas gespeichert wird, sagt es ein kurzer Hinweis.
+- **Aufgaben:** Auf dem Handy braucht eine überfällige Aufgabe nur noch eine kurze Zeile. Alles andere steht im Drei-Punkte-Menü.
+- **Kalender:** Du kannst ihn sofort benutzen, auch wenn die Schulferien noch laden.
+- **Einrichtung:** Wohnraum und Haushalt stehen auf einer Seite, und es geht von selbst weiter. Am Ende wählst du, ob du mit Vorschlägen oder ohne Aufgaben startest.
+- **Wanddisplay:** Auf hochkant montierten und kleinen Bildschirmen erreichst du alles, und was heute zählt, steht vorn.
+- **Kassenbon:** Passen die Preise nicht zusammen, siehst du, welche Zeilen fraglich sind, und übernimmst einen Vorschlag mit einem Tipp. Mit Nur Gesamtbetrag kommt kein falscher Artikel in Vorräte und Preise.
+- **Kassenbon:** Bevor ein Foto an die KI geht, steht in der Zustimmung klar, wer es in der Zwischenzeit sehen kann.
+- **Reisen & Packlisten:** Bei Zahlungen siehst du deutlicher, was bezahlt, fällig und noch offen ist.
+- **Einstellungen:** Ändern zwei von euch gleichzeitig verschiedene Einstellungen, bleiben beide Änderungen erhalten.
+- **Alle Seiten:** Nach dem Neuladen bist du wieder auf derselben Seite und in derselben Woche. Viele Knöpfe sagen jetzt genau, was sie tun.
+- **Benutzer & Geräte:** Die Geräteliste sagt, ob sie noch lädt, wirklich leer ist oder die Verbindung fehlt.
+
+### Behoben
+
+- **Wanddisplay:** Uhr, Datum und Nachtansicht richten sich nach der Zeitzone eures Zuhauses, auch wenn das Tablet anders eingestellt ist.
+- **Startseite:** Auf Geräten in einer Zeitzone weit im Osten zeigte die Woche den falschen Tag.
+- **Essensplan:** Abgelaufene Vorräte zählen bei Vorschlägen nicht mehr als vorhanden.
+- **Punkte & Stufen:** Änderungen verwerfen bringt deine gespeicherten Ruhezeiten zurück, und bei einer leeren Uhrzeit steht dabei, welches Feld fehlt.
+- **Datensicherung:** Nach der Wiederherstellung sagt ein Hinweis, dass Erinnerungen und automatisches Auffüllen aus bleiben, bis du sie wieder einschaltest.
+- **Kinder- und Gastkonten:** Auch sie laden eine neue Version jetzt von selbst.
+- **Sprachen:** Der Knopf zum Speichern der Einstellungen zeigt auf Französisch den ganzen Text, und kleine Lücken in anderen Sprachen sind geschlossen.
+
+### Technisches
+
+- Vier Beispielhaushalte sind im Test durch ein ganzes Jahr gelaufen, mit Neustarts, Sicherungen, Schalttag und Zeitumstellung. Jeder Tag wurde geprüft.
+- Der fertige Download wird vor jeder Veröffentlichung auf Vollständigkeit geprüft.
+- Alltagshub nutzt andere Integrationen weiter nur über öffentliche Schnittstellen, und mehr Tests achten darauf.
+- Du kannst jederzeit zu 0.92.1 zurück. Neue Angaben, die es nicht kennt, bleiben dort ausgeblendet.
+
 ## 0.92.1
 
 Scanne deine Einkäufe, sieh euren ganzen Haushalt auf einem ruhigen Wanddisplay und plane eine Reise, die von selbst zeigt, was als Nächstes dran ist. Für Kalender und andere Apps nutzt Alltagshub jetzt nur noch die offiziellen Wege von Home Assistant.

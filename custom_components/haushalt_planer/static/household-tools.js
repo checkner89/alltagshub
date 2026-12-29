@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.1';
-import {basketPlan} from './basket.js?v=0.92.1';
-import {monthFirst} from './units.js?v=0.92.1';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.1';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.1';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.1';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.1';
+import {householdType} from './household-words.js?v=0.93.0-beta.1';
+import {basketPlan} from './basket.js?v=0.93.0-beta.1';
+import {monthFirst} from './units.js?v=0.93.0-beta.1';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.93.0-beta.1';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.93.0-beta.1';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.93.0-beta.1';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.93.0-beta.1';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -130,7 +130,15 @@ export function receiptSuspects(lines,adjustment,total){
  const exact=lines.map((x,i)=>({i,fits:x.cents+rest})).filter(x=>x.fits>0&&slip(lines[x.i].cents,x.fits));
  if(exact.length===1)return exact; // Several could be the one: then nothing is claimed.
  // Nothing on a receipt costs more than everything together, unless something was taken off.
- return lines.map((x,i)=>({i,fits:0,over:x.cents>total-Math.min(0,adjustment)})).filter(x=>x.over).map(({i,fits})=>({i,fits}));
+ const most=total-Math.min(0,adjustment),over=lines.map((x,i)=>({i,fits:0})).filter(x=>lines[x.i].cents>most);
+ // Two or three such prices: one digit each may explain the whole sum. Named only when there is exactly one way.
+ if(over.length>1&&over.length<4){
+  const others=cents=>{const s=String(cents),found=new Set();for(let i=0;i<s.length;i++){found.add(Number(s.slice(0,i)+s.slice(i+1)));for(let d=0;d<10;d++)found.add(Number(s.slice(0,i)+d+s.slice(i+1)))}return [...found].filter(x=>x>0&&x<=most&&x!==cents)};
+  const wanted=over.reduce((sum,x)=>sum+lines[x.i].cents,rest),ways=[];
+  const walk=(n,left,picked)=>{if(ways.length>1||left<0)return;if(n===over.length){if(!left)ways.push(picked);return}for(const x of others(lines[over[n].i].cents))walk(n+1,left-x,[...picked,x])};
+  walk(0,wanted,[]);if(ways.length===1)return over.map((x,n)=>({i:x.i,fits:ways[0][n]}));
+ }
+ return over;
 }
 /** So far off that single corrections are not worth it: more than a fifth of the total, and at least two units. */
 export const receiptFarOff=(rest,total)=>Math.abs(rest)>Math.max(200,total*.2);
@@ -229,7 +237,7 @@ export function eanImage(image,doc){
 }
 
 // The scanner is only fetched when somebody wants to scan.
-const openScan=(p,t,goal)=>import('./product-scan.js?v=0.92.1').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
+const openScan=(p,t,goal)=>import('./product-scan.js?v=0.93.0-beta.1').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
 const CODE_ICON='<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>';
 /** Next to the search, in the form for something new, and on an empty page. */
 function scanButtons(p,t,main){
@@ -327,7 +335,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const draft=node(receipt,'div');draft.className='hp-draft';
   const provider=prefs.ai_text_entity;
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
-  if(ai)node(receipt,'small',t('Bis die KI fertig ist, liegt das Foto kurz im gemeinsamen Medienordner von Home Assistant. Danach wird es gelöscht.','Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.'));
+  if(ai)node(receipt,'small',t('Während der Verarbeitung können Personen mit Zugriff auf lokale Medien das Bonfoto sehen. Es liegt so lange im gemeinsamen Medienordner von Home Assistant und wird danach gelöscht.','While it is being read, people with access to local media can see the receipt photo. It is in the shared media folder of Home Assistant for that time and is deleted afterwards.'));
   // Separate pieces, so that every language can translate each of them.
   const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
     ...(count&&gap?[' ',t('Differenz zum Bonbetrag:','Difference to the receipt total:'),' '+money(Math.abs(gap))]:[])];
@@ -376,11 +384,12 @@ function openTools(panel,t,area,title,lang,initial=0){
    const refresh=()=>lines.forEach(x=>x.match());store.onchange=market.onchange=refresh;
    // One short line per item, so that a long receipt stays easy to check. Tapping it opens the details.
    function add(item={},open=!item.name){
-    const row=node(items,'article'),fold=node(row,'details',null,'hp-receipt-item'),head=node(fold,'summary'),label=node(head,'span',null,'hp-receipt-name'),more=node(label,'small'),sum=node(head,'span',null,'hp-receipt-price'),
+    const row=node(items,'article'),fold=node(row,'details',null,'hp-receipt-item'),head=node(fold,'summary'),label=node(head,'span',null,'hp-receipt-name'),more=node(label,'small'),
      name=field(fold,t('Artikel','Item'),'text',item.name||''),line=bar(fold),
      qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
      unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
-     cost=number(line,priced(t('Preis (€)','Price (€)')),item.cents?price(item.cents):'',.01,'.01');
+     // The price stands in the row itself, so that a wrong one is corrected without opening anything.
+     cost=number(row,priced(t('Preis (€)','Price (€)')),item.cents?price(item.cents):'',.01,'.01');cost.closest('label').classList.add('hp-receipt-cost');cost.inputMode='decimal';cost.placeholder=(0).toLocaleString(lang==='de'?'de-DE':'en-GB',{minimumFractionDigits:2});
     line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
     const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
     const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
@@ -407,33 +416,36 @@ function openTools(panel,t,area,title,lang,initial=0){
      if(code()){part(t('Nr.','No.'));more.append(' ');node(more,'span',code()).dataset.noI18n=''}
      if(linked&&normalized(linked)!==normalized(title))part(linked,true);
      if(whose&&pool?.on()&&whose.value){part(t('nur für','just for'));more.append(' ');node(more,'span',whose.selectedOptions[0].textContent).dataset.noI18n=''}
-     const amount=Number(cost.value);sum.textContent=amount?money(Math.round(amount*100)):t('Preis fehlt','Price missing');row.classList.toggle('hp-incomplete',!title||!amount);
+     row.classList.toggle('hp-incomplete',!title||!Number(cost.value));
     }
     name.onchange=article.onchange=match;row.addEventListener('input',show);row.addEventListener('change',show);match();fold.open=open;
     // Says what is wrong with this item and opens it at the right field.
     const problem=()=>{
      const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
-     if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
+     if(box){if(box!==cost)fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
     };
     const mark=node(label,'em',null,'hp-receipt-doubt');mark.hidden=true;
-    const doubt=x=>{label.append(mark);mark.hidden=!x;row.classList.toggle('hp-doubtful',!!x);if(x){mark.replaceChildren(node(mark,'span',x.fits?t('Bitte prüfen, vielleicht','Please check, maybe'):t('Preis bitte prüfen','Please check the price')));if(x.fits)mark.append(' '+money(x.fits))}};
-    lines.push({row,match,problem,show,whose,doubt,edit:()=>{fold.open=true;cost.focus();cost.select?.()},read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    // A guess at a digit is only ever a guess: it takes a tap, each one for itself.
+    const fix=button(row,'',()=>{cost.value=price(Number(fix.dataset.cents));show();calculate();cost.focus()});fix.className='hp-receipt-fix';fix.hidden=true;
+    const doubt=x=>{label.append(mark);mark.hidden=!x;row.classList.toggle('hp-doubtful',!!x);fix.hidden=!x?.fits;if(x){mark.replaceChildren(node(mark,'span',x.fits?t('Bitte prüfen, vielleicht','Please check, maybe'):t('Preis bitte prüfen','Please check the price')));if(x.fits){mark.append(' '+money(x.fits));fix.dataset.cents=x.fits;fix.textContent=t('Übernehmen','Apply');fix.setAttribute('aria-label',t('Übernehmen','Apply')+' · '+money(x.fits)+' · '+name.value)}}};
+    lines.push({row,match,problem,show,whose,doubt,edit:()=>{cost.focus();cost.select?.()},doubtful:()=>!mark.hidden,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
     button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
     return name;
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
-   const extra=button(draft,t('Artikel ergänzen','Add Item'),()=>{const n=add();pool?.sync();n.focus()});
+   let plain=false;
+   const extra=button(draft,t('Artikel ergänzen','Add Item'),()=>{plain=false;const n=add();pool?.sync();n.focus()});
    const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.adjustment||0),-100000,'.01'),
     total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
    // What does not add up is never balanced on its own: either a price is wrong, or somebody takes over the rest on purpose.
    const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),farText=node(open,'p',t('Viele Preise wurden wohl falsch gelesen. „Nur Gesamtbetrag“ stimmt auf jeden Fall.','Many prices were probably misread. "Total Only" is right in any case.')),choices=node(open,'div',null,'hp-receipt-choices');farText.hidden=true;
-   // The item that most likely has a wrong price: the most expensive one when the items are too much, otherwise the cheapest.
+   // The first item with a doubtful price. Without one the most likely: the most expensive one when the items are too much, otherwise the cheapest.
    const correct=button(choices,t('Preise korrigieren','Correct the Prices'),()=>{
-    const there=lines.filter(l=>l.row.isConnected),cost=l=>Number(l.read().cents)||0,too=missing()<0,row=there.reduce((a,b)=>!a||(too?cost(b)>cost(a):cost(b)<cost(a))?b:a,null);
+    const there=lines.filter(l=>l.row.isConnected),cost=l=>Number(l.read().cents)||0,too=missing()<0,row=there.find(l=>l.doubtful())||there.reduce((a,b)=>!a||(too?cost(b)>cost(a):cost(b)<cost(a))?b:a,null);
     if(row)row.edit();else extra.click();
    });
-   const only=button(choices,t('Nur Gesamtbetrag','Total Only'),()=>{
-    const amount=total.value,l=(lines.forEach(x=>x.row.remove()),lines.length=0,adjust.value=price(0),add({name:t('Einkauf','Groceries'),quantity:1,unit:'piece',cents:cents(amount)}));alone();pool?.sync();calculate();l.closest('details')?.querySelector('summary')?.focus();
+   const only=button(choices,'',()=>{
+    plain=true;const amount=total.value,l=(lines.forEach(x=>x.row.remove()),lines.length=0,adjust.value=price(0),add({name:t('Einkauf','Groceries'),quantity:1,unit:'piece',cents:cents(amount)}));alone();pool?.sync();calculate();l.closest('details')?.querySelector('summary')?.focus();
    });
    button(open,t('Rest als Korrektur übernehmen','Apply the Rest as Adjustment'),()=>{adjust.value=price(cents(adjust.value)+missing());calculate();adjust.focus()});
    open.setAttribute('role','status');open.hidden=true;
@@ -445,7 +457,8 @@ function openTools(panel,t,area,title,lang,initial=0){
     let doubts=[];try{doubts=rest?receiptSuspects(read(),cents(adjust.value),cents(total.value)):[]}catch{}there.forEach((l,i)=>l.doubt(doubts.find(x=>x.i===i)));
     // When much was misread, the total alone is the safe way and stands first.
     only.classList.toggle('active',!!far);if(far)choices.prepend(only);else choices.append(only);farText.hidden=!far;
-    if(rest){openText.replaceChildren();[[t('Artikel','Items'),cents(total.value)-rest],[t('Bon','Receipt'),cents(total.value)],[t('Differenz','Difference'),Math.abs(rest)]].forEach(([name,sum],i)=>{if(i)openText.append(' · ');const part=node(openText,'span');node(part,'span',name);part.append(' '+money(sum))})}
+    only.textContent=t('Nur Gesamtbetrag','Total Only')+' · '+(rest?money(cents(total.value)):'');
+    if(rest){openText.replaceChildren();[[t('Bon','Receipt'),cents(total.value)],[t('Artikel','Items'),cents(total.value)-rest],[rest<0?t('zu viel','too much'):t('fehlen','missing'),Math.abs(rest)]].forEach(([name,sum],i)=>{if(i)openText.append(' · ');const part=node(openText,'span');if(i<2){node(part,'span',name);part.append(' '+money(sum))}else{part.append(money(sum)+' ');node(part,'span',name)}})}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
@@ -476,9 +489,9 @@ function openTools(panel,t,area,title,lang,initial=0){
     if(!(Number(total.value)>0))at(total,t('Bitte den Bonbetrag eintragen.','Please enter the receipt total.'));
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
     if(!rows.length)fail(t('Bitte mindestens einen Artikel eintragen.','Please enter at least one item.'));
-    if(rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)at(correct,t('Die Artikel passen noch nicht zum Bonbetrag. Korrigiere die Preise oder übernimm nur den Gesamtbetrag.','The items do not match the receipt total yet. Correct the prices or take the total only.'));
+    if(rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)at({isConnected:true,focus:()=>correct.click()},t('Die Artikel passen noch nicht zum Bonbetrag. Korrigiere die Preise oder übernimm nur den Gesamtbetrag.','The items do not match the receipt total yet. Correct the prices or take the total only.'));
     const target=account?.value,split=pool?.read();if(split&&!split.people.length&&split.lines.some(x=>!x))fail(t('Bitte wählen, wer sich den Rest teilt.','Please choose who shares the rest.'));
-    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),...(split?{kitty:split}:{}),confirmed:true});
+    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),...(plain&&rows.length===1?{total_only:true,stock:false}:{}),...(split?{kitty:split}:{}),confirmed:true});
     changed=true;
     let message=split?t('Einkauf gespeichert und in die Kasse eingetragen.','Purchase saved and added to the kitty.'):t('Einkauf gespeichert.','Purchase saved.');
     if(target){

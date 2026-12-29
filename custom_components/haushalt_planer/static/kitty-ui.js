@@ -1,10 +1,10 @@
 // The shared kitty: "I paid 24 € for everyone" in a few taps, who owes whom, all entries by month and what comes
 // back every month. All sums come from the server. It only sends them to adults of the household.
-import {el,button} from './wall-widgets.js?v=0.92.1';
-import {displayDate,displayMonth} from './design-system.js?v=0.92.1';
-import {fields,fold,foot,hint,more,problem,row,section} from './page-kit.js?v=0.92.1';
-import {balanceText,flatSend,label,money,own,personName,plus} from './flat-cards.js?v=0.92.1';
-import {admin,ask,copyButton,face,flatPage,me,menu,moneyLabel,personOptions,readMoney,removeButton,typedMoney} from './flat-parts.js?v=0.92.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
+import {displayDate,displayMonth} from './design-system.js?v=0.93.0-beta.1';
+import {fields,fold,foot,hint,more,problem,row,section} from './page-kit.js?v=0.93.0-beta.1';
+import {balanceText,flatSend,label,money,own,personName,plus} from './flat-cards.js?v=0.93.0-beta.1';
+import {admin,ask,copyButton,face,flatPage,me,menu,moneyLabel,personOptions,readMoney,removeButton,typedMoney} from './flat-parts.js?v=0.93.0-beta.1';
 
 export const KITTY_KINDS=[['food','Lebensmittel','Groceries'],['household','Haushalt','Household'],['rent','Miete','Rent'],['energy','Strom und Heizung','Energy'],['internet','Internet und Telefon','Internet and phone'],['fun','Freizeit','Leisure'],['travel','Unterwegs','Travel'],['other','Sonstiges','Other']];
 const EVERY=[['week','Jede Woche','Every week'],['month','Jeden Monat','Every month'],['quarter','Alle drei Monate','Every three months'],['half','Alle sechs Monate','Every six months'],['year','Jedes Jahr','Every year']];
@@ -79,7 +79,7 @@ function overview(c,view){
  // What concerns this person comes first.
  const near=x=>x.from===mine||x.to===mine?0:1;for(const x of [...k.transfers].sort((a,b)=>near(a)-near(b))){
   const own1=x.from===mine,own2=x.to===mine,who=el(p,'span',null,'flat-pair');who.append(face(p,x.from),own(el(p,'strong',own1?t('Du','You'):personName(p,x.from))),el(p,'span','→','flat-arrow'),face(p,x.to),own(el(p,'strong',own2?t('dich','you'):personName(p,x.to))));label(who,(own1?t('Du','You'):personName(p,x.from))+' '+t('an','to')+' '+(own2?t('dich','you'):personName(p,x.to))+': '+money(p,x.cents));who.setAttribute('role','img');
-  const done=own1||own2||admin(p)?button(p,own2?t('Erhalten','Received'):t('Bezahlt','Paid'),()=>c.show('settle',{from:x.from,to:x.to,amount:typedMoney(p,x.cents),date:p.data.today}),own1?'active':''):null;if(done)done.dataset.kittyPaid=x.from+'|'+x.to;
+  const done=own1||own2||admin(p)?button(p,own2?t('Eingang bestätigen','Confirm Receipt'):t('Als bezahlt markieren','Mark as Paid'),()=>c.show('settle',{from:x.from,to:x.to,amount:typedMoney(p,x.cents),date:p.data.today}),own1?'active':''):null;if(done)done.dataset.kittyPaid=x.from+'|'+x.to;
   const line=row(p,[who],[own(el(p,'span',money(p,x.cents),'flat-money')),done]);line.classList.add('flat-owe');const pay=own1&&k.pay[x.to];
   if(pay){const extra=el(p,'div',null,'flat-pay');extra.append(own(el(p,'span',pay)),copyButton(p,t,pay));line.append(extra)}box.append(line);
  }

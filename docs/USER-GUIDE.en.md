@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.93.0-beta.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -24,7 +24,7 @@ For an event-only task select frost (low), heat (high), storm (gusts) or heavy r
 
 **Barcodes.** After confirmation Open Food Facts receives the code. Redirects are limited to Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. If no match is found enter the name and save.
 
-**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. Until the AI is done, 45 seconds at most, it is also in the shared media folder of Home Assistant. It has a random name there that the media browser does not show, and it is deleted afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
+**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. While it is being read, people with access to local media can see the receipt photo: until the AI is done, 45 seconds at most, it is in the shared media folder of Home Assistant. It has a random name there that the media browser does not show, and it is deleted afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
 
 **Recalls.** Enable lebensmittelwarnung.de and optionally select a German federal state. Official RSS reads are at least six hours apart, including after filter changes. Only the filter is sent. Possible matches cannot guarantee safety. Open the notice and verify batch and expiry. Dismissal is browser specific. For push select an adult linked to an HA account with reminders enabled. Notifications use their reminder time outside quiet hours.
 
@@ -91,6 +91,8 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 - **Why me?** The three-dot menu of a task says why it went to this person, for example a fixed responsibility, taking turns, working from home or the least to do this week, with the minutes behind it.
 - **Usually Takes a Different Time:** If you often record the real time of a task and it differs clearly, Alltagshub suggests the usual duration to administrators under **All Tasks**. **Use It** changes it, **Keep It** hides the suggestion. Nothing changes on its own.
 - **Tick off without a connection:** A tick on a task shows at once, even in the basement or on the road. Alltagshub sends it as soon as Home Assistant can be reached again, with the time you tapped. If somebody else has changed the task in the meantime, their version stays and you get a note. Tasks with an approval or a photo still need a connection.
+- **Ticks are saved in the background:** If you tick off several things quickly, every row keeps its place. While something is still on its way, the top says for example **2 changes are being saved**.
+- **Overdue on the phone:** An overdue task takes one short row with the tick, the name and how long it has been open. Everything else is behind **⋯**.
 - **Ask to Swap:** In the three-dot menu of a task you ask somebody else to swap or simply to take it over. They get a message and answer under **Tasks**. The plan only changes once they agree. You can ask everybody who has an account of their own.
 - **Full Week:** If this week or the next one gets too full, you see it under **Tasks**, with the fullest day. Your weekly budget is the measure. Without a budget Alltagshub compares with your last weeks as soon as it knows three of them. On Sundays the note about next week is part of your daily message, too. **Got It** hides it.
 
@@ -233,7 +235,7 @@ In **Settings → General → Design & Colours on This Device** or **Device Sett
    - **What should Alltagshub help with?** Shopping, the meal plan, the pantry, finances and whatever fits you. A few suggestions are already selected.
    - **A Few Quick Details** only appears when it fits: who goes to school or studies, who works from home and when, what Alltagshub should remind you of around the house, and what you share. Tap what you already know.
    - **Calendars & holidays:** the region for school breaks and public holidays and the HA calendars you want to see. **Whose calendar is whose?** gives every person their own.
-   - **The overview** shows what will be switched on and which first tasks are already shared out. **Change Areas** and **Adjust the Tasks** open the full lists.
+   - **The overview** shows what will be switched on and which first tasks are already shared out. You have the choice: start with the suggestions or without any tasks. **Change Areas** and **Adjust the Tasks** open the full lists.
 
    Nothing is saved before **Done, Start Now**. **Go to the Summary** takes you straight to the overview with the suggestions. **Pause the Setup** closes the assistant. Your answers stay on this device for 60 days, only for your account. The start page then shows **Setup Paused**: **Continue Setup** takes you back to the same place, **Discard** starts again. If the connection drops while saving, **Save Now** carries on right there, and nothing is added twice. **Try the Demo First** opens the sample household. Restart it under **Settings → Setup & Demo → Open start guide**. It then only adds areas and creates nothing twice.
 
@@ -243,7 +245,9 @@ In **Settings → General → Design & Colours on This Device** or **Device Sett
 
 5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
-Setup requires HA administrator rights. All settings live in the Alltagshub panel; **Configure** on the integration in HA settings links straight there. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & Demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
+Setup requires HA administrator rights. All settings live in the Alltagshub panel; **Configure** on the integration in HA settings links straight there. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & Demo**. You choose between three sample households: **Child and Dog**, **Shared Flat** and **Living Alone**. Tick off tasks right on the first page. With child and dog you confirm a feeding, the shared flat shows the kitty and a poll, and every household shows what it looks like on the wall display. **Demo · Changes Stay Here** stands at the top: none of it ends up in your household. **Reset** starts again, **Leave** takes you back to where you were, even in the middle of the setup.
+
+![Demo with child and dog](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-demo-home.png)
 
 ### Testing Pre-Releases
 
@@ -352,7 +356,7 @@ On phones, **More** opens a grouped, scrolling list with a fixed heading. Close 
 
 ![New phone navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-navigation-mobile.png)
 
-On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules, also inventory (name, brand, model, serial number), and briefly highlights the opened result; private data is not projected into shared results.
+On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules, also inventory (name, brand, model, serial number), trips, vehicles, pets and the board, and briefly highlights the opened result; private data is not projected into shared results.
 
 The dashboard shows selected tiles for the day and household organization. Adjust your personal dashboard configuration and open detailed views from the relevant tiles.
 
@@ -517,7 +521,7 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 
 Open **Shopping → Receipts, scanner and prices**. Choose a local list. The estimate covers open items with matching names and compatible units. Missing prices are counted separately. The comparison uses the list assigned to each store and the latest confirmed receipts. Stores sharing a list may show the same catalogue prices. Catalogue estimates round up to whole packs. Receipt prices are proportional to purchased quantities.
 
-In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. If a single other digit makes the sum right, that item says **Please check, maybe €2.49**. Nothing is changed by itself. **Correct the Prices** takes you to the item that stands out most, **Total Only** records the purchase as one line. If the difference is very large, **Total Only** stands first. That one line does not go into the pantry. Only if all prices are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
+In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Change the price right in the row. Tap the item to change its name, amount, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, it says for example **Receipt €6.00 · Items €24.00 · €18.00 too much**. It is only saved once the sum is right. Check the prices first, because usually one of them was misread. If a single other digit makes the sum right, that item says **Please check, maybe €2.49**. This also works when two or three prices have one wrong digit each. Nothing is changed by itself, you tap **Apply** for every item. **Correct the Prices** takes you to the first doubtful price. **Total Only** counts the purchase for your budget and creates no item, so neither the pantry nor the price statistics change. If the difference is very large, **Total Only** stands first. Only if all prices are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
 **Scan a barcode:** Tap **Scan → Scan Barcode** above the list and hold the barcode in front of the camera. Alltagshub recognises it by itself and fills in name, amount and category. At most you change the number of packs, then tap **Add to List**. The next product follows right away until you tap **Done**. It works the same way for the [pantry](#scanning-supplies).
 
@@ -706,6 +710,8 @@ In recipe details, **Open Meal Plan** returns to meal planning when no editor or
 Recipe details make better use of existing recipe images and emphasize cooking mode, ingredients and scaling. Recipes without pictures remain fully usable without an empty placeholder.
 
 ### Recipe Library
+
+**Recipes with a season:** When you edit a recipe, choose **All Year** or **Certain Months** under **Time of Year**, for example May and June for asparagus. When you plan meals or ask for suggestions, dishes that are in season on that day come first and say **In Season Now**. You can still choose all the others.
 
 **No recipe yet?** Then the page only shows how to begin: write down a recipe of your own, import a collection or start with a template. Search, filters and cooking statistics come with the first recipe.
 
@@ -1156,7 +1162,7 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 **Plan a Trip:** Tap **+ Trip**. A name or place, the days and who comes along are enough. Everything else can wait: accommodation, kind of trip and weather, packing list and reminder only open if you want to fill them in now. **What Happens at Home** shows before you save what changes: whoever is away gets no tasks, is not counted for meals, and days working from home are left out.
 
-Alltagshub turns your entries into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog, insect repellent only in the warm season. If you change the kind of trip or the weather later, **Adjust the List** brings the list up to date. Without **Suggest things that fit** you start with an empty list.
+Alltagshub turns your entries into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog, insect repellent only in the warm season. If a dog or cat comes along, they stand with you, with their picture and their own things on the list. If you change the kind of trip or the weather later, **Adjust the List** brings the list up to date. Without **Suggest things that fit** you start with an empty list.
 
 ![Trip with a packing list for every person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trips.png)
 
@@ -1413,7 +1419,7 @@ Alltagshub needs at least one name for the next step. If it is missing, the fiel
 
 ### Kitty: Who Owes Whom
 
-Open **Kitty**. One sentence at the top tells you where you stand, for example "You get €4.47". Below it are the payments that are still missing. Alltagshub sets everything off against each other, so that you need as few payments as possible. Once money has changed hands, tap **Paid** or **Received**. Alltagshub transfers nothing, it only remembers that somebody has paid.
+Open **Kitty**. One sentence at the top tells you where you stand, for example "You get €4.47". Below it are the payments that are still missing. Alltagshub sets everything off against each other, so that you need as few payments as possible. Once money has changed hands, tap **Mark as Paid** or, if you received it, **Confirm Receipt**. Alltagshub transfers nothing, it only remembers that somebody has paid.
 
 ![Shared kitty with open amounts](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-kitty.png)
 
@@ -1706,6 +1712,12 @@ For a photo, choose **Own Picture** and upload it. **Soften picture** makes it c
 
 **Appearance:** For every display, configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras.
 
+**Typing without a keyboard:** If no keyboard appears when you tap, for example on a Raspberry Pi, Alltagshub brings its own. Open the display, then **Typing**, and choose **Alltagshub Keyboard**. **Try Typing** shows at once whether it fits. On the display, tap the add button at the bottom and write for example "milk and bread" or "dentist tomorrow at 3 pm". Then choose shopping list, appointment or task. PINs and login details keep their own fields. If the display changes or locks, unfinished text is gone.
+
+![Writing on the wall display with the Alltagshub keyboard](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-typing.png)
+
+**Small and upright displays:** If not everything fits on the screen, what matters today stands first. The arrow at the bottom leads to the end step by step. Clock and date follow the time zone of Home Assistant, even if the tablet is set differently.
+
 **Child Lock:** Set a PIN of 4 to 8 digits under **For All Displays → Child Lock**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try Again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
 
 **Recommended account:** Give the tablet its own non-admin Home Assistant account. Under **Users & access**, role **Member** with “may change other people's tasks” lets everyone tick off their chores on the wall. Role **Kiosk** or **Display** shows the view without ticking off.
@@ -1765,6 +1777,8 @@ An unlocked HA administrator can enable “Pocket money & wishes” separately f
 With the family module enabled, explicitly shared goals and activities are available on Today and Family and in the enabled child dashboard. Administrators create goals with a target count, correct shared progress and plan activities with date and type. Only household participants receive this shared view; private profiles are not included. An optional saved public Komoot tour link can be stored for hikes and cycling tours. Only adults can explicitly open it; no automatic API synchronization, live location tracking, access tokens or external lookup. The shared plan also resides in the separate access store and is excluded from standard household backups. No automatic calendar booking.
 
 HA administrators open Settings → General → Access & Wall Display → Users & Devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
+
+**Forget old devices:** Under **Devices & Sessions** every device says when it was last used. **Approve** and **Revoke** change its access, **Forget** takes it off the list completely. Whoever still uses it registers it again. **Forget revoked devices by themselves after 90 days** keeps the list tidy on its own. Approved devices always stay. If all 2,000 places are taken, Alltagshub says so and names the way here.
 
 | Role | Access |
 | --- | --- |
@@ -2026,7 +2040,7 @@ System Diagnostics & History under Settings → Integrations → Help: connectio
 
 The Today overview uses the linked HA person or the accessible household when no person is linked. Quick actions open existing editors without automatically saving. Recipe categories filter the entire library; the cooking timer uses an absolute deadline, survives step changes, and stops when leaving cooking mode. Background notifications are not guaranteed. Family profile cards only show accessible profiles. The wall-tablet overview respects HA roles. Offline mode warns about potentially stale data and only queues local shopping additions and check-offs.
 
-Settings → General → Data & Security → Backup & Restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Household ZIP, ordinary JSON and CSV are unencrypted. Choose **Encrypted Backup** in an owned family or finance profile, enter a separate password of at least 12 characters twice and save the file. Encryption is local in a secure browser context (HTTPS), using AES-256-GCM and PBKDF2-SHA-256 (600,000 iterations); the password is not stored and cannot be recovered. To restore, choose the encrypted JSON file under **Import Private Backup**, enter the password and explicitly confirm import. Legacy unencrypted JSON files remain supported. This protects the exported file, not the Home Assistant database or CSV exports. Maximum 8 MiB decrypted JSON. Use native HA backups as well. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
+Settings → General → Data & Security → Backup & Restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Household ZIP, ordinary JSON and CSV are unencrypted. Choose **Encrypted Backup** in an owned family or finance profile, enter a separate password of at least 12 characters twice and save the file. Encryption is local in a secure browser context (HTTPS), using AES-256-GCM and PBKDF2-SHA-256 (600,000 iterations); the password is not stored and cannot be recovered. To restore, choose the encrypted JSON file under **Import Private Backup**, enter the password and explicitly confirm import. Legacy unencrypted JSON files remain supported. This protects the exported file, not the Home Assistant database or CSV exports. Maximum 8 MiB decrypted JSON. Use native HA backups as well. Restoration may change data; first export current data and create a native HA backup. After restoring, reminders and automatic restocking of the shopping list stay off. A note tells you so, and you switch them on again once everything is right.
 
 | Problem | Solution |
 | --- | --- |
@@ -2273,6 +2287,18 @@ On special days the start page greets you to match, for example with "Merry Chri
 
 To turn it off for the whole household: **Settings → General → Household → Modules & Time Tracking → Seasonal Greetings**.
 
+### When Ticking Off
+
+A short effect can appear when you tick something off. It is off at first. Set it under **Settings → General → Design & colors on this device → When Ticking Off**:
+
+- **Off:** only the tick.
+- **Confetti:** a few pieces of paper.
+- **To Match the Season:** snow crystals in winter, blossom in spring, a sun in summer, leaves in autumn. **Include Holidays** adds an egg at Easter, a bat at Halloween, a paper star in Advent, Santa at Christmas and a rocket on New Year’s Eve and New Year’s Day.
+
+![Set the effect for ticking off](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tick-effects.png)
+
+Under **Preview** you try out every picture without saving anything. The effect belongs to this device. If motion is reduced in the settings of your device, it stays with the tick. Children choose for themselves in their view, and every wall display has its own choice under **Appearance**. A task that still waits for approval is not celebrated.
+
 ### Year in Review
 
 From 30 December the start page shows the card **Your Year Together**. Tap **Take a Look** and go through your year with **Next**, a swipe or the arrow keys. With every chapter another light goes on in your home. The review comes back every year by itself.
@@ -2284,6 +2310,8 @@ From 30 December the start page shows the card **Your Year Together**. Tap **Tak
 - **What you see:** finished tasks, all twelve months to tap on, what came up most often, your favourite dish, shopping trips, vehicles and what you looked after and repaired. Areas you do not use are simply left out.
 - **Guess Along:** some chapters let you guess first. **Show Answer** skips a question, and the next tap goes on.
 - **Amounts** only appear once you tap **Show Amount**.
+- **Your trips:** if you travelled, a chapter of its own tells how many trips and nights it was.
+- **Read It as a List Instead** shows the whole year calmly on one page, without turning. Tap a heart there, and that moment stands in large letters at the top of the card.
 - **As a Keepsake:** on the last page you choose up to three numbers and print them as a card. It never shows names or amounts.
 - **When:** on the start page from 30 December to 6 January. Under **Statistics** it is there all year, and you can choose older years as well. In December it is still the year so far.
 - **Hide:** with the three dots on the card. This applies to this year, this account and this browser. In the child views the card stays until 6 January.

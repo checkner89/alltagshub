@@ -1,10 +1,11 @@
 // Dictation through the speech recognition that is set up in Home Assistant (Assist). Without one there is no button.
 // The microphone is on only while the small window is open. What was said is shown first and saved only by the person.
-import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.92.1';
-import {uiLanguage} from './i18n.js?v=0.92.1';
+import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.93.0-beta.1';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.1';
 
 const known=new WeakMap(),ASK=600000,LONGEST=60000;
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>';
+const PEN='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500 4 20ZM14.500 6l3 3"/></svg>';
 const DONE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const el=(p,tag,text,cls)=>{const n=p.ownerDocument.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(p,text,fn,cls)=>{const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(e)});return b};
@@ -71,23 +72,37 @@ const reasons=t=>({
  failed:t('Die Spracherkennung in Home Assistant hat nicht geantwortet. Prüfe sie dort unter Einstellungen → Sprachassistenten.','The speech recognition in Home Assistant did not answer. Check it there under Settings → Voice assistants.')
 });
 
+/** The keys of Alltagshub for the fields of a window. Loaded only here; without them the system keyboard stays. */
+export function giveKeys(p,t,box){let off=null,gone=false;import('./wall-keyboard.js?v=0.93.0-beta.1').then(m=>{if(!gone&&box.isConnected)off=m.attachKeys(p,t,box)},()=>{});return ()=>{gone=true;off?.();off=null}}
+/** A window to try out how typing feels on a display. What is written there goes nowhere. */
+export function tryTyping(p,t,keyboard){
+ if(p.activeDialog)return;const doc=p.ownerDocument,dialog=el(p,'dialog',null,'app-dialog dictate'),before=p.shadowRoot.activeElement;let off=null,done=false;
+ const finish=()=>{if(done)return;done=true;off?.();p.activeDialog=null;try{dialog.close()}catch{}dialog.remove();if(p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}if(before?.isConnected)before.focus({preventScroll:true})};
+ p.activeDialog={element:dialog,finish};dialog.setAttribute('aria-labelledby','dictate-title');for(const type of ['click','input','change','keydown'])dialog.addEventListener(type,e=>e.stopPropagation());dialog.addEventListener('cancel',e=>{e.preventDefault();finish()});dialog.addEventListener('close',finish);
+ const box=el(p,'div',null,'dictate-body is-result'),title=el(p,'h2',t('Eingabe testen','Try Typing')),say=el(p,'textarea'),row=el(p,'div',null,'dialog-actions');title.id='dictate-title';say.rows=2;say.maxLength=1000;say.setAttribute('aria-label',t('Probetext','Trial text'));say.dataset.wallTrial='';
+ row.append(button(p,t('Schließen','Close'),finish));box.append(title,el(p,'p',keyboard==='own'?t('Schreib etwas mit den Tasten unten. Nichts davon wird gespeichert.','Write something with the keys below. None of it is saved.'):t('Tippe in das Feld. Erscheint keine Tastatur, nimm die Alltagshub-Tastatur.','Tap the field. If no keyboard appears, choose the Alltagshub keyboard.')),say,row);
+ dialog.append(box);p.shadowRoot.append(dialog);try{dialog.showModal()}catch{finish();return}if(keyboard==='own')off=giveKeys(p,t,dialog);say.focus({preventScroll:true});
+}
+
 /** The small window. onText(text,window) may keep it open and show what to do with the text. Resolves with the text or null. */
-export function dictate(p,t,{hint='',after,over=false}={}){
- const pipeline=dictation(p),below=over?p.activeDialog:null;if(!pipeline||p.activeDialog&&!over||p.busy)return Promise.resolve(null);
+export function dictate(p,t,{hint='',after,over=false,typed=false,typing=false,keyboard='system',touched=()=>{}}={}){
+ const pipeline=dictation(p),below=over?p.activeDialog:null;if(!pipeline&&!typed||p.activeDialog&&!over||p.busy)return Promise.resolve(null);
  return new Promise(resolve=>{
-  const doc=p.ownerDocument,dialog=el(p,'dialog',null,'app-dialog dictate'),before=p.shadowRoot.activeElement,user=p.hass.user.id;let ear=null,done=false;
-  const finish=value=>{if(done)return;done=true;ear?.cancel();p.activeDialog=below;try{dialog.close()}catch{}dialog.remove();if(!below&&p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}if(before?.isConnected)before.focus({preventScroll:true});resolve(p.hass?.user?.id===user?value:null)};
+  const doc=p.ownerDocument,dialog=el(p,'dialog',null,'app-dialog dictate'),before=p.shadowRoot.activeElement,user=p.hass.user.id;let ear=null,done=false,off=null;
+  const finish=value=>{if(done)return;done=true;ear?.cancel();off?.();p.activeDialog=below;try{dialog.close()}catch{}dialog.remove();if(!below&&p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}if(before?.isConnected)before.focus({preventScroll:true});resolve(p.hass?.user?.id===user?value:null)};
   p.activeDialog={element:dialog,finish};dialog.setAttribute('aria-labelledby','dictate-title');
-  for(const type of ['click','input','change','keydown'])dialog.addEventListener(type,e=>e.stopPropagation());
-  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null)});dialog.addEventListener('close',()=>finish(null));
-  const start=()=>{
+  for(const type of ['click','input','change','keydown'])dialog.addEventListener(type,e=>{touched();e.stopPropagation()});
+  dialog.addEventListener('pointerdown',()=>touched());dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null)});dialog.addEventListener('close',()=>finish(null));
+  // Writing instead of speaking: the same window, only without the microphone.
+  const write=()=>{ear?.cancel();ear=null;delete dialog.dataset.phase;after('',{dialog,finish,again:pipeline?start:null})},pen=()=>{if(!typing||!after)return null;const b=button(p,t('Tippen','Use Keyboard'),write);b.dataset.dictateType='';return b};
+  function start(){
    const box=el(p,'div',null,'dictate-body'),title=el(p,'h2',t('Einen Moment …','One moment …')),orb=el(p,'div',null,'dictate-orb'),text=el(p,'p',hint),row=el(p,'div',null,'dialog-actions'),ok=button(p,t('Fertig','Done'),()=>ear?.stop(),'active'),stop=button(p,t('Abbrechen','Cancel'),()=>finish(null));
-   title.id='dictate-title';title.setAttribute('role','status');orb.innerHTML=MIC;ok.disabled=true;ok.dataset.dictateDone='';row.append(stop,ok);box.append(orb,title);if(hint)box.append(text);box.append(row);dialog.replaceChildren(box);
+   title.id='dictate-title';title.setAttribute('role','status');orb.innerHTML=MIC;ok.disabled=true;ok.dataset.dictateDone='';row.append(...[stop,pen(),ok].filter(Boolean));box.append(orb,title);if(hint)box.append(text);box.append(row);dialog.replaceChildren(box);
    ear=listen(p,pipeline,{level:n=>orb.style.setProperty('--loud',Math.min(1,n*2.500).toFixed(2)),phase:x=>{const on=x==='listening';title.textContent=on?t('Sprich jetzt','Speak now'):t('Wird geschrieben …','Writing it down …');dialog.dataset.phase=x;ok.disabled=!on;if(!on)orb.style.removeProperty('--loud')}});
    ear.result.then(value=>{if(done)return;delete dialog.dataset.phase;if(!after){finish(value);return}after(value,{dialog,finish,again:start})},e=>{
     if(done||e.code==='cancelled')return;delete dialog.dataset.phase;title.textContent=t('Das hat nicht geklappt','That did not work');text.textContent=reasons(t)[e.code]||reasons(t).failed;if(!text.isConnected)row.before(text);const again=button(p,t('Noch einmal','Once More'),start,'active');ok.replaceWith(again);again.focus({preventScroll:true})});
-  };
-  p.shadowRoot.append(dialog);try{dialog.showModal()}catch{finish(null);return}start();dialog.querySelector('button')?.focus({preventScroll:true});
+  }
+  p.shadowRoot.append(dialog);try{dialog.showModal()}catch{finish(null);return}if(keyboard==='own')off=giveKeys(p,t,dialog);if(typed)write();else{start();dialog.querySelector('button')?.focus({preventScroll:true})}
  });
 }
 
@@ -119,20 +134,20 @@ export function fillAppointment(text,today,lang,draft,allDayEnd){
 }
 
 /** Wall display: say it, read it, choose where it goes. Nothing is saved by the voice alone. */
-export function wallDictation(p,t,{calendars,calendarName,request,today,touched}){
+export function wallDictation(p,t,{calendars,calendarName,request,today,touched,keyboard='system'}){
  const allowed=a=>typeof p.accessAllowed==='function'?p.accessAllowed(a)!==false:true,prefs=p.data?.preferences||{},lang=uiLanguage(p.hass);
  const shop=prefs.shopping_enabled!==false&&allowed('shopping_add'),task=!!(p.hass?.user?.is_admin||p.canAddTask?.());
- if(!shop&&!task&&!calendars.length||!dictation(p,()=>p.render()))return null;
+ if(!shop&&!task&&!calendars.length||p.demoActive)return null;const hears=!!dictation(p,()=>p.render());
  const plus=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
- const open=()=>dictate(p,t,{hint:t('Zum Beispiel: Milch und Brot. Oder: Zahnarzt morgen um 15 Uhr.','For example: milk and bread. Or: dentist tomorrow at 3 pm.'),after:(first,{dialog,finish,again})=>{
-  let text=first,where='',error='',busy=false,writable=null,form=null;
+ const open=()=>dictate(p,t,{hint:t('Zum Beispiel: Milch und Brot. Oder: Zahnarzt morgen um 15 Uhr.','For example: milk and bread. Or: dentist tomorrow at 3 pm.'),typed:!hears,typing:true,keyboard,touched,after:(first,{dialog,finish,again})=>{
+  const written=!first;let text=first,where='',error='',busy=false,writable=null,form=null;
   const draw=()=>{
-   touched?.();const box=el(p,'div',null,'dictate-body is-result'),title=el(p,'h2',where?t('Passt das so?','Is this right?'):t('Wohin damit?','Where should it go?')),row=el(p,'div',null,'dialog-actions');title.id='dictate-title';box.append(title);
-   const say=el(p,'textarea');say.rows=2;say.maxLength=1000;say.value=text;say.setAttribute('aria-label',t('Verstandener Text','Recognised text'));say.addEventListener('input',()=>{text=say.value});
+   touched?.();const box=el(p,'div',null,'dictate-body is-result'),title=el(p,'h2',where?t('Passt das so?','Is this right?'):written?t('Was möchtest du eintragen?','What would you like to add?'):t('Wohin damit?','Where should it go?')),row=el(p,'div',null,'dialog-actions');title.id='dictate-title';box.append(title);
+   const say=el(p,'textarea');say.rows=2;say.maxLength=1000;say.value=text;say.setAttribute('aria-label',written?t('Text','Text'):t('Verstandener Text','Recognised text'));if(written)say.placeholder=t('Milch und Brot, oder: Zahnarzt morgen um 15 Uhr','Milk and bread, or: dentist tomorrow at 3 pm');say.addEventListener('input',()=>{text=say.value});
    const run=async(change,done)=>{if(busy)return;busy=true;error='';draw();try{const data=await change();if(data?.people)p.data=data;p.dialogRenderPending=true;const over=el(p,'div',null,'dictate-body'),orb=el(p,'div',null,'dictate-orb is-done'),title=el(p,'h2',done);orb.innerHTML=DONE;title.id='dictate-title';title.setAttribute('role','status');over.append(orb,title);dialog.replaceChildren(over);p.ownerDocument.defaultView.setTimeout(()=>finish(text),1600)}catch(e){busy=false;error=e?.message||t('Das hat nicht geklappt','That did not work');draw()}};
    if(!where){
-    box.append(say);const list=el(p,'div',null,'dictate-choices'),pick=(name,key)=>{const b=button(p,name,()=>{if(!tidy(text))return;where=key;draw()});b.dataset.dictateTo=key;list.append(b)};
-    if(shop)pick(t('Einkaufsliste','Shopping List'),'shopping');if(calendars.length)pick(t('Termin','Appointment'),'event');if(task)pick(t('Aufgabe','Task'),'task');box.append(list);row.append(button(p,t('Abbrechen','Cancel'),()=>finish(null)),button(p,t('Noch einmal','Once More'),again));
+    box.append(say);const list=el(p,'div',null,'dictate-choices'),pick=(name,key)=>{const b=button(p,name,()=>{if(!tidy(text)){error=t('Schreib zuerst etwas hinein.','Write something first.');draw();return}error='';where=key;draw()});b.dataset.dictateTo=key;list.append(b)};
+    if(shop)pick(t('Einkaufsliste','Shopping List'),'shopping');if(calendars.length)pick(t('Termin','Appointment'),'event');if(task)pick(t('Aufgabe','Task'),'task');box.append(list);row.append(button(p,t('Abbrechen','Cancel'),()=>finish(null)));if(again)row.append(button(p,written?t('Lieber sprechen','Speak Instead'):t('Noch einmal','Once More'),again));
    }else{
     let save=null;const back=button(p,t('Zurück','Back'),()=>{where='';error='';form=null;draw()});
     if(where==='shopping'){const items=spokenItems(text,lang),list=el(p,'ul',null,'dictate-items');list.dataset.noI18n='';for(const x of items)list.append(el(p,'li',x));box.append(list);save=button(p,t('Auf die Einkaufsliste','Add to Shopping List'),()=>run(()=>request('change',{action:'shopping_add_many',items:items.map(name=>({name}))}),t('Steht auf der Einkaufsliste.','It is on the shopping list.')),'active')}
@@ -151,10 +166,10 @@ export function wallDictation(p,t,{calendars,calendarName,request,today,touched}
     }
     if(busy){save.disabled=true;back.disabled=true}row.append(back,save);
    }
-   const note=el(p,'p',error,'dictate-error');note.setAttribute('role','alert');box.append(note,row);dialog.replaceChildren(box);dialog.querySelector(where?'.dialog-actions .active':'[data-dictate-to]')?.focus({preventScroll:true});
+   const note=el(p,'p',error,'dictate-error');note.setAttribute('role','alert');box.append(note,row);dialog.replaceChildren(box);const next=dialog.querySelector(where?'.dialog-actions .active':written?'textarea':'[data-dictate-to]');next?.focus({preventScroll:true});if(next===say&&written)say.setSelectionRange(text.length,text.length);
   };draw();
  }});
- const b=micButton(p,t,'',open);b.className='wall-exit wall-dictate';b.dataset.wallFocus='dictate';return b;
+ const b=hears?micButton(p,t,'',open):button(p,'',open);if(!hears){b.innerHTML=PEN;b.dataset.wallWrite='';b.setAttribute('aria-label',t('Etwas eintragen','Add Something'));b.title=t('Etwas eintragen','Add Something')}b.className='wall-exit wall-dictate';b.dataset.wallFocus='dictate';return b;
 }
 
 export function installDictation(Panel,locale){

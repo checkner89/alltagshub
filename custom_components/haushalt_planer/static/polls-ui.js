@@ -1,8 +1,8 @@
 // Polls about anything: a sofa, the party, who cleans when. Open ones first, finished ones stay readable.
-import {el,button} from './wall-widgets.js?v=0.92.1';
-import {fold,foot,hint,label,more,section} from './page-kit.js?v=0.92.1';
-import {flatSend,own,plus,pollChoices,pollInfo,pollOver} from './flat-cards.js?v=0.92.1';
-import {emptyBox,flatPage,me,menu,removeButton} from './flat-parts.js?v=0.92.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
+import {fold,foot,hint,label,more,section} from './page-kit.js?v=0.93.0-beta.1';
+import {flatSend,own,plus,pollChoices,pollInfo,pollOver} from './flat-cards.js?v=0.93.0-beta.1';
+import {emptyBox,flatPage,me,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.1';
 
 const draft=(p,x=null)=>({id:x?.id||'',question:x?.question||'',note:x?.note||'',options:x?x.options.map(o=>o.text):['',''],multi:x?.multi||false,secret:x?.secret||false,open:x?.open||false,kids:x?.kids??true,voted:x?.voted||0,ends:x?.until?'own':'',date:x?.until?.slice(0,10)||plus(p.data.today,3),time:x?.until?.slice(11)||'20:00'});
 function form(c){

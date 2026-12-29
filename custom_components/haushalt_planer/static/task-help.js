@@ -1,8 +1,8 @@
 // Small helpers on the task pages: something that fits into a short break, why a task is with somebody,
 // how long a task really takes, and calling in sick. Plain functions, panel_de.js puts the markup in place.
-import {displayDate} from './design-system.js?v=0.92.1';
-import {timeOff} from './homeoffice-days.js?v=0.92.1';
-import {openSetting} from './settings-guide.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.93.0-beta.1';
+import {timeOff} from './homeoffice-days.js?v=0.93.0-beta.1';
+import {openSetting} from './settings-guide.js?v=0.93.0-beta.1';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const BREAKS=[15,30,60];
@@ -27,6 +27,8 @@ export function foldOpen(p,key){
  return p.taskFolds.includes(key);
 }
 export function rememberFold(p,box){
+ // A checklist that was opened stays open when the page is drawn again.
+ const list=box?.dataset?.checklistOpen;if(list){if(box.isConnected&&Array.isArray(p.openChecklists))p.openChecklists=[...p.openChecklists.filter(x=>x!==list),...(box.open?[list]:[])].slice(-100);return}
  const key=box?.dataset?.myFold;if(!key||!box.isConnected||foldOpen(p,key)===box.open)return;
  p.taskFolds=box.open?[...p.taskFolds,key]:p.taskFolds.filter(x=>x!==key);
  try{localStorage.setItem(foldKey(p),JSON.stringify(p.taskFolds))}catch{}

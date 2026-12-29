@@ -41,6 +41,9 @@ class Sessions:
         if not device or device["status"]!="approved" or device["user_id"]!=user.id: return False
         if touch: row["seen"]=self.clock()
         return True
+    def device_of(self,user,token):
+        row=self.records.get(digest(token))
+        return row["device"] if row and row["user"]==user.id else ""
     def revoke_token(self,user,token):
         key=digest(token); row=self.records.get(key)
         if row and row["user"]==user.id: self.records.pop(key,None)

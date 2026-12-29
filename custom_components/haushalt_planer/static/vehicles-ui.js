@@ -1,12 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.92.1';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.92.1';
-import {mendAmounts,readPhoto} from './photo-text.js?v=0.92.1';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.92.1';
-import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.92.1';
-import {openSetting} from './settings-guide.js?v=0.92.1';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.92.1';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.93.0-beta.1';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.93.0-beta.1';
+import {mendAmounts,readPhoto} from './photo-text.js?v=0.93.0-beta.1';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.93.0-beta.1';
+import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.93.0-beta.1';
+import {openSetting} from './settings-guide.js?v=0.93.0-beta.1';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.93.0-beta.1';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
@@ -375,6 +375,7 @@ function render(p,t,main){
  const intro=el(p,'div',null,'pageintro'),copy=el(p,'div');copy.append(el(p,'h2',t('Fahrzeuge','Vehicles')),el(p,'p',''));intro.append(copy);
  const head=el(p,'div',null,'head');
  if(admin(p)&&list.length){const add=button(p,t('Fahrzeug anlegen','Add Vehicle'),()=>{r.draft={kind:'vehicle',fuel:'petrol'};p.render()});add.dataset.pageMore='';add.dataset.menuIcon='add';head.append(add)}
+ if(p.vehicleOpen!==undefined){if(!r.draft)r.vehicle=p.vehicleOpen;delete p.vehicleOpen}
  if(!r.vehicle||!list.some(v=>v.id===r.vehicle))r.vehicle=list[0]?.id||'';
  const v=list.find(x=>x.id===r.vehicle);
  if(v)head.append(button(p,t('+ Tankung','+ Fuel Up'),()=>{r.draft={kind:'fuel',date:p.data.today,fill:'full'};p.render()},'active'));

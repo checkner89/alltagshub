@@ -96,16 +96,20 @@ def ingredient_report(data,start,day=None):
                 row['sources'].append({'recipe':r['title'],'date':meal['date'],'meal_id':meal['id']})
                 source={'recipe_id':r['id'],'title':r['title'],'meal_id':meal['id']}
                 if source not in row['recipe_sources']: row['recipe_sources'].append(source)
-    stock_units={}
+    stock_units={}; expired=[]
     for stock in data.get('pantry',[]):
         if stock.get('owner'): continue
         unit=stock['unit']
         stock_units.setdefault(ingredient_key(resolve(stock['name'])),set()).add(UNITS.get(unit,(unit,1))[0])
         if unit not in UNITS: continue
         canonical,factor=UNITS[unit]; key=(ingredient_key(resolve(stock['name'])),canonical)
+        # What is past its date before the week begins is not there to cook with. Suggestions see it the same way.
+        if key in totals and stock.get('expiry') and stock['expiry']<start.isoformat():
+            if stock['quantity']: expired.append({'recipe':stock['name'],'line':'Vorrat abgelaufen, nicht eingerechnet / Stock past its date, not counted'})
+            continue
         if key in totals:
             row=totals[key]; row['stock']+=Decimal(str(stock['quantity']))*factor; row['category']=stock['category']
-    unresolved_count=len(manual)
+    unresolved_count=len(manual); manual+=expired[:50]
     shopping=[x for x in data.get('shopping',[]) if not x.get('for_person')]
     open_names={ingredient_key(resolve(x['name'])) for x in shopping if not x['done']}
     def number(v): return float(v.quantize(Decimal('.001'),rounding=ROUND_CEILING))

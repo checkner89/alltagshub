@@ -1,25 +1,26 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {pick} from './look-calm.js?v=0.92.1';
-import {el,button} from './wall-widgets.js?v=0.92.1';
-import {displayDate} from './design-system.js?v=0.92.1';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.1';
-import {serverMessage} from './server-messages.js?v=0.92.1';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.1';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.1';
-import {bar,beforeLeaving,counted,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.1';
-import {RENT,itemWindow,kindFields,kindWindow} from './trip-window.js?v=0.92.1';
-import {stayFields} from './trip-stay.js?v=0.92.1';
-import {purseBox} from './trip-purse.js?v=0.92.1';
-import {payBox} from './trip-pay.js?v=0.92.1';
-import {nextBox,tripsWindow} from './trip-next.js?v=0.92.1';
-import {courseBox} from './trip-course.js?v=0.92.1';
-import {usesHome} from './homeoffice-days.js?v=0.92.1';
-import {stationsOf} from './trip-map.js?v=0.92.1';
+import {pick} from './look-calm.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
+import {displayDate} from './design-system.js?v=0.93.0-beta.1';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.1';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.93.0-beta.1';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.93.0-beta.1';
+import {petPhoto} from './pets-card.js?v=0.93.0-beta.1';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.93.0-beta.1';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.93.0-beta.1';
+import {bar,beforeLeaving,counted,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.93.0-beta.1';
+import {RENT,itemWindow,kindFields,kindWindow} from './trip-window.js?v=0.93.0-beta.1';
+import {stayFields} from './trip-stay.js?v=0.93.0-beta.1';
+import {purseBox} from './trip-purse.js?v=0.93.0-beta.1';
+import {payBox} from './trip-pay.js?v=0.93.0-beta.1';
+import {nextBox,tripsWindow} from './trip-next.js?v=0.93.0-beta.1';
+import {courseBox} from './trip-course.js?v=0.93.0-beta.1';
+import {usesHome} from './homeoffice-days.js?v=0.93.0-beta.1';
+import {stationsOf} from './trip-map.js?v=0.93.0-beta.1';
 
-export {pay} from './trip-pay.js?v=0.92.1';
+export {pay} from './trip-pay.js?v=0.93.0-beta.1';
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
 const ids=(p,domain)=>Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort((a,b)=>entityName(p,a).localeCompare(entityName(p,b)));
@@ -55,7 +56,7 @@ function tripForm(c){
   d.id?null:foot(p,button(p,t('Aus einem Kalender','From a Calendar'),()=>calendar(c)),button(p,t('Aus einer To-do-Liste','From a To-Do List'),()=>{c.show('todo',{to:'',keep:d,list:null,entity:''});r.dirty=true})),
   d.words.length?hint(p,d.words.length+' '+t('Einträge aus deiner To-do-Liste kommen mit auf die Packliste.','entries of your to-do list go on the packing list, too.')):null,
   k.part('',k.grid(k.field(t('Name oder Ort','Name or Place'),k.input('title','text',{maxLength:80,placeholder:t('Zum Beispiel: Ostsee','For example: Seaside')})),d.place||d.id?k.field(t('Ort (freiwillig)','Place (optional)'),k.input('place','text',{maxLength:80})):null),k.grid(k.field(t('Hinfahrt','Leaving'),start),k.field(t('Rückfahrt','Coming home'),end)),(known?.stations||[]).length>1?hint(p,t('Eure Zwischenstopps wandern mit, wenn ihr die Tage ändert.','Your stopovers move along when you change the days.')):null),
-  allPeople(p).length?k.part(t('Wer fährt mit?','Who comes along?'),ownChoices(k.chips(t('Wer fährt mit?','Who comes along?'),allPeople(p).map(x=>[x.id,x.name]),x=>d.people.includes(x),x=>{d.people=flip(d.people,x)},x=>face(p,x))),pets(p).length?ownChoices(k.chips(t('Haustiere','Pets'),pets(p).map(x=>[x.id,x.name]),x=>d.pets.includes(x),x=>{d.pets=flip(d.pets,x)})):null):null,
+  allPeople(p).length?k.part(t('Wer fährt mit?','Who comes along?'),ownChoices(k.chips(t('Wer fährt mit?','Who comes along?'),allPeople(p).map(x=>[x.id,x.name]),x=>d.people.includes(x),x=>{d.people=flip(d.people,x)},x=>face(p,x))),pets(p).length?ownChoices(k.chips(t('Haustiere','Pets'),pets(p).map(x=>[x.id,x.name]),x=>d.pets.includes(x),x=>{d.pets=flip(d.pets,x)},x=>petPhoto(p,pets(p).find(y=>y.id===x)||{},{cls:'trip-pet'}))):null):null,
   allPeople(p).length?k.part(t('Was zu Hause passiert','What Happens at Home'),...k.toggle('away',t('Für diese Zeit als verreist eintragen','Enter as away for this time'),'',true),effect):null,
   later('stay',t('Unterkunft','Accommodation'),d.stay||d.address,true,...stayFields(c,k)),
   later('kinds',t('Reiseart und Wetter','Kind of Trip and Weather'),[...d.kinds.map(x=>word(t,KINDS,x)),d.transport?word(t,TRANSPORT,d.transport):'',...d.weather.map(x=>word(t,WEATHER,x))].filter(Boolean).join(', '),false,...kindFields(p,t,k,d),k.field(t('Abfahrt um (freiwillig)','Leaving at (optional)'),k.input('leave_at','time')),weather.length?k.field(t('Wetter am Reiseziel aus Home Assistant','Weather at the destination from Home Assistant'),ownChoices(k.select('forecast',[['',t('Keins','None')],...weather.map(x=>[x,entityName(p,x)])])),t('Die meisten Wetterquellen zeigen das Wetter zu Hause. Für das Reiseziel legst du in Home Assistant eine eigene mit dem Ort an.','Most weather sources show the weather at home. For the destination, add one of its own with that place in Home Assistant.')):null),
@@ -207,7 +208,9 @@ function detail(c,x,view){
  
  actions.push(menu(p,t('Als Vorlage speichern','Save as a Template'),'list',()=>c.show('template',{id:x.id,name:x.title})),menu(p,t('Liste drucken','Print the List'),'list',()=>printList(c,x)),removeButton(p,t('Reise löschen','Delete Trip'),async()=>{if(await p.confirmDialog(t('Diese Reise mit der Packliste löschen?','Delete this trip with its packing list?')+'\n'+x.title)){r.trip='';c.send({action:'trip_delete',id:x.id},t('Gelöscht.','Deleted.'))}}));
  head.append(dayTile(p,t,x),copy);about.append(head);const tags=known(p,x).flatMap(f=>f(t)),line_=el(p,'div',null,'trip-people');
- if(x.people.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of x.people)faces.append(face(p,id));label(faces,x.people.map(id=>personName(p,id)).join(', '));faces.setAttribute('role','img');line_.append(faces)}
+ // Everybody who comes along: first the people, then the pets with their picture or a paw. Pets are only shown, never counted.
+ const known_=x.people.filter(id=>personName(p,id)),along=pets(p).filter(y=>x.pets.includes(y.id));
+ if(known_.length||along.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of known_)faces.append(face(p,id));for(const y of along)faces.append(petPhoto(p,y,{cls:'trip-pet'}));own(label(faces,[...known_.map(id=>personName(p,id)),...along.map(y=>y.name)].join(', ')));faces.setAttribute('role','img');line_.append(faces)}
  if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(!over&&!x.kinds.length&&!x.transport&&!x.weather.length){const b=button(p,t('Reiseart und Wetter ergänzen','Add Kind of Trip and Weather'),()=>kindWindow(p,t,x),'trip-quiet');b.dataset.tripOpen='kinds';about.append(b)}if(x.note){const note=fold(p,t('Notiz','Note'),r.open.has('note'),[own(el(p,'p',x.note,'flat-text'))]);note.dataset.tripNote='';note.addEventListener('toggle',()=>{note.open?r.open.add('note'):r.open.delete('note')});about.append(note)}
  box.append(about);if(!over){const n=progress(c,x);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
  view.append(box);const steps=nextBox(c,x,{over,go:(at,spot)=>goTo(c,at,spot)});if(steps)view.append(steps);
@@ -243,7 +246,8 @@ function progress(c,x){
 const templateForm=c=>{const {p,t,r}=c,k=c.kit();return c.editor(t('Als Vorlage speichern','Save as a Template'),[hint(p,t('Die Liste ohne Haken, zum Beispiel „Zeltlager“ oder „Wochenende bei Oma“. Private Einträge kommen nicht mit. Gibt es den Namen schon, wird die Vorlage ersetzt.','The list without ticks, for example "Scout camp" or "Weekend at Grandma’s". Private entries are left out. If the name exists already, the template is replaced.')),k.field(t('Name','Name'),k.input('name','text',{maxLength:60}))],()=>r.form.name.trim()?c.send({action:'trip_template_save',id:r.form.id,name:r.form.name},t('Vorlage gespeichert.','Template saved.')):c.fail(t('Bitte einen Namen eintragen.','Please enter a name.')))};
 
 function trips(c,view){
- const {p,t,r}=c,v=p.data.trips,next=v.rows.filter(x=>x.end>=p.data.today),past=v.rows.filter(x=>x.end<p.data.today).reverse(),x=v.rows.find(y=>y.id===r.trip)||next[0]||past[0];if(r.trip!==x.id){r.trip=x.id;r.phase=r.part=''}
+ const {p,t,r}=c,v=p.data.trips;if(p.tripOpen!==undefined){if(v.rows.some(y=>y.id===p.tripOpen)&&r.trip!==p.tripOpen){r.trip=p.tripOpen;r.phase=r.part=''}delete p.tripOpen}
+ const next=v.rows.filter(x=>x.end>=p.data.today),past=v.rows.filter(x=>x.end<p.data.today).reverse(),x=v.rows.find(y=>y.id===r.trip)||next[0]||past[0];if(r.trip!==x.id){r.trip=x.id;r.phase=r.part=''}
  detail(c,x,view);
  const again=past.filter(y=>y!==x);if(again.length||v.templates.length)view.append(fold(p,t('Frühere Reisen und Vorlagen','Earlier Trips and Templates'),r.open.has('past'),again.slice(0,20).map(y=>row(p,[own(el(p,'strong',y.title)),el(p,'small',tripDates(t,y))],[button(p,t('Ansehen','Open'),()=>{r.trip=y.id;r.phase=r.part='';p.render()}),button(p,t('Wieder verwenden','Use Again'),()=>c.show('trip',blank(p,{title:y.title,place:y.place,stay:y.stay||'',address:y.address||'',geo:y.geo||null,phone:y.phone||'',link:y.link||'',host:y.host||'',email:y.email||'',host_address:y.host_address||'',checkin:y.checkin||'',checkout:y.checkout||'',kinds:y.kinds,transport:y.transport,people:y.people.filter(id=>personName(p,id)),laundry:y.laundry,abroad:y.abroad,from:'copy:'+y.id,suggest:false})))])),
   v.templates.map(y=>row(p,[own(el(p,'strong',y.name)),el(p,'small',t('Vorlage','Template')+' · '+y.count+' '+t('Einträge','entries'))],[button(p,t('Verwenden','Use'),()=>c.show('trip',blank(p,{title:y.name,from:'template:'+y.id,suggest:false}))),more(p,t,y.name,[removeButton(p,t('Vorlage löschen','Delete Template'),async()=>{if(await p.confirmDialog(t('Diese Vorlage löschen?','Delete this template?')+'\n'+y.name))c.send({action:'trip_template_delete',id:y.id},t('Gelöscht.','Deleted.'))})])]))));

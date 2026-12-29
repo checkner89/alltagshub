@@ -116,7 +116,9 @@ def article_codes(data):
 
 
 def checkout(data, p, today, actor, prefs, user=''):
-    lines = receipt_lines(p['lines'])
+    lines = receipt_lines(p['lines']); plain = p.get('total_only') is True
+    if plain and (len(lines)!=1 or p.get('stock') is True or p['lines'][0].get('product_id')):
+        raise ValueError('Total only')
     for line in lines:
         line.pop('receipt_name',None)
         line.pop('product_id',None)
@@ -134,7 +136,8 @@ def checkout(data, p, today, actor, prefs, user=''):
         history=product.setdefault('price_history',[])
         history.append(dict(date=p['date'],price_cents=row['cents'],quantity=str(row['quantity'])+' '+row['unit'],list_name=store.get('name') or text(p.get('note',''),80)))
         product['price_history']=sorted(history,key=lambda h:h['date'])[-PRICE_HISTORY_LIMIT:]
-    spend.update(lines=lines, store=store.get('id',''), adjustment=p.get('adjustment',0))
+    # Only the total was taken over: there is no item, so no price of an item either.
+    if not plain: spend.update(lines=lines, store=store.get('id',''), adjustment=p.get('adjustment',0))
     owners=['']*len(lines); shared=p.get('kitty'); known={x['id']:x['name'] for x in data.get('people',[])}
     if shared is not None:
         if not prefs.get('kitty_enabled') or not isinstance(shared,dict):

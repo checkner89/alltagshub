@@ -15,7 +15,7 @@ MAX_NAMES=400
 MIN_TASKS=10
 TOP=3
 # From here on a chapter has something to tell. Below that it only appears in a preview.
-ENOUGH={'tasks':MIN_TASKS,'kitchen':5,'shopping':3,'ticked':10,'vehicles':2,'care':1,'bookings':3}
+ENOUGH={'tasks':MIN_TASKS,'kitchen':5,'shopping':3,'ticked':10,'vehicles':2,'care':1,'bookings':3,'trips':1}
 # An average per week needs a stretch of time that says something about a week.
 WEEKLY_FROM=56
 MAX_OPEN=500
@@ -174,6 +174,10 @@ def _tasks(data,year,person,until):
         total+=n; months[int(day[5:7])-1]+=n
         if exact: days[day]+=n
     best=max(days.items(),key=lambda x:(x[1],x[0]),default=None)
+    # The busiest week, by its Monday. Two weeks that are level are not a story.
+    byweek=Counter()
+    for day,n in days.items(): byweek[(date.fromisoformat(day)-timedelta(days=date.fromisoformat(day).weekday())).isoformat()]+=n
+    front=byweek.most_common(2); week={'start':max(front[0][0],year+'-01-01'),'count':front[0][1]} if len(front)>1 and front[0][1]>front[1][1] and front[0][1]>1 else None
     detail=[]
     for month in range(1,13):
         here={int(d[8:]):n for d,n in days.items() if int(d[5:7])==month and n>0}; peak=max(here.values(),default=0)
@@ -182,7 +186,7 @@ def _tasks(data,year,person,until):
     span=(date.fromisoformat(until)-date.fromisoformat(first)).days+1 if first else 0
     ranked=sorted(names.items(),key=lambda x:(-x[1],x[0]))[:TOP]
     goals=sum(1 for m in data.get('missions',[]) if str(m.get('awarded_on') or '')[:4]==year and (person is None or person in m.get('participants',[]))) if preferences(data)['challenges_enabled'] else 0
-    return {'total':total,'months':months,'detail':detail,'weekly':round(total*7/span) if span>=WEEKLY_FROM and total*7>=span else 0,'share':round(100*sum(n for _,n in ranked)/total) if total and not since and len(ranked)==TOP else 0,'best':{'date':best[0],'count':best[1]} if best and best[1]>1 else None,'first':first,'goals':goals,
+    return {'total':total,'months':months,'detail':detail,'weekly':round(total*7/span) if span>=WEEKLY_FROM and total*7>=span else 0,'share':round(100*sum(n for _,n in ranked)/total) if total and not since and len(ranked)==TOP else 0,'best':{'date':best[0],'count':best[1]} if best and best[1]>1 else None,'week':week,'first':first,'goals':goals,
             # Names are only known since this day when older weeks had already been cleared away.
             'since':since,'tasks':[{'name':labels[k],'count':n} for k,n in ranked if n>1]}
 
@@ -195,17 +199,19 @@ def _kitchen(data,year,until):
             if not year<=meal.get('date','')<=until or not _shared(meal): continue
             title=str(meal.get('title') or '').strip(); planned.add(meal['date'])
             if title and meal.get('slot') in ('lunch','dinner'): key=title.casefold(); titles[key]+=1; labels[key]=title
-    cooked=Counter()
+    cooked=Counter(); season=0
     if prefs['recipes_enabled']:
         for recipe in data.get('recipes',[]):
-            if _shared(recipe): cooked[recipe['title']]+=sum(year<=d<=until for d in recipe.get('cooked_dates',[]))
+            if not _shared(recipe): continue
+            on=[d for d in recipe.get('cooked_dates',[]) if year<=d<=until]; cooked[recipe['title']]+=len(on)
+            season+=sum(int(d[5:7]) in (recipe.get('season_months') or ()) for d in on)
     cooked=+cooked; ranking=[(n,name) for name,n in cooked.items()] or [(n,labels[k]) for k,n in titles.items()]
     top=min(ranking,key=lambda x:(-x[0],x[1]),default=(0,''))
     # Two other dishes for the guess. One that is level with the first would make it a trick question.
     others=[name for _,name in sorted(((n,name) for n,name in ranking if n<top[0]),key=lambda x:(-x[0],x[1]))][:2]
     if len(others)<2 and prefs['recipes_enabled']: others+=sorted(x['title'] for x in data.get('recipes',[]) if _shared(x) and x['title'].casefold() not in {y[1].casefold() for y in ranking})[:2-len(others)]
     level=sum(n==top[0] for n,_ in ranking)>1
-    return {'planned_days':len(planned),'cooked':sum(cooked.values()),'recipes':len(cooked),'top':{'name':top[1],'count':top[0]} if top[0]>1 else None,'others':[] if level else others} if planned or cooked else None
+    return {'planned_days':len(planned),'cooked':sum(cooked.values()),'recipes':len(cooked),'season':season,'top':{'name':top[1],'count':top[0]} if top[0]>1 else None,'others':[] if level else others} if planned or cooked else None
 
 def _since(box,year): return box['start'] if box.get('start','')[:4]==year and box['start'][5:]!='01-01' else ''
 
@@ -252,22 +258,30 @@ def _care(data,year,until,clock):
     top=sorted(rows.values(),key=lambda x:(-x[1],x[0].casefold()))
     return {'done':sum(n for _,n in top),'items':[{'name':name,'count':n} for name,n in top[:4]],'bookings':bookings}
 
+def _trips(data,year,until):
+    """Journeys that are over: their names and nights. Never the place, the money or who slept where."""
+    if not preferences(data)['trips_enabled']: return None
+    rows=[{'name':str(x.get('title') or ''),'nights':(date.fromisoformat(x['end'])-date.fromisoformat(x['start'])).days,'start':x['start']} for x in (data.get('trips') or {}).get('rows',[]) if x['end'][:4]==year and x['end']<=until]
+    if not rows: return None
+    rows.sort(key=lambda x:x['start']); return {'count':len(rows),'nights':sum(x['nights'] for x in rows),'items':[{'name':x['name'],'nights':x['nights']} for x in rows[:4]]}
+
 def _strong(result):
     """The chapters that have enough to tell, each one for itself. A home that only cooks has a year as well."""
-    main=result['household'] or result['personal'] or {}; k,s,v,c=(result[x] or {} for x in ('kitchen','shopping','vehicles','care')); out=[]
+    main=result['household'] or result['personal'] or {}; k,s,v,c,j=(result[x] or {} for x in ('kitchen','shopping','vehicles','care','trips')); out=[]
     if main.get('total',0)>=ENOUGH['tasks']: out.append('tasks')
     if max(k.get('planned_days',0),k.get('cooked',0))>=ENOUGH['kitchen']: out.append('kitchen')
     if s.get('count',0)>=ENOUGH['shopping'] or s.get('ticked',0)>=ENOUGH['ticked']: out.append('shopping')
     if v.get('stops',0)>=ENOUGH['vehicles']: out.append('vehicles')
     if c.get('done',0)>=ENOUGH['care'] or c.get('bookings',0)>=ENOUGH['bookings']: out.append('care')
+    if j.get('count',0)>=ENOUGH['trips']: out.append('trips')
     return out
 
 def _view(data,number,today,person,household,shared,clock):
     year=str(number); end=min(today,date(number,12,31)); until=end.isoformat(); known=bool(person) and any(p['id']==person for p in data.get('people',[]))
     result={'year':number,'until':until,'final':today.year>number,'household':_tasks(data,year,None,until) if household else None,'personal':_tasks(data,year,person,until) if known else None,
-            'kitchen':_kitchen(data,year,until) if shared else None,'shopping':_shopping(data,year,end) if shared else None,'vehicles':_vehicles(data,year,until) if shared else None,'care':_care(data,year,until,clock) if shared else None}
+            'kitchen':_kitchen(data,year,until) if shared else None,'shopping':_shopping(data,year,end) if shared else None,'vehicles':_vehicles(data,year,until) if shared else None,'care':_care(data,year,until,clock) if shared else None,'trips':_trips(data,year,until) if shared else None}
     result['ready']=bool(_strong(result)); main=result['household'] or result['personal'] or {}
-    result['preview']=not result['ready'] and bool(main.get('total') or any(result[k] for k in ('kitchen','shopping','vehicles','care')))
+    result['preview']=not result['ready'] and bool(main.get('total') or any(result[k] for k in ('kitchen','shopping','vehicles','care','trips')))
     return result
 
 def year_review(data,today,person='',*,household=False,shared=True,year=None,now=None):

@@ -8,6 +8,24 @@ export function easterSunday(year){
  const e=(32+2*(b%4)+2*Math.floor(c/4)-d-c%4)%7,f=d+e-7*Math.floor((a+11*d+22*e)/451)+114;
  return stamp(year,Math.floor(f/31),f%31+1);
 }
+export const MOTIFS=['winter','spring','easter','summer','autumn','halloween','advent','christmas','newyear'];
+const SOUTH={winter:'summer',summer:'winter',spring:'autumn',autumn:'spring'};
+/** The motif of a household day, null for a date that does not exist. UTC only counts whole calendar days here. */
+export function motifOf(today,holidays=true,south=false){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(today||''))return null;
+ const at=Date.parse(today+'T12:00:00Z');if(!Number.isFinite(at)||new Date(at).toISOString().slice(0,10)!==today)return null;
+ const year=Number(today.slice(0,4)),month=Number(today.slice(5,7)),day=today.slice(5);
+ if(holidays){
+  // The first Sunday of Advent is three weeks before the last Sunday before Christmas Day.
+  const christmas=Date.UTC(year,11,25,12),advent=christmas-((new Date(christmas).getUTCDay()||7)+21)*864e5,easter=easterSunday(year);
+  if(day==='12-31'||day==='01-01')return 'newyear';
+  if(day>='12-24'&&day<='12-26')return 'christmas';
+  if(at>=advent&&day<'12-24')return 'advent';
+  if(day==='10-31')return 'halloween';
+  if(today===easter||today===plus(easter,1))return 'easter';
+ }
+ const key=month<3||month===12?'winter':month<6?'spring':month<9?'summer':'autumn';return south?SOUTH[key]:key;
+}
 const ADVENT=[['Schönen 1. Advent','Happy first Sunday of Advent'],['Schönen 2. Advent','Happy second Sunday of Advent'],['Schönen 3. Advent','Happy third Sunday of Advent'],['Schönen 4. Advent','Happy fourth Sunday of Advent']];
 
 export function seasonalGreeting(today,t){

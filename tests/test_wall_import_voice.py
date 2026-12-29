@@ -198,6 +198,14 @@ class WallPinTests(unittest.TestCase):
         quick=sessions.issue('u','s','','kiosk','p2','',60)
         data['settings']['wall_accessibility']['kiosk_quick']=False
         self.assertIsNone(sessions.valid(quick,'u','s','','kiosk',data))
+        # What happens after a tick: only known values, never a reason to refuse the settings.
+        self.assertEqual(planner.clean_wall_tick({'tick':'seasonal','tick_days':False}),{'tick':'seasonal','tick_days':False}); self.assertEqual(planner.clean_wall_tick({'tick':'rain'}),{'tick':'off','tick_days':True})
+        for wrong in ({},None,'confetti',[]): self.assertEqual(planner.clean_wall_tick(wrong),{})
+        saved=planner.clean_preferences({'wall_tick':{'tick':'confetti'},'wall_profiles':[{'id':'flur','name':'Flur','settings':{},'tick':{'tick':'off'}},{'id':'bad','name':'Bad','settings':{}}]}); prefs=planner.preferences({'settings':saved})
+        self.assertEqual((prefs['wall_tick']['tick'],prefs['wall_profiles'][0]['tick']['tick'],'tick' in prefs['wall_profiles'][1]),('confetti','off',False))
+        # The keyboard of a display follows the same rule and survives going back: it stands outside of the strict options.
+        saved=planner.clean_preferences({'wall_keyboard':'own','wall_profiles':[{'id':'flur','name':'Flur','settings':{},'keyboard':'system'},{'id':'bad','name':'Bad','settings':{},'keyboard':'swipe'}]}); prefs=planner.preferences({'settings':saved})
+        self.assertEqual((prefs['wall_keyboard'],prefs['wall_profiles'][0]['keyboard'],'keyboard' in prefs['wall_profiles'][1],planner.clean_preferences({'wall_keyboard':['x']})['wall_keyboard']),('own','system',False,''))
         self.assertFalse(planner.clean_wall_accessibility({})['kiosk_quick'])
         with self.assertRaises(ValueError): planner.clean_wall_accessibility({'kiosk_quick':'yes'})
 

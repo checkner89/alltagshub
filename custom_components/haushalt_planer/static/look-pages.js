@@ -1,11 +1,11 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {homeType} from './household-words.js?v=0.92.1';
-import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.92.1';
-import {devicePresentation} from './device-ui.js?v=0.92.1';
-import {rowMenu} from './menu-ui.js?v=0.92.1';
-import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.92.1';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.1';
+import {homeType} from './household-words.js?v=0.93.0-beta.1';
+import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.93.0-beta.1';
+import {devicePresentation} from './device-ui.js?v=0.93.0-beta.1';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
+import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.93.0-beta.1';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.93.0-beta.1';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 

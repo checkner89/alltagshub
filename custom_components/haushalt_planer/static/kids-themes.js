@@ -84,7 +84,8 @@ export function applyKidsTheme(p,t,main,model){
  const row=el(p,'div',null,'kid-tools'),toggle=el(p,'button','🎨 '+t('Design','Design'),'kid-picture-toggle');
  toggle.type='button';toggle.dataset.kidDesign='';toggle.setAttribute('aria-expanded',String(!!open.get(p)));
  toggle.addEventListener('click',e=>{e.stopPropagation();open.set(p,!open.get(p));p.render();p.shadowRoot.querySelector('[data-kid-design]')?.focus({preventScroll:true})});
- row.append(toggle);hero.append(row);
+ const cheer=el(p,'button','✨ '+t('Beim Abhaken','When Ticking Off'),'kid-picture-toggle');cheer.type='button';cheer.dataset.tickSettings='';
+ row.append(toggle,cheer);hero.append(row);
  if(!open.get(p))return;
  const box=el(p,'section',null,'kid-designs');box.setAttribute('role','group');box.setAttribute('aria-label',t('Design wählen','Choose a Design'));
  for(const key of kidsThemes(mode)){

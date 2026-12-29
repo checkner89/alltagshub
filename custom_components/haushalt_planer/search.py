@@ -5,7 +5,7 @@ from functools import lru_cache
 from .planner import preferences,monday
 from .rooms import task_room_ids
 
-KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory','board')
+KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory','board','trips','vehicles','pets')
 LIMIT=12
 
 def norm(value):
@@ -65,4 +65,8 @@ def search_household(data,query,today,kind='all'):
     group('inventory',data.get('inventory',[]),lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),''),' '.join(str(t.get(k) or '') for k in ('brand','model','serial','note')),''))
     # Never the password of a network, not even as a hit.
     group('board',(data.get('board') or {}).get('notes',[]),lambda t:(t['id'],t['title'],t['text'][:180],' '.join((t['phone'],t['mail'],t['ssid'])),''))
+    # Names only: no plate, address, booking, price or health detail, not even as a silent hit.
+    group('trips',(data.get('trips') or {}).get('rows',[]),lambda t:(t['id'],t['title'],'','',t.get('start','')))
+    group('vehicles',data.get('vehicles',[]),lambda t:(t['id'],t['name'],'','',''))
+    group('pets',data.get('pets',[]),lambda t:(t['id'],t['name'],'','',''))
     return {'groups':groups}

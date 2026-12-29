@@ -8,7 +8,7 @@ from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
 from .recipe_import_formats import decode_document,document_recipes,map_recipe
 from .recipe_source import normalize_image
-from .kitchen_recipe import preserve_or_clear_rows, _labels
+from .kitchen_recipe import preserve_or_clear_rows, _labels, season_day, season_rank
 PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
@@ -161,7 +161,8 @@ def cooking_statistics(items):
     return {'recipes':len(items),'cooked_recipes':len(cooked),'recipe_days':sum(n for _,n in cooked),
             'top':[{'title':title,'days':n} for title,n in cooked[:5]]}
 
-def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category='',filters=None):
+def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category='',filters=None,day=None):
+    day=season_day(day)
     if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool or not isinstance(category,str) or len(category)>100: raise ValueError('Ungültige Rezeptsuchanfrage.')
     f=kitchen_filters(filters)
     q=key(query.strip()); cat=key(category.strip())
@@ -184,6 +185,8 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
     if f.get('sort')=='rating': matches.sort(key=recipe_stars,reverse=True)
     if f.get('sort')=='time': matches.sort(key=lambda r:recipe_minutes(r) if recipe_minutes(r) is not None else float('inf'))
     if f.get('sort')=='recent': matches.sort(key=lambda r:max(r.get('cooked_dates') or ['']),reverse=True)
+    # Picking a dish for a day: in season first, out of season last, otherwise the chosen order. Nothing is hidden.
+    if day: matches.sort(key=lambda r:season_rank(r,day))
     page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]; previews={}
     for r in matches[page*PAGE:(page+1)*PAGE]:
@@ -192,6 +195,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
         if not row['yield'] and (servings:=recipe_base(r)): row['yield']=str(servings)
         for field in ('tags','cookbooks','tools','rating','cooked_dates'):
             if field in r: row[field]=r[field]
+        if r.get('season_months'): row.update(season_months=r['season_months'],**({'in_season':season_rank(r,day)==0} if day else {}))
         if r.get('ratings'): row['rating']=recipe_stars(r)
         if thumbnails:
             image=_thumbnail(r,media,previews)

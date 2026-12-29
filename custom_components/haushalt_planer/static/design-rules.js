@@ -326,6 +326,8 @@ export const RULES_CSS = String.raw`
 :host main .regional-holiday-next:not(#x):not(#y){display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:2px 0!important;margin:0;border:0;border-radius:0;background:transparent!important;font-size:var(--fs-caption,13px)}
 :host main .regional-holiday-next>b:not(#x){flex:none;font-size:var(--fs-caption,13px);font-weight:600;color:var(--muted)}
 :host main .regional-holiday-next>span:not(#x){flex:0 1 auto;font-size:var(--fs-caption,13px);color:var(--ink)}
+:host main .regional-note:not(#x){display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;font-size:var(--fs-caption,13px);color:var(--muted)}
+:host main .regional-note>button:not(#x){width:auto;min-height:44px;padding:4px 12px;font-size:var(--fs-caption,13px)}
 :host main .regional-holiday-next>small:not(#x){font-size:var(--fs-caption,13px);color:var(--muted)}
 `;
 
@@ -1065,7 +1067,7 @@ export const KITCHEN081_CSS = `
 :host main:has(.savebar[data-settings-savebar]:not([hidden])){padding-bottom:120px}
 @media(max-width:379px){:host main .savebar[data-settings-savebar][data-wizard="false"]:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 :host main .savebar[data-settings-savebar][data-wizard="false"]>small,:host main .savebar[data-settings-savebar][data-wizard="false"]>[data-action="reload-draft"]{grid-column:1/-1}
-:host main .savebar[data-settings-savebar][data-wizard="false"]>button{width:100%;min-height:44px;margin:0;white-space:nowrap}
+:host main .savebar[data-settings-savebar][data-wizard="false"]>button{width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;text-wrap:balance}
 
 :host main .calendar-quick-tools button:not(#x){min-height:44px;white-space:normal;flex:0 1 auto}
 :host main [data-calendar-source-settings] .calendar-settings:not(#x),:host main .device-settings .calendar-settings:not(#x){margin:12px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
@@ -1094,6 +1096,33 @@ export const KITCHEN081_CSS = `
 :host main .task-checklist:not(#x){padding:0!important;margin-block:0 8px;margin-inline-start:28px!important;border:0;border-radius:0;background:none;min-width:0}
 :host main .task-checklist:last-child:not(#x){margin-bottom:0}
 :host main .task.done+.task-checklist>summary:not(#x){color:var(--muted)}
+/* A late task on the phone: box, name, one line of facts, one line of buttons. */
+:host main .task.late-row:not(#x#y){display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:start;gap:0;padding-block:4px}
+:host main .late-row>.taskcheck:not(#x#y){grid-column:1;width:44px;min-height:44px;margin:0 -12px 0 -8px;padding:12px 8px;box-sizing:border-box;display:block}
+:host main .late-row>.taskcheck>input:not(#x#y){margin:0;display:block}
+:host main .late-copy{grid-column:2;min-width:0;display:block}
+:host main .late-row>.task-options:not(#x#y){grid-column:3;align-self:start}
+:host main .late-name:not(#x#y#z){display:block;width:100%;min-height:44px;padding:11px 0;border:0;background:none;box-shadow:none;text-align:start;font:inherit;color:var(--ink);cursor:pointer}
+:host main .late-name>strong{display:block;font-size:inherit;overflow-wrap:anywhere;hyphens:manual}
+:host main .late-name:not(#x#y#z#w)::after{content:none!important}
+:host main .late-name+*{margin-top:-8px}
+:host main .late-more{padding:4px 0 0;font-size:var(--fs-caption,13px)}
+:host main .late-more[hidden]{display:none}
+:host main .late-more .description:not(#x){display:block;margin:0 0 4px;-webkit-line-clamp:none;max-height:none}
+:host main .late-who{margin:0;color:var(--muted)}
+:host main .late-actions{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;min-width:0}
+:host main .late-check:not(#x#y#z),:host main .late-actions>.task-overdue>summary:not(#x#y#z#w#v){display:inline-flex;align-items:center;gap:8px;min-height:44px;width:auto;padding:0;border:0!important;background:none!important;box-shadow:none;color:var(--ink);font-size:var(--fs-label,13px);font-weight:600;white-space:nowrap}
+:host main .late-actions>.task-overdue>summary:not(#x#y#z#w#v){color:var(--accent)}
+:host main .late-actions>.task-overdue>summary:not(#x#y#z#w#v)::after,:host main .late-check:not(#x#y#z)::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+:host main .late-check:not(#x#y#z)::after{color:var(--accent);transform:rotate(-45deg)}
+:host main .late-check[aria-expanded=true]:not(#x#y#z)::after,:host main .late-actions>.task-overdue[open]>summary:not(#x#y#z#w#v)::after{transform:rotate(225deg) translate(-2px,-2px)}
+:host main .late-actions>.task-overdue:not(#x#y){margin-inline-start:auto;margin-inline-end:2px}
+:host main .late-actions>.task-checklist:not(#x#y){flex:0 0 100%;margin:0!important}
+:host main .late-actions>.task-checklist:not([open]){display:none}
+:host([data-look="new"]) :where(main .late-actions>.task-overdue>summary):not(#a#b#c#d#e#f#g#h){background:none!important;padding:0!important;border:0!important}
+:host([data-look="new"]) :where(main .late-actions>.task-overdue):not(#a#b#c#d#e#f#g#h){margin-block:0!important}
+:host([data-look="new"]) :where(main .late-name+.task-badges):not(#a#b#c#d#e#f#g#h),:host([data-look="new"]) :where(main .late-name+small):not(#a#b#c#d#e#f#g#h){margin-block:-10px 0!important}
+:host main .late-actions>.task-checklist>summary:not(#x#y){display:none}
 /* Groups on the tasks page that stay closed until somebody opens them. */
 :host main .my-task-fold>details>summary:not(#x#y){display:flex;align-items:center;gap:12px;min-height:44px;padding:0;margin:0;list-style:none;cursor:pointer}
 :host main .my-task-fold>details>summary::-webkit-details-marker{display:none}
@@ -1178,6 +1207,11 @@ export const KITCHEN081_CSS = `
 :host main .repeat-days>.days:not(#x){display:grid;grid-template-columns:repeat(7,minmax(0,48px));gap:8px;margin:0}
 :host main .repeat-days .day>span:not(#x){min-width:0;min-height:44px}
 @media(max-width:350px){:host main .repeat-days>.days:not(#x){grid-template-columns:repeat(4,minmax(0,1fr))}:host main .repeat-choice>.care-chips>button:not(#x#y#z){font-size:12.5px}}
+:host main .recipe-season{margin-block:16px}
+:host main .recipe-season>.season-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;max-width:560px}
+:host main .recipe-season>.season-months>button:not(#x#y#z){min-width:0;padding-inline:4px}
+@media(max-width:600px){:host main .recipe-season>.season-quick:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}:host main .recipe-season>.season-months:not(#x){grid-template-columns:repeat(4,minmax(0,1fr))}}
+:host main .meal-choice .season-now{display:block;color:var(--accent)}
 :host main .repeat-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:end;min-width:0}
 @media(min-width:601px){:host main .repeat-row{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 :host main .repeat-row>label:not(#x){margin:0;min-width:0}
@@ -1467,7 +1501,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog>.hp-bar{justify-content:space-between;flex-wrap:nowrap}
 .hp-dialog>.hp-bar>h2,.hp-dialog>.hp-bar>h3{flex:1 1 auto}
 .hp-dialog>.hp-bar>button{flex:none;white-space:nowrap;overflow-wrap:normal}
-.hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:8px}
+.hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:8px}
 .hp-dialog .hp-receipt-numbers label{margin:0}
 .hp-dialog .hp-kitty:not([hidden]){display:grid;gap:12px;margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:16px}
 .hp-dialog .hp-kitty label{margin:0}
@@ -1482,13 +1516,13 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-receipt-choices>button{margin:0;width:100%}
 .hp-dialog .hp-receipt-items{border:1px solid var(--line);border-radius:16px}
 .hp-dialog .hp-receipt-items:empty{display:none}
-.hp-dialog .hp-receipt-items>article{display:block;border:0;border-radius:0;padding:0}
+.hp-dialog .hp-receipt-items>article{position:relative;display:block;border:0;border-radius:0;padding:0}
 .hp-dialog .hp-receipt-items>article+article{border-top:1px solid var(--line)}
 .hp-dialog .hp-receipt-item{display:block}
 .hp-dialog .hp-receipt-item>:not(summary){margin:12px 12px 0}
 .hp-dialog .hp-receipt-item>input,.hp-dialog .hp-receipt-item>select,.hp-dialog .hp-receipt-item>button{width:calc(100% - 24px)}
 .hp-dialog .hp-receipt-item[open]{padding-bottom:12px}
-.hp-dialog .hp-receipt-item>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;list-style:none;border-radius:16px}
+.hp-dialog .hp-receipt-item>summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 12px;list-style:none;border-radius:16px}
 .hp-dialog .hp-receipt-item>summary::-webkit-details-marker{display:none}
 .hp-dialog .hp-receipt-item>summary::before{content:none!important;display:none!important}
 .hp-dialog .hp-receipt-item>summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 2px 0 0;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg)}
@@ -1496,10 +1530,14 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-receipt-name{flex:1 1 auto;line-height:1.35}
 .hp-dialog .hp-receipt-name small{line-height:1.4}
 .hp-dialog .hp-receipt-doubt:not([hidden]){display:block;margin-top:2px;font-size:13px;line-height:1.4;font-style:normal;font-weight:600;color:var(--danger)}
-.hp-dialog .hp-doubtful{box-shadow:inset 0 0 0 1px var(--danger)}
 .hp-dialog .hp-receipt-gap>p{font-size:14px;line-height:1.45}
-.hp-dialog .hp-receipt-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hp-dialog .hp-incomplete>details>summary>.hp-receipt-price{color:var(--danger)}
+.hp-dialog .hp-receipt-item>summary>.hp-receipt-name{margin-inline-end:104px}
+.hp-dialog .hp-receipt-items>article{margin:0!important}
+.hp-dialog .hp-receipt-items>article>.hp-receipt-cost{position:absolute;top:5px;inset-inline-end:38px;width:96px;margin:0;font-size:0;line-height:0}
+.hp-dialog .hp-receipt-cost>input{width:100%;min-height:44px;margin:0;padding:8px 10px;font-size:16px;line-height:1.3;text-align:end;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.hp-dialog .hp-receipt-cost>input::-webkit-inner-spin-button{display:none}
+.hp-dialog .hp-incomplete>.hp-receipt-cost>input:placeholder-shown,.hp-dialog .hp-doubtful>.hp-receipt-cost>input{border-color:var(--danger)}
+.hp-dialog .hp-receipt-fix:not([hidden]){display:block;margin:0 12px 10px}
 .hp-dialog .hp-draft{display:grid;gap:12px}
 .hp-dialog .hp-draft>button{justify-self:start}
 .hp-dialog .hp-draft>:empty,.hp-dialog .hp-draft>[hidden]{display:none}
@@ -1546,7 +1584,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.93.0-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1767,7 +1805,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.93.0-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -1843,6 +1881,25 @@ export const POLISH088_CSS=String.raw`
 :host dialog.store-sheet .store-choice[aria-pressed=true]::after{content:'✓';margin-inline-start:auto;color:var(--accent);font-weight:800}
 
 /* One store and its picture */
+:host dialog.store-sheet.tick-sheet{width:min(460px,100vw)}
+@media(max-width:600px){:host dialog.store-sheet.tick-sheet{width:100vw}}
+:host dialog .tick-sheet-body{display:grid;gap:16px;padding:16px}
+:host dialog .tick-choices{display:grid;gap:8px}
+:host dialog.store-sheet .tick-choice:not(#x#y){width:100%;margin:0;padding:10px 14px;text-align:start}
+:host dialog .tick-choice>span{display:grid;gap:2px;min-width:0}
+:host dialog .tick-choice small{color:var(--muted);font-weight:400}
+:host dialog.store-sheet .tick-choice[aria-checked=true]:not(#x#y){border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+:host dialog.store-sheet .tick-choice[aria-checked=true]::after{content:'✓';margin-inline-start:auto;color:var(--accent);font-weight:800}
+:host dialog .tick-sheet-body>.checkline{margin:0}
+:host dialog .tick-trial{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tonal)}
+:host dialog.store-sheet .tick-trial h3{margin:0}
+:host dialog .tick-trial label{margin:0}
+:host dialog .tick-trial select{width:100%;min-width:0}
+:host dialog .tick-sample{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 14px;border-radius:12px;background:var(--surface);cursor:pointer}
+:host dialog .tick-sample input:not(#x){flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}
+:host dialog .tick-sheet-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:var(--surface);border-top:1px solid var(--line)}
+:host dialog .tick-sheet-foot button:not(#x){min-height:44px;margin:0}
+:host main .appearance-tick:not(#x){min-height:44px;justify-self:start}
 :host dialog.store-sheet.store-picture-sheet{width:min(420px,100vw)}
 @media(max-width:600px){:host dialog.store-sheet.store-picture-sheet{width:100vw}}
 :host dialog.store-sheet .store-picture-body{display:grid;gap:12px;padding:16px}
@@ -2095,6 +2152,8 @@ export const POLISH088_CSS=String.raw`
 /* Long shopping lists: rows away from the screen cost nothing until they come close. An open menu may reach over its row. */
 :host main[data-long-list] .shopping-category-group .shopping-row:not(:has(details[open])):not(.market-moving){content-visibility:auto;contain-intrinsic-height:auto 46px}
 :host main[data-long-list].experience-shopping-focus .shopping-category-group .shopping-row:not(.market-moving){contain-intrinsic-height:auto 57px}
+/* The same for long task lists. The focus ring may still reach over the edge of its row. */
+:host main[data-long-list] .task:not(:has(details[open])){content-visibility:auto;contain-intrinsic-height:auto 84px;overflow-clip-margin:8px}
 /* More to the side: the edge that hides something fades out (scroll-hint.js). */
 :host [data-more-sideways]{--fade-start:0px;--fade-end:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
 :host [data-more-sideways^=start]{--fade-start:32px}
@@ -2129,6 +2188,21 @@ export const POLISH088_CSS=String.raw`
 :host .dictate-fields>label:first-child,:host .dictate-fields>label:nth-child(2),:host .dictate-fields>label:nth-child(5){grid-column:1/-1}
 :host .dictate-fields input,:host .dictate-fields select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin:0}
 :host .dictate-error{color:var(--danger)}
+/* ---- the keyboard Alltagshub draws itself, for wall displays without one (wall-keyboard.js) ---- */
+:host dialog.app-dialog.has-keys:not(#x#y){inset:8px 0 auto;width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - var(--wall-keys,220px) - 16px);margin:0 auto;padding:16px;overflow:hidden auto;overscroll-behavior:contain;animation:none;transform:none}
+:host dialog.has-keys .dictate-body{gap:10px}
+@media(min-width:520px){:host dialog.has-keys .dictate-choices{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+:host .wall-keys{position:fixed;z-index:2;inset:auto 0 0;display:grid;gap:6px;box-sizing:border-box;margin:0;padding:8px max(4px,calc((100vw - 900px)/2)) max(8px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--soft);touch-action:none;user-select:none;-webkit-user-select:none}
+:host .wall-keys-line{display:flex;justify-content:center;gap:clamp(2px,.7vw,6px)}
+:host .wall-keys .wall-key:not(#x#y#z#w#v){display:grid;flex:1 1 0;place-items:center;box-sizing:border-box;min-width:0;max-width:78px;height:clamp(44px,7.4vh,60px);min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface,var(--bg))!important;box-shadow:none;color:var(--ink)!important;font-size:clamp(18px,2.6vh,24px);font-weight:500;line-height:1;transform:none;transition:none}
+:host .wall-keys .wall-key:active:not(#x#y#z#w#v#u){background:var(--accent-soft)!important}
+:host .wall-keys .wall-key.is-wide:not(#x#y#z#w#v){flex-grow:1.4;max-width:110px;font-size:16px}
+:host .wall-keys .wall-key.is-space:not(#x#y#z#w#v){flex-grow:5;max-width:none}
+:host .wall-keys .wall-key.is-done:not(#x#y#z#w#v#u){flex:0 1 auto;max-width:none;padding-inline:clamp(10px,2vw,22px);border-color:transparent;background:var(--accent)!important;color:var(--onaccent,#fff)!important;font-size:16px;font-weight:650}
+:host .wall-keys .is-shift[aria-pressed=true]:not(#x#y#z#w#v#u){background:var(--accent-soft)!important;color:var(--accent)!important}
+:host .wall-keys .is-shift.is-locked:not(#x#y#z#w#v#u#t){background:var(--accent)!important;color:var(--onaccent,#fff)!important}
+:host .wall-keys svg{width:24px;height:24px}
+@media(max-width:480px){:host .wall-keys .wall-key:not(#x#y#z#w#v){border-radius:6px;font-size:19px}:host .wall-keys .is-wide:not(#x#y#z#w#v){font-size:14px}}
 :host .dictate-error:empty{display:none}
 :host .wall-editor-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 20px;padding-top:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));border-bottom:1px solid var(--line)}
 :host .wall-editor-title h2:not(#x){margin:0;font-size:20px;line-height:1.25;outline:0}
@@ -2569,7 +2643,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.93.0-beta.1: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3436,6 +3510,8 @@ export const PETS_CSS=String.raw`
 :host main .pet-photo{flex:none;display:inline-grid;place-items:center;overflow:hidden;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
 :host main .pet-photo img,:host main .pet-photo svg{display:block;width:100%;height:100%;object-fit:cover}
 :host main .pet-photo svg{width:68%;height:68%}
+/* Next to the people of a trip a pet has the same size as they have. */
+:host main .pet-photo.trip-pet{width:26px;height:26px;box-shadow:0 0 0 2px var(--surface)}
 :host main .pet-photo>span{font-size:18px;line-height:1}
 :host main .pet-photo.is-large{width:72px;height:72px;border-radius:22px}
 :host main .pet-face:not(#x#y){position:relative;flex:none;width:72px;height:72px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:22px;background:transparent;box-shadow:none}
@@ -3596,7 +3672,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.93.0-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3875,6 +3951,45 @@ ${PETS_CSS}
 :host main .demo-banner~section>button+label:not(#x#y){margin-block-start:12px}
 :host main .demo-banner~section>label+button:not(#x#y){margin-block:12px 4px}
 :host main .demo-banner~section>button:has(+.demo-row):not(#x#y){margin-block-end:12px}
+/* The demo: one short line on top, three households to choose from and tasks with a real box to tick. */
+:host main .demo-compact:not(#x#y){display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;margin-block-end:12px}
+:host main .demo-compact>strong{font-size:14px;font-weight:600}
+:host main .demo-compact>.demo-compact-actions:not(#x#y){display:flex;gap:8px;margin:0}
+:host main .demo-compact-actions>button:not(#x#y){width:auto;min-width:0;min-height:44px;margin:0;padding:8px 14px}
+:host main .demo-homes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 8px;padding:4px;border-radius:14px;background:var(--soft)}
+:host main .demo-homes>button{min-width:0;min-height:48px;border-radius:10px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+:host :where(main .demo-homes)>button:not(#a#b#c#d#e#f#g#h){width:auto!important;margin:0!important;padding:6px 8px!important;border:0!important;background:none!important;color:var(--muted)!important;font-weight:500!important;box-shadow:none!important}
+:host :where(main .demo-homes)>button[aria-pressed=true]:not(#a#b#c#d#e#f#g#h){background:var(--accent)!important;color:var(--onaccent)!important;font-weight:600!important}
+:host main .demo-today-head:not(#x#y){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+:host main .demo-today-head>h3:not(#x#y){margin:0}
+:host main .demo-today-head>button:not(#x#y){flex:none;width:auto;margin:0}
+:host main .demo-today-head+label:not(#x#y){margin:0 0 12px}
+:host main .demo-hint{margin:0 0 12px;color:var(--muted);font-size:14px}
+:host main .demo-row.demo-task:not(#x#y){display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:8px;min-height:56px}
+:host main .demo-task>.taskcheck:not(#x#y){display:flex;flex:1 1 0;align-items:center;gap:12px;min-width:0;min-height:44px;margin:0;cursor:pointer}
+:host main .demo-task>.taskcheck>input{flex:none}
+:host main .demo-task>.taskcheck>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+:host main .demo-task.done strong{color:var(--muted);text-decoration:line-through}
+:host main .demo-task>.demo-undo:not(#x#y){flex:none;width:auto;min-height:44px;margin:0;padding:6px 10px;border:0;background:none;color:var(--accent);font-size:14px;box-shadow:none}
+:host main .demo-progress{display:grid;gap:6px;margin:0 0 8px}
+:host main .demo-progress>progress{width:100%;margin:0}
+:host main .demo-vote:not(#x#y){display:flex;flex-flow:row nowrap;align-items:center;gap:12px}
+:host main .demo-vote>button:not(#x#y){display:grid;flex:1 1 0;gap:2px;width:auto;min-width:0;min-height:56px;margin:0;padding:8px 14px;text-align:start;justify-items:start}
+:host main .demo-vote>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--soft)}
+:host main .demo-vote>b{flex:none;min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+:host main .demo-wall{overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--bg,var(--surface))}
+:host main .demo-wall>header{position:relative;display:grid;align-content:center;gap:2px;min-height:132px;overflow:hidden}
+:host :where(main .demo-wall)>header:not(#a#b#c#d#e#f#g#h){margin:0!important;padding:16px 24px!important;border:0!important}
+:host main .demo-banner~section>label:not(#x#y){margin-block-end:12px}
+:host main .demo-wall>header>i{position:absolute;inset-block:0;inset-inline-end:0;width:58%;mask-image:linear-gradient(to right,transparent,#000 40%);-webkit-mask-image:linear-gradient(to right,transparent,#000 40%)}
+:host main .demo-wall>header>i>svg{width:100%;height:100%}
+:host main .demo-wall>header>b,:host main .demo-wall>header>span{position:relative}
+:host main .demo-wall-clock{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+:host main .demo-wall-cards{display:grid;gap:12px;padding:12px}
+:host main .demo-wall-cards>div{min-width:0;padding:12px 16px;border-radius:14px;background:var(--surface)}
+:host main .demo-wall-cards h3:not(#x#y){margin:0 0 8px}
+:host main .demo-wall-cards p+h3:not(#x#y){margin-block-start:16px}
+@media (min-width:740px){:host main .demo-wall-cards{grid-template-columns:3fr 2fr}}
 `;
 
 // The display beside a bed. At night the page is black with warm, dim type: readable, but no lamp.
@@ -4017,6 +4132,7 @@ export const ROOM_CSS=String.raw`
 :host .year-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4}
 :host .year-facts dt:not(#x#y),:host .year-facts dd:not(#x#y){margin:0;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
 :host .year-facts dd:not(#x#y){flex:0 1 auto;max-width:62%;overflow-wrap:break-word;font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
+:host .year-facts dd.is-short:not(#x#y){flex-shrink:0;white-space:nowrap}
 :host .year-page .year-note:not(#x#y){font-size:14px;line-height:1.45;color:var(--muted)}
 :host .year-money>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:650;color:var(--accent)}
 :host .year-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
@@ -4035,6 +4151,22 @@ export const ROOM_CSS=String.raw`
 :host .year-keep label>span{display:grid;min-width:0}
 :host .year-keep small:not(#x#y){margin:0;font-size:13px;color:var(--muted)}
 :host .year-keep b{font-size:16px;overflow-wrap:anywhere}
+:host .year-line{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+:host .year-line>label:not(#x#y){flex:1;min-width:0;border-top:0}
+:host .year-page .year-love:not(#x#y#z){flex:none;display:grid;place-items:center;width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+:host .year-page .year-love[aria-pressed=true]:not(#x#y#z){color:var(--accent)}
+:host .year-page .year-love[aria-pressed=true] path{fill:currentColor}
+:host .year-page .year-as-list:not(#x#y){justify-self:start;min-height:44px;padding:0;border:0;background:transparent;color:var(--accent);font:inherit;font-size:15px;font-weight:650;cursor:pointer;text-align:start}
+/* The year as a list: the picture steps back, nothing moves. */
+:host dialog.year-review[data-plain]:not(#x#y#z){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+:host dialog.year-review[data-plain] .year-scene:not(#x#y#z),:host dialog.year-review[data-plain] .year-bar:not(#x#y#z){display:none}
+:host dialog.year-review[data-plain] .year-sheet{grid-template-rows:minmax(0,1fr) auto}
+:host dialog.year-review[data-plain] .year-stage{align-items:start}
+:host dialog.year-review[data-plain] .year-page{animation:none;gap:20px}
+:host dialog.year-review[data-plain] .year-head:not(#x#y){font-size:28px}
+:host .year-part{display:grid;gap:6px}
+@media(max-width:760px){:host dialog.year-review[data-plain] .year-close:not(#x#y#z){background:transparent;color:var(--ink)}}
+:host .year-part>h3:not(#x#y){margin:0;font-size:18px;line-height:1.3;font-weight:650;color:var(--ink)}
 :host .year-page .year-print:not(#x#y){justify-self:start;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
 :host .year-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
 :host dialog.year-review .year-foot>button:not(#x#y){min-height:48px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
@@ -4417,6 +4549,16 @@ export const WALL_HOUSEHOLD_CSS=String.raw`
 :host .wall[data-wall-layout-view=household] .wall-day-event .wall-note-icon svg{width:1.22em;height:1.22em}
 :host .wall[data-wall-layout-view=household] .wall-day-title{min-width:auto;max-width:100%;font-weight:700;overflow-wrap:break-word}
 :host .wall[data-wall-layout-view=household] .wall-day-time{flex:none;font-size:.86em;color:color-mix(in srgb,var(--ink) 78%,var(--wall-gold))}
+:host .wall[data-wall-layout-view=household] .wall-due{display:flex;flex:0 1 auto;align-items:center;flex-wrap:wrap;gap:.1em .5em;min-width:0}
+:host .wall[data-wall-layout-view=household] .wall-due>strong{max-width:100%;overflow-wrap:anywhere}
+:host .wall[data-wall-layout-view=household] .wall-due .wall-note-icon svg{width:1.22em;height:1.22em}
+:host .wall[data-wall-layout-view=household] .wall-rest:not(#x#y#z){display:none;margin:0;color:var(--muted);font-size:1em;font-weight:650;line-height:1.3}
+/* More below: a display on the wall has no scroll bar to show it. */
+:host .wall .wall-further:not(._):not(#x#y#z){position:absolute;z-index:2;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--ink)}
+:host .wall .wall-further[hidden]:not(._):not(#x#y#z){display:none}
+:host .wall .wall-further>span{display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:1px solid var(--line);border-radius:50%;background:var(--surface,var(--bg))}
+:host .wall .wall-further svg{width:20px;height:20px}
+:host .wall .wall-session>.wall-further:not(._):not(#x#y#z){position:static;flex:none;margin-inline-end:auto}
 /* ---- the columns ---- */
 :host .wall[data-wall-layout-view=household]>.wall-body{display:grid;flex:1 1 0;grid-template-columns:minmax(0,2fr) minmax(0,.8fr);grid-template-rows:fit-content(100%);align-content:start;gap:0;min-height:0;overflow:hidden;padding-block:1.6em}
 :host .wall[data-wall-layout-view=household]>.wall-body[data-wall-persons="1"]{grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr)}
@@ -4570,6 +4712,24 @@ export const WALL_HOUSEHOLD_CSS=String.raw`
  :host .wall[data-wall-layout-view=household]>.wall-foot>*{box-sizing:border-box;margin:0;padding:.7em max(3.3cqw,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));font-size:calc(clamp(15px,1.5cqw,54px)*var(--wall-text-scale,1));background:var(--bg);color:var(--muted)}
  :host .wall[data-wall-layout-view=household]>.wall-foot>.wall-quiet,:host .wall[data-wall-layout-view=household]>.wall-foot>.wall-quick-actions{flex:none;justify-content:flex-start;border-top:1px solid var(--wall-line)}
  :host .wall[data-wall-layout-view=household]>.wall-foot>.wall-session{position:sticky;bottom:0;z-index:1;flex:none;flex-wrap:nowrap;max-width:none;padding-block:.3em max(.3em,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border-top:1px solid var(--wall-line)}
+}
+@container wall (max-width:949.9px) and (orientation:portrait){
+ /* Upright: time, today's appointments, the open tasks, and then the rest under a name of its own. */
+ :host .wall[data-wall-layout-view=household]>.wall-body:not(#x#y):not(.wall-single){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4em 3cqw}
+ :host .wall[data-wall-layout-view=household] .wall-main+.wall-side:not(#x){display:contents}
+ :host .wall[data-wall-layout-view=household] :not(.wall-single)>.wall-side>.wall-card[data-wall-widget=calendar],:host .wall[data-wall-layout-view=household] :not(.wall-single)>.wall-main,:host .wall[data-wall-layout-view=household] .wall-rest{grid-column:1/-1}
+ :host .wall[data-wall-layout-view=household] :not(.wall-single)>.wall-side>.wall-card[data-wall-widget=calendar]{order:-1}
+ :host .wall[data-wall-layout-view=household] .wall-due{flex:1 0 100%}
+ :host .wall[data-wall-layout-view=household] .wall-rest:not(#x#y#z){display:block;order:1;padding-top:1.1em;border-top:1px solid var(--wall-line)}
+ :host .wall[data-wall-layout-view=household] :not(.wall-single)>.wall-side>.wall-card:not([data-wall-widget=calendar]){order:2}
+ :host .wall[data-wall-layout-view=household] .wall-head .wall-season:not(#x){max-width:min(100%,500px,33cqh)}
+}
+@container wall (orientation:landscape) and (min-height:520.1px) and (max-height:680px){
+ /* A small tablet lying down: the picture gives its height to the day. */
+ :host .wall[data-wall-layout-view=household] .wall-head .wall-season:not(#x){justify-self:center;width:auto;max-width:42cqh}
+ :host .wall[data-wall-layout-view=household]>.wall-body:not(#x){padding-block:.7em}
+ :host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){padding-block:.4em}
+ :host .wall[data-wall-layout-view=household]>.wall-foot:not(#x)::before{margin-top:-.4em}
 }
 @container wall (max-width:679.9px){
  :host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x){padding-inline:5cqw}

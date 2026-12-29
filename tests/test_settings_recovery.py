@@ -60,6 +60,15 @@ class SettingsRecoveryTests(unittest.TestCase):
         invalid=deepcopy(old);invalid["settings"]["wall_profiles"][0]["size"]="huge"
         invalid["checksum"]=recovery.digest({k:v for k,v in invalid.items() if k!="checksum"})
         with self.assertRaises(ValueError): recovery.state({"retention":14,"snapshots":[invalid]})
+    def test_going_back_a_version_keeps_the_history(self):
+        """0.92.1 refuses the whole history when a snapshot holds a name it does not know. This version drops only that name."""
+        settings={"wall_tick":{"tick":"confetti"},"wall_keyboard":"own","meals_enabled":True}
+        history,_=recovery.capture(None,settings,datetime.now(timezone.utc))
+        self.assertFalse({"wall_tick","wall_keyboard"}&set(history["snapshots"][0]["settings"]))
+        self.assertEqual({k:recovery.restored({**settings,"meals_enabled":False},history["snapshots"][0])[k] for k in settings},settings)
+        newer=history["snapshots"][0]; newer["settings"]["something_new"]=1; newer["checksum"]=recovery.digest({k:v for k,v in newer.items() if k!="checksum"})
+        kept=recovery.state(history)["snapshots"][0]["settings"]; self.assertTrue(kept["meals_enabled"]); self.assertNotIn("something_new",kept)
+
     def test_wall_layout_is_part_of_the_settings_history(self):
         layout={"order":["progress","calendar"],"zones":{"progress":"main"}}
         history,_=recovery.capture(None,{"wall_layout":layout,"wall_progress":True},datetime.now(timezone.utc))

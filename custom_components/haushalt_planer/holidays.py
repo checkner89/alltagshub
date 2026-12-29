@@ -1,4 +1,5 @@
 """Read-only, opt-in regional holidays. Public data: OpenHolidays API (ODbL 1.0)."""
+import asyncio
 from datetime import date,timedelta
 from collections import OrderedDict
 
@@ -59,6 +60,7 @@ class HolidayCache:
     def __init__(self):
         self.items=OrderedDict()
         self.active=set()
+        self.running={}
         self.last_request={}
     def get(self,key,now):
         item=self.items.get(key)
@@ -72,6 +74,20 @@ class HolidayCache:
         self.last_request[user,key[1]]=now;self.active.add(key);return True
     def release(self,key):
         self.active.discard(key)
+    async def shared(self,key,user,now,start):
+        """The rows for this region, kind and year. Whoever asks for the same while it runs waits for that one request.
+
+        `start` begins the request as a task of its own: when one page is closed, the others still get their answer.
+        None means that too many different requests run already."""
+        task=self.running.get(key)
+        if task is None:
+            if not self.acquire(key,user,now): return None
+            task=self.running[key]=start()
+            def done(task,key=key):
+                self.running.pop(key,None);self.release(key)
+                if not task.cancelled(): task.exception()
+            task.add_done_callback(done)
+        return await asyncio.shield(task)
     def put(self,key,value,now):
         self.items[key]=(now,value);self.items.move_to_end(key)
         while len(self.items)>MAX_CACHE:self.items.popitem(last=False)

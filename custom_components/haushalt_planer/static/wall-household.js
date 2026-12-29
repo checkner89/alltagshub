@@ -2,7 +2,7 @@
 // what matters today, a column per person, the week next to them and the quiet facts at the bottom.
 // Nothing is fetched or built twice here. The parts come finished from wall-ui.js, with their rights, buttons and
 // listeners, and only move to their place. A display that somebody arranged keeps its own arrangement.
-import {el,weekCard,WALL_WIDGETS} from './wall-widgets.js?v=0.92.1';
+import {el,weekCard,WALL_WIDGETS} from './wall-widgets.js?v=0.93.0-beta.1';
 
 const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';
 const CLOUD='M6 15a4 4 0 1 1 .7-7.900A5.800 5.800 0 0 1 18 8.300a3.500 3.500 0 0 1-.6 6.700Z',SUN='M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9ZM12 2v2.200M12 19.800V22M2 12h2.200M19.800 12H22M4.900 4.900l1.600 1.600M17.500 17.500l1.600 1.600M4.900 19.100l1.600-1.600M17.500 6.500l1.600-1.600',MOON='M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',WIND='M3 9h11a3 3 0 1 0-3-3M3 13h15.500a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2';
@@ -10,7 +10,7 @@ const WEATHER={sunny:SUN,'clear-night':MOON,cloudy:'M6 19a5 5 0 1 1 .8-9.900A7 7
  rainy:CLOUD+'M8 18l-1 3M13 18l-1 3M18 18l-1 3',pouring:CLOUD+'M7 18l-1.500 4M11 18l-1.500 4M15 18l-1.500 4M19 18l-1.500 4',snowy:CLOUD+'M7.500 19v.1M12 18.500v.1M16.500 19v.1M9.700 22v.1M14.300 22v.1','snowy-rainy':CLOUD+'M8 18l-1 3M12.500 19v.1M12.500 22v.1M18 18l-1 3',hail:CLOUD+'M8 18.500v.1M12.500 21.500v.1M17 18.500v.1M8 22v.1M17 22v.1',
  lightning:CLOUD+'M13 12.500l-3 4.500h4l-3 5','lightning-rainy':CLOUD+'M13 12.500l-3 4.500h4l-3 5M6.500 18l-1 3M18.500 18l-1 3',fog:'M5 8a6 6 0 0 1 11.500 1M3 12.500h15M6 16.500h15M4 20.500h12',windy:WIND,'windy-variant':WIND,exceptional:'M12 3 2.500 20h19ZM12 9.500v5M12 17.300v.1'};
 const ICONS={calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18',meals:'M2 11h20Q20 21 12 21T2 11ZM8 7q-2-2 0-4m5 4q-2-2 0-4m5 4q-2-2 0-4',shopping:'M2 3h3l3 13h11l3-10H6M10 20h.1m7.900 0h.1',overdue:'M4 12l5 5L20 6',unassigned:'M4 12l5 5L20 6',pantry:'M4 8h16v12H4ZM3 4h18v4H3ZM10 12h4',maintenance:'M14.500 6.500a4 4 0 0 0-5.300 4.900L3.500 17a2 2 0 0 0 3 3l5.600-5.700a4 4 0 0 0 4.900-5.300l-2.500 2.500-2.500-2.500Z',
- pet:'M6 13v3q0 6 6 6t6-6v-3M8 5q4-2 8 0M8 4 6 2Q2 3 1 12q2 3 5 1ZM16 4l2-2q4 1 5 10-2 3-5 1ZM9 11v1m6-1v1m-4 4h2l-1 1Z'};
+ pay:'M3 6h18v12H3ZM3 10h18M7 14.500h4',pet:'M6 13v3q0 6 6 6t6-6v-3M8 5q4-2 8 0M8 4 6 2Q2 3 1 12q2 3 5 1ZM16 4l2-2q4 1 5 10-2 3-5 1ZM9 11v1m6-1v1m-4 4h2l-1 1Z'};
 const icon=(p,d,cls)=>{const n=el(p,'span',null,cls);n.setAttribute('aria-hidden','true');n.innerHTML=svg(d);return n};
 const own=n=>{n.dataset.noI18n='';return n};
 
@@ -33,7 +33,7 @@ export const householdFits=(p,{layout,background,part,calendar,room,locked,edit}
 /** The head shows the weather without a frame. Place, unit, condition and lows stay, so nothing is lost. */
 export function headWeather(p,t,{state,rows,name,unit,condition}){
  const card=el(p,'div',null,'wall-weather wall-head-weather'),attrs=state?.attributes||{};card.dataset.wallWeather='';card.dataset.wallWidget='weather';
- if(!state){card.append(el(p,'div',name?t('Wetter nicht verfügbar','Weather unavailable'):t('Wetterentität auswählen','Choose a weather entity'),'wall-empty'));return card}
+ if(!state){if(name)card.dataset.wallMissing='';card.append(el(p,'div',name?t('Wetter nicht verfügbar','Weather unavailable'):t('Wetterentität auswählen','Choose a weather entity'),'wall-empty'));return card}
  const language=p.hass?.locale?.language||'en',number=v=>{try{return new Intl.NumberFormat(language,{maximumFractionDigits:1}).format(v)}catch{return String(v)}};
  const known=typeof attrs.temperature==='number'&&Number.isFinite(attrs.temperature),temp=own(el(p,'div',null,'wall-weather-temp')),words=condition(state.state);
  // One unit, one size: the degree sign and its letter stay together behind the number.
@@ -64,11 +64,11 @@ export function markLeash(p,box){for(const line of box.querySelectorAll('.wall-l
  * Puts the finished parts in their places. `root` already holds .wall-top and .wall-body. Everything that moves keeps its
  * node, and a card that cannot be shortened without losing something stays a card.
  */
-export function composeHousehold(p,t,root,{top,body,when,season,controls=[],events=null,failed=false,people=null}){
+export function composeHousehold(p,t,root,{top,body,when,season,controls=[],events=null,failed=false,people=null,dues=[]}){
  root.dataset.wallLayoutView='household';
  const find=id=>body.querySelector('.wall-card[data-wall-widget="'+id+'"],.wall-weather[data-wall-widget="'+id+'"]');
  // ---- head
- const head=el(p,'div',null,'wall-head'),weather=find('weather'),parts=[];
+ const head=el(p,'div',null,'wall-head'),found=find('weather'),missing=!!found&&'wallMissing' in found.dataset,weather=missing?null:found,parts=[];if(missing)found.remove();
  if(when?.childElementCount){head.append(when);parts.push('when')}else when?.remove();
  if(season){head.append(season);parts.push('season')}
  if(weather){head.append(weather);parts.push('weather')}
@@ -81,6 +81,8 @@ export function composeHousehold(p,t,root,{top,body,when,season,controls=[],even
   const [time,name]=single.children,line=el(p,'div',null,'wall-day-event');line.dataset.wallWidget='calendar';name.className='wall-day-title';name.dataset.noI18n='';time.className='wall-day-time';
   line.append(icon(p,ICONS.calendar,'wall-note-icon'),name,time);notes.append(line);calendar.remove();
  }
+ // A payment that is due stands with the warnings, without the amount: everybody who walks past can read this.
+ for(const x of dues.slice(0,2)){const line=el(p,'div',null,'wall-due');line.append(icon(p,ICONS.pay,'wall-note-icon'),own(el(p,'strong',x.title)),el(p,'span',x.late?t('Zahlung überfällig','Payment overdue'):t('Zahlung heute fällig','Payment due today')));notes.prepend(line)}
  top.replaceChildren(...(parts.length?[head]:[]),notes);
  // ---- the week: points and shared goals are one subject
  const progress=find('progress'),missions=find('missions');
@@ -91,11 +93,15 @@ export function composeHousehold(p,t,root,{top,body,when,season,controls=[],even
   const id=card.dataset.wallWidget;if(!QUIET[id])continue;
   const line=el(p,'span',null,'wall-quiet-item');line.dataset.wallWidget=id;line.append(icon(p,ICONS[id==='pets'?'pet':id],'wall-quiet-icon'),el(p,'span',t(...QUIET[id])));quiet.append(line);card.remove();
  }
+ if(missing){const line=el(p,'span',null,'wall-quiet-item');line.dataset.wallWidget='weather';line.append(icon(p,CLOUD,'wall-quiet-icon'),el(p,'span',t('Wetter gerade nicht verfügbar','Weather unavailable right now')));quiet.append(line)}
  if(quiet.childElementCount)foot.append(quiet);foot.append(...controls);
  // ---- the columns
+ // Upright, everything stands in one column: today's appointments, the tasks, and then the rest under a name of its own.
  const main=body.querySelector('.wall-main'),side=body.querySelector('.wall-side'),persons=main?.querySelectorAll('.wall-person').length||0;
  if(side&&!side.childElementCount)side.remove();if(main&&!main.childElementCount)main.remove();
  body.dataset.wallPersons=persons>3?'many':String(persons);body.classList.toggle('wall-single',body.querySelectorAll('.wall-main,.wall-side').length<2);
+ const first=side?.querySelector(':scope>.wall-card[data-wall-widget=calendar]'),others=side?[...side.children].filter(n=>n!==first):[];
+ if(main?.parentNode===body&&side?.parentNode===body&&others.length){const rest=el(p,'h2',t('Außerdem','Also Today'),'wall-rest');side.append(rest)}
  // Nothing left but the head and the bottom line: that is a finished display, not a mistake.
  if(!body.querySelector('.wall-main,.wall-side')&&(parts.includes('weather')||notes.childElementCount||quiet.childElementCount))body.replaceChildren();
  root.append(...(foot.childElementCount?[foot]:[]));return foot;

@@ -1194,7 +1194,7 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn('maintenance',planner.reset_household(self.data,'RESET'))
 
     def test_backup_full_roundtrip_and_media(self):
-        from household_test.backup import create_archive,read_archive,install_media
+        from household_test.backup import create_archive,read_archive,install_media,rests
         from household_test.recipe_media import Media
         from household_test.recipe_library import save_recipe
         from household_test.shopping import change_shopping
@@ -1214,8 +1214,11 @@ class PlannerTests(unittest.TestCase):
                 doc=json.loads(z.read('alltagshub.json'))
                 self.assertNotIn('password_hash',doc['data']['settings'])
             current=planner.initial(); current['settings']={'password_hash':'retained'}
+            self.data['weeks'][self.week.isoformat()][0].update(skipped=True,superseded=True); archive=io.BytesIO(); create_archive(self.data,'all',media,archive)
             restored,scope,counts=read_archive(archive,current,self.week)
             self.assertEqual(scope,'all')
+            # Whoever restores hears that reminders wait to be switched on again, and only when there were some.
+            self.assertTrue(rests(archive,restored)); quiet=io.BytesIO(); create_archive(restored,'all',media,quiet); self.assertFalse(rests(quiet,read_archive(quiet,current,self.week)[0]))
             self.assertEqual(counts['recipes'],1)
             self.assertEqual(restored['settings']['password_hash'],'retained')
             self.assertFalse(restored['people'][0]['reminder']['enabled'])
@@ -1552,6 +1555,21 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(search_household(self.data,'Pasta',self.week,'recipes'),{'groups':[]})
         for q,k in [(None,'all'),('x'*201,'all'),('Pasta','unknown')]:
             with self.assertRaises(ValueError): search_household(self.data,q,self.week,k)
+
+    def test_search_finds_trips_vehicles_and_pets_by_name_only(self):
+        from household_test.search import search_household
+        self.data.setdefault('settings',{}).update(trips_enabled=True,vehicles_enabled=True,pets_enabled=True)
+        self.data['trips']={'rows':[{'id':'t1','title':'Ostsee','place':'Geheimort','stay':'Haus Möwe','start':'2027-07-01','end':'2027-07-08','code':'0482','contact':'Vermieterin','link':'https://example.org/buchung'}],'templates':[]}
+        self.data['vehicles']=[{'id':'v1','name':'Ostseebulli','plate':'XY-Z 12'}]
+        self.data['pets']=[{'id':'p1','name':'Ostsee-Bruno','chip':'276098','vet':{'name':'Praxis'},'note':'Tablette'}]
+        groups={g['kind']:g for g in search_household(self.data,'ostsee',self.week)['groups']}
+        self.assertEqual({k:groups[k]['items'][0]['id'] for k in ('trips','vehicles','pets')},{'trips':'t1','vehicles':'v1','pets':'p1'})
+        self.assertEqual({r['detail'] for g in ('trips','vehicles','pets') for r in groups[g]['items']},{''})
+        for hidden in ('0482','Geheimort','Möwe','Vermieterin','example.org','XY-Z','276098','Praxis','Tablette'):
+            self.assertEqual(search_household(self.data,hidden,self.week),{'groups':[]},hidden)
+        self.assertEqual([g['kind'] for g in search_household(self.data,'ostsee',self.week,'pets')['groups']],['pets'])
+        self.data['settings'].update(trips_enabled=False,vehicles_enabled=False,pets_enabled=False)
+        self.assertEqual(search_household(self.data,'ostsee',self.week),{'groups':[]})
 
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout

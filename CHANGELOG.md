@@ -2,6 +2,52 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.93.0-beta.1
+
+Ticking off is faster and can be a little treat, recipes know their season, and the demo lets you try three households right away. The wall display brings its own keyboard, and your year in review tells more.
+
+### New
+
+- **Tasks:** Choose what happens when you tick something off: nothing, confetti or a picture that matches the season, from a snow crystal to a rocket on New Year’s Eve. It is off at first, and every device and every wall display has its own choice.
+- **Recipes and Meal Plan:** Say in which months a recipe is in season. When you plan or ask for suggestions, dishes that are in season on that day come first.
+- **Demo:** Look around in three sample households, with child and dog, in a shared flat or living alone, and tick off tasks right on the first page. Nothing of it ends up in your household.
+- **Wall Display:** If no keyboard appears on your display, for example on a Raspberry Pi, choose the Alltagshub keyboard under Typing.
+- **Users & Devices:** Every device says when it was last used. Forget old ones, by hand or by themselves 90 days after they were revoked.
+- **Trips & Packing Lists:** A dog or cat that comes along stands with you, with picture and its own things.
+- **Search:** It now also finds trips, vehicles, pets and notes on the board.
+- **Year in Review:** New are your trips, your busiest week and the dishes you cooked in season. Read the whole year as a calm list and put your favourite moment on the card.
+
+### Improved
+
+- **Tasks:** Ticks in long lists show faster, and no row jumps while you tap. While something is still being saved, a short note says so.
+- **Tasks:** On the phone, an overdue task takes one short row. Everything else is in the three-dot menu.
+- **Calendar:** You can use it at once, even while school holidays are still loading.
+- **Setup:** Home and household are on one page, and it moves on by itself. At the end you choose whether to start with suggestions or without tasks.
+- **Wall Display:** On upright and small screens you reach everything, and what matters today comes first.
+- **Receipts:** If the prices do not add up, you see which rows are in question and accept a suggestion with one tap. With Total Only, no wrong item gets into your pantry or prices.
+- **Receipts:** Before a photo goes to the AI, the consent says clearly who can see it in the meantime.
+- **Trips & Packing Lists:** Payments show more clearly what is paid, what is due and what is still open.
+- **Settings:** If two of you change different settings at the same time, both changes stay.
+- **All pages:** After reloading you are back on the same page and in the same week. Many buttons now say exactly what they do.
+- **Users & Devices:** The device list says whether it is loading, really empty or without a connection.
+
+### Fixed
+
+- **Wall Display:** Clock, date and night mode follow the time zone of your home, even if the tablet is set differently.
+- **Home:** On devices in a time zone far to the east, the week showed the wrong day.
+- **Meal Plan:** Expired stock no longer counts as available for suggestions.
+- **Points & Levels:** Discard Changes brings back your saved quiet hours, and an empty time says which field is missing.
+- **Backup & Restore:** After restoring, a note says that reminders and automatic restocking stay off until you switch them on again.
+- **Child and guest accounts:** They now load a new version by themselves as well.
+- **Languages:** The button for saving settings keeps its whole text in French, and small gaps in other languages are closed.
+
+### Under the hood
+
+- Four sample households ran through a whole year in a test, with restarts, backups, leap day and time changes. Every day was checked.
+- The finished download is checked for completeness before every release.
+- Alltagshub's own use of other integrations stays within public interfaces, with more tests that watch over it.
+- You can go back to 0.92.1 at any time. New details it does not know stay hidden there.
+
 ## 0.92.1
 
 Scan your groceries, see your whole household on one calm wall display, and plan a trip that shows by itself what comes next. For calendars and other apps, Alltagshub now only uses the official ways of Home Assistant.

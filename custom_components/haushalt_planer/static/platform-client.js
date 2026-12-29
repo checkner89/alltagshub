@@ -1,6 +1,6 @@
-import {sendFirst} from './early-data.js?v=0.92.1';
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.92.1';
-import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.92.1';
+import {sendFirst} from './early-data.js?v=0.93.0-beta.1';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.93.0-beta.1';
+import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.93.0-beta.1';
 // What this device may keep and send later. Each kind has its own queue, so one never holds up the other.
 const BOXES={shopping:[ShoppingOutbox,shoppingScope,['shopping_add','shopping_toggle']],tasks:[TaskOutbox,taskScope,['toggle']]},KINDS=Object.keys(BOXES);
 // An injected adapter is a transport seam, not an authorization boundary.
@@ -265,7 +265,7 @@ export class PlatformClient {
                     if(!current()||!this.isOnline())break;
                     if(e?.code==='session_required'){sessionExpired=true;break;}
                     if(!['conflict','invalid_input','unauthorized'].includes(e?.code)){failed=true;break;}
-                    rejected=anyRejected=true;
+                    rejected=anyRejected=true;p.tickStop?.();
                 }
                 if(!current()||!box.settle(row,rejected))break;
                 if(!rejected&&row.payload.action!=='shopping_add')this.confirmed=[...this.confirmed.slice(-99),{payload:row.payload,at:++this.clock,time:row.at}];

@@ -8,6 +8,8 @@ from uuid import uuid4
 from .planner import WALL_EXTRA_SWITCHES,clean_preferences
 
 KEYS=("currency","units","progress_mode","progress_ha","progress_missions","progress_badges","progress_seasons","season_ids","progress_compare","level_step","level_growth","xp_weighted","xp_pool","xp_priority","xp_substitute","xp_difficulty","xp_responsibility","streak_enabled","streak_target","streak_frequency","weekly_bonus","series_bonus","series_bonus_every","level_titles","planned_time","actual_time","guide_done","seasonal_greetings","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","meal_breakfast","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_clock","wall_date","wall_season","wall_empty_people","wall_profile_switch",*WALL_EXTRA_SWITCHES)
+# 0.92.1 refuses a whole history with a name it does not know. wall_tick and wall_keyboard therefore stay out:
+# restoring leaves them as they are.
 WALL_KEYS=("wall_layout","wall_background","wall_calendar_view","wall_profiles","wall_accessibility")
 DEFAULT_RETENTION=14
 MAX_BYTES=128*1024
@@ -44,9 +46,10 @@ def validate(record):
     created=datetime.fromisoformat(record["created"])
     if created.tzinfo is None: raise ValueError("Invalid snapshot date")
     values=record["settings"]
-    if not isinstance(values,dict) or not set(values)<=set(KEYS+WALL_KEYS): raise ValueError("Invalid settings fields")
+    if not isinstance(values,dict): raise ValueError("Invalid settings fields")
     if not isinstance(record["checksum"],str) or not hmac.compare_digest(digest({k:v for k,v in record.items() if k!="checksum"}),record["checksum"]): raise ValueError("Snapshot checksum mismatch")
     # An older version may have stored a value in a form that is normalised differently today.
+    # A newer version may have stored settings that do not exist here yet, after going back to this one.
     # The checksum above proves the snapshot is untouched, so migrate it instead of dropping the whole history.
     current={k:v for k,v in select_settings(values).items() if k in values}
     if current==values: return deepcopy(record)

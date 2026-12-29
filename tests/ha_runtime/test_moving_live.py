@@ -24,3 +24,16 @@ async def test_moving_from_another_app(hass,hass_ws_client,hass_admin_user):
     assert (await admin('import',**choice,confirmed=True))['result']=={'people':0,'tasks':0,'rewards':0,'points':0,'recipes':0}
     rt['data']['settings']['password_hash']='x'; assert 'gesperrt' in (await admin('import',source='move',action='preview',files=files))['error']['message']
     assert json.dumps(files)==before
+
+
+async def test_a_broken_or_foreign_file_leaves_the_household_as_it_is(hass,hass_ws_client,hass_admin_user):
+    """Preview, giving up, a damaged file, a file that is too large, and an account without the right for it."""
+    rt,entry,erna,admin,member,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    good={'name':'kidschores_data','key':'kidschores_data','data':KIDS}; same=json.dumps(rt['data'],sort_keys=True,default=str)
+    view=(await admin('import',source='move',action='preview',files=[good]))['result']
+    choice=dict(source='move',action='apply',stamp=view['stamp'],people={x['id']:x['choice'] for x in view['people']},parts=['tasks','rewards','points'],skip_tasks=[],language='de',confirmed=True)
+    cut={**KIDS,'chores':'broken'}; other={**KIDS,'kids':{'x':{'name':'Someone','points':1}}}
+    for files in ([],[{}],[{'name':'x'}],[{**good,'data':cut}],[{**good,'data':other}],[good,{'name':'core.config','data':{'users':[]}}],[good]*9,[{**good,'data':'text'}]):
+        refused=await admin('import',**choice,files=files); assert not refused['success'],files
+    for action in ('preview','apply'): assert not (await member('import',**{**choice,'action':action},files=[good]))['success']
+    assert json.dumps(rt['data'],sort_keys=True,default=str)==same,'not even a part of it came over'

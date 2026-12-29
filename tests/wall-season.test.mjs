@@ -46,3 +46,13 @@ test('two previews on one page never share an id and stand still',()=>{
  const id=node=>/ id="([^"]+)"/.exec(node.innerHTML)[1],a=seasonScene(doc,get('2026-06-01')),b=seasonScene(doc,get('2026-06-01'));
  assert.notEqual(id(a),id(b));assert.equal(a.classList.contains('ah-play')||b.classList.contains('ah-play'),false);
 });
+test('the moment after a tick: the day of the household decides, holidays only when wanted',async()=>{
+ const {effectKey}=await import('../custom_components/haushalt_planer/static/tick-effects.js'),{cleanDevice}=await import('../custom_components/haushalt_planer/static/device-ui.js');
+ const days={'2026-12-23':'advent','2026-12-24':'christmas','2026-12-26':'christmas','2026-12-27':'winter','2026-12-31':'newyear','2027-01-01':'newyear','2027-01-02':'winter','2027-03-28':'easter','2027-03-29':'easter','2027-03-30':'spring','2026-11-28':'autumn','2026-11-29':'advent','2026-10-31':'halloween','2027-07-01':'summer'};
+ for(const [day,key] of Object.entries(days))assert.equal(effectKey({tick:'seasonal',tick_days:true},day),key,day);
+ for(const [day,key] of [['2026-12-24','winter'],['2027-03-28','spring'],['2026-10-31','autumn']])assert.equal(effectKey({tick:'seasonal',tick_days:false},day),key,day);
+ assert.equal(effectKey({tick:'seasonal',tick_days:true},'2027-07-01',true),'winter');assert.equal(effectKey({tick:'seasonal',tick_days:true},'2026-12-24',true),'christmas');
+ for(const day of ['','2026-02-30',null,'today'])assert.equal(effectKey({tick:'seasonal',tick_days:true},day),'confetti');
+ assert.equal(effectKey({tick:'confetti'},'2026-12-24'),'confetti');
+ assert.deepEqual([cleanDevice({}).tick,cleanDevice({tick:'rain'}).tick,cleanDevice({tick:'seasonal'}).tick_days,cleanDevice({tick:'seasonal',tick_days:false}).tick_days],['off','off',true,false]);
+});

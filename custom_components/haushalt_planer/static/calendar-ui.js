@@ -1,11 +1,12 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.92.1';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.92.1';
-import {holidayRegions} from './holiday-regions.js?v=0.92.1';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.1';
-import {connectHelp} from './calendar-connect.js?v=0.92.1';
-import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.92.1';
-import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.92.1';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.92.1';
+import {demoHome,demoNames} from './demo-homes.js?v=0.93.0-beta.1';
+import {showSettingsGroup} from './task-workspace.js?v=0.93.0-beta.1';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.93.0-beta.1';
+import {holidayRegions} from './holiday-regions.js?v=0.93.0-beta.1';
+import {displayDate,drawSoon} from './design-system.js?v=0.93.0-beta.1';
+import {connectHelp} from './calendar-connect.js?v=0.93.0-beta.1';
+import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.93.0-beta.1';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.93.0-beta.1';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.93.0-beta.1';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -171,13 +172,25 @@ function saveAccount(s){
 }
 function writeLocal(s){if(s.id)try{globalThis.localStorage.setItem('alltagshub:calendars:v1:'+s.id,JSON.stringify({version:4,ids:s.ids,dashboard:s.dashboard,view:s.view,kinds:cleanCalendarKinds(s.kinds,s.ids)}))}catch{}}
 function persist(s){writeLocal(s);saveAccount(s)}
-function clear(s){s.epoch++;s.week=null;s.events=null;s.failed=[];s.busy=false;s.error=false;s.loaded=false;s.visible=CALENDAR_PAGE_SIZE;s.expires=0;s.lastSync=0;s.stale=false}
+function clear(s){s.weeks=new Map();forget(s)}
+function forget(s){s.epoch++;s.tries=0;s.week=null;s.events=null;s.failed=[];s.busy=false;s.error=false;s.loaded=false;s.visible=CALENDAR_PAGE_SIZE;s.expires=0;s.lastSync=0;s.stale=false}
+// Going back to a week that was here a moment ago shows its events at once. Whatever empties the calendar also empties this.
+function turnTo(s,week){
+ const kept=s.weeks||(s.weeks=new Map());
+ if(s.week&&Array.isArray(s.events)&&s.expires){kept.delete(s.week);kept.set(s.week,{sourceKey:s.sourceKey,events:s.events,failed:s.failed,expires:s.expires,lastSync:s.lastSync,loaded:true});while(kept.size>12)kept.delete(kept.keys().next().value)}
+ const quick=!!s.week,back=kept.get(week);forget(s);s.week=week;
+ if(back&&back.sourceKey===s.sourceKey)Object.assign(s,{...back,stale:Date.now()>=back.expires});
+ // While somebody turns page after page, only the week they stop at is asked for.
+ if(quick)s.rest=Date.now()+REST;
+}
+const REST=250;
 function safeScope(p){return !!(key(p)&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&!p.ownerDocument?.hidden)}
 function dashboardAllowed(p,s=record(p)){return p.tab==='dashboard'&&s.dashboard&&p.getAttribute('data-device-mode')!=='kiosk'}
 function permitted(p){return safeScope(p)&&(p.tab==='week'||dashboardAllowed(p))}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function currentWeek(p){return p.tab==='dashboard'?p.data?.week:(p.data?.calendar_week||p.data?.week)}
 async function load(p,s){
+ const pause=(s.rest||0)-Date.now();if(pause>0){if(!s.resting)s.resting=setTimeout(()=>{s.resting=0;if(p.isConnected&&states.get(p)===s&&s.week===currentWeek(p)&&calendarRefreshDue(s))load(p,s)},pause);return}
  const ids=calendarSources(s.ids,p.platformClient.entityStates('calendar'));
  if(!permitted(p)||!observeCalendarConnection(s,p.platformClient)||s.busy||p.busy||p.activeDialog||!ids.length)return;
  const epoch=++s.epoch,id=key(p),week=currentWeek(p),accessEpoch=p.accessEpoch;
@@ -187,8 +200,8 @@ async function load(p,s){
   const result=await p.request('calendar_read',{calendars:ids,week});
   if(epoch!==s.epoch||id!==key(p)||p.accessEpoch!==accessEpoch||!p.isConnected||!p.platformClient.isOnline()||!permitted(p)||currentWeek(p)!==week||JSON.stringify(calendarSources(s.ids,p.platformClient.entityStates('calendar')))!==sourceKey)return;
   s.events=sortEvents(Array.isArray(result?.events)?result.events.filter(x=>ids.includes(x?.calendar)):[]).slice(0,MAX_CALENDAR_ROWS);
-  s.failed=cleanSelection(result?.failed).filter(x=>ids.includes(x));s.lastSync=Date.now();s.expires=s.lastSync+CALENDAR_TTL;s.stale=false;
- }catch(error){if(epoch===s.epoch&&id===key(p)&&p.accessEpoch===accessEpoch&&permitted(p)){if(['unauthorized','session_required','forbidden','invalid_auth','not_ready'].includes(error?.code)){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.error=true;s.stale=Array.isArray(s.events);s.expires=Date.now()+CALENDAR_TTL}}
+  s.failed=cleanSelection(result?.failed).filter(x=>ids.includes(x));s.lastSync=Date.now();s.expires=s.lastSync+CALENDAR_TTL;s.stale=false;s.tries=0;
+ }catch(error){if(error?.code==='busy'&&epoch===s.epoch&&(s.tries=(s.tries||0)+1)<=5){const wait=400*2**(s.tries-1);s.expires=Date.now()+wait;setTimeout(()=>{if(p.isConnected&&permitted(p)&&states.get(p)===s&&epoch===s.epoch&&calendarRefreshDue(s))load(p,s)},wait+20)}else if(epoch===s.epoch&&id===key(p)&&p.accessEpoch===accessEpoch&&permitted(p)){if(['unauthorized','session_required','forbidden','invalid_auth','not_ready'].includes(error?.code)){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.error=true;s.stale=Array.isArray(s.events);s.expires=Date.now()+CALENDAR_TTL}}
  finally{if(epoch===s.epoch){s.busy=false;if(p.isConnected&&permitted(p))drawSoon(p)}}
 }
 export function matchesScope(row,scope){
@@ -355,7 +368,7 @@ function openCalendarSettings(p){
 function renderCalendar(p,s,t){
  const week=currentWeek(p);
  if(!week||!p.shadowRoot.querySelector('main'))return;
- if(s.week!==week){clear(s);s.week=week}
+ if(s.week!==week)turnTo(s,week);
  s.view='week';
  const entities=Object.keys(p.platformClient.entityStates('calendar')||{}).filter(x=>pattern.test(x)).sort();
  const valid=calendarSources(s.ids,p.platformClient.entityStates('calendar')),sourceKey=JSON.stringify(valid);
@@ -413,6 +426,7 @@ function renderCalendar(p,s,t){
   if(actions){if(!advanced){if(!p.readOnlySample)actions.append(addEventButton(p,s,t,valid));actions.append(tools)}title.parentElement.classList.add('calendar-with-title-tools');title.classList.add('calendar-title-actions');actions.classList.add('calendar-title-tools');title.append(actions)}
  }
  if(advanced)return;
+ if(p.data.calendar_loading&&Date.now()-p.data.calendar_loading>=SLOW-50&&calendar){const line=el(p,'p',t('Aufgaben werden geladen','Loading tasks'));line.className='calendar-status';line.setAttribute('role','status');calendar.append(line)}
  // Problems only: a quiet line under the week strip.
  let problem='';
  if(s.offline)problem=s.events?t('Offline · zuletzt geladene Termine','Offline · last loaded events'):t('Offline · Termine nicht verfügbar','Offline · events unavailable');
@@ -463,7 +477,7 @@ function renderCalendar(p,s,t){
 
 function prepareDashboard(p,s){
  s.open=false;const week=currentWeek(p),valid=calendarSources(s.ids,p.platformClient.entityStates('calendar')),sourceKey=JSON.stringify(valid);
- if(s.week!==week||s.sourceKey!==sourceKey){clear(s);s.week=week;s.sourceKey=sourceKey}
+ if(s.sourceKey!==sourceKey){clear(s);s.week=week;s.sourceKey=sourceKey}else if(s.week!==week)turnTo(s,week);
  observeCalendarConnection(s,p.platformClient);
  if(s.expires&&Date.now()>=s.expires)s.stale=true;
  if(week&&valid.length&&!p.busy&&!p.hasActiveEditor()&&calendarRefreshDue(s))queueMicrotask(()=>{
@@ -503,7 +517,7 @@ export function regionName(code){return holidayRegions(regions).find(([c])=>c===
 function regionState(p){
  const user=key(p),epoch=p.accessEpoch,options=readRegionalOptions(p),optionsKey=JSON.stringify(options),old=regionalStates.get(p);
  if(old?.user===user&&old.epoch===epoch&&old.optionsKey===optionsKey)return old;
- const state={user,epoch,options,optionsKey,week:'',entries:{}};regionalStates.set(p,state);return state;
+ const state={user,epoch,options,optionsKey,week:'',entries:{},weeks:new Map()};regionalStates.set(p,state);return state;
 }
 function regionalAllowed(p){return safeScope(p)&&['week','dashboard'].includes(p.tab)}
 function regionalWeek(p){return currentWeek(p)}
@@ -519,19 +533,25 @@ export function regionalDays(rows,days){
  return result;
 }
 function cleanRegionalRows(rows){return (Array.isArray(rows)?rows:[]).filter(x=>x&&['break','holiday'].includes(x.kind)&&typeof x.summary==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start)&&/^\d{4}-\d{2}-\d{2}$/.test(x.end)&&x.start<x.end).slice(0,300)}
+const SLOW=700;
 async function loadRegional(p,s,kind,week){
  if(!regionalAllowed(p)||regionalStates.get(p)!==s||!p.isConnected||!p.platformClient.isOnline()||p.activeDialog||p.busy||!s.options[kind]||s.week!==week||regionalWeek(p)!==week)return;
  const existing=s.entries[kind],now=Date.now();
  if(existing?.busy||existing?.expires>now)return;
- const region=s.options.region,request={busy:true,expires:0,rows:[],upcoming:[]};s.entries[kind]=request;
+ const region=s.options.region,entries=s.entries,request={busy:true,since:now,tries:existing?.tries||0,expires:0,rows:existing?.rows||[],upcoming:existing?.upcoming||[]};entries[kind]=request;setTimeout(()=>{if(request.busy&&valid())drawSoon(p)},SLOW);
  const scope=p.platformClient.requestScope();
- const valid=()=>regionalAllowed(p)&&regionalStates.get(p)===s&&p.isConnected&&p.accessEpoch===s.epoch&&p.platformClient.requestScope()===scope&&regionalWeek(p)===week&&s.week===week&&s.options.region===region&&s.options[kind]&&s.entries[kind]===request;
+ const valid=()=>regionalAllowed(p)&&regionalStates.get(p)===s&&p.isConnected&&p.accessEpoch===s.epoch&&p.platformClient.requestScope()===scope&&s.options.region===region&&s.options[kind]&&s.weeks.get(week)===entries&&entries[kind]===request&&s.week===week&&regionalWeek(p)===week;
+ const kept=()=>regionalStates.get(p)===s&&p.accessEpoch===s.epoch&&p.platformClient.requestScope()===scope&&entries[kind]===request;
  try{
   const result=await p.request('calendar_read',{mode:'regional_holidays',kind,region,week,consent:true});
-  if(!valid())return;
+  // Kept for exactly this week, also when somebody has turned the page meanwhile. Shown only while the week is open.
+  if(!kept())return;
   if(result?.week!==week||result.region!==region||result.kind!==kind||!Array.isArray(result.events))throw Error('Invalid holiday response');
-  request.rows=cleanRegionalRows(result.events);request.upcoming=cleanRegionalRows(result.upcoming).slice(0,3);request.expires=Date.now()+86400000;
- }catch{if(valid()){request.error=true;request.expires=Date.now()+60000}}
+  request.rows=cleanRegionalRows(result.events);request.upcoming=cleanRegionalRows(result.upcoming).slice(0,3);request.known=true;request.tries=0;request.expires=Date.now()+86400000;
+ }catch(error){if(kept()){
+  // Busy is not a failure: another request is just running. Three short tries, then it counts as one.
+  if(error?.code==='busy'&&request.tries<3){request.tries++;request.wait=true;const wait=1200*request.tries;request.expires=Date.now()+wait;setTimeout(()=>{if(valid())loadRegional(p,s,kind,week)},wait+20)}
+  else{request.error=true;request.tries=0;request.expires=Date.now()+60000}}}
  finally{request.busy=false;if(valid())drawSoon(p)}
 }
 function shortDate(day,locale){return new Date(day+'T12:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',day:'numeric',month:'short'})}
@@ -540,7 +560,7 @@ function renderRegional(p,t){
  if(!regionalAllowed(p)||p.activeDialog)return;
  const s=regionState(p),week=regionalWeek(p),main=p.shadowRoot.querySelector('main');
  if(!week||!main)return;
- if(s.week!==week){s.week=week;s.entries={}}
+ if(s.week!==week){s.week=week;s.entries=s.weeks.get(week)||{};s.weeks.delete(week);s.weeks.set(week,s.entries);while(s.weeks.size>12)s.weeks.delete(s.weeks.keys().next().value)}
  const kinds=['school','public'].filter(k=>s.options[k]);if(!kinds.length)return;
  const locale=t('de-DE','en-GB');
  const days=Array.from({length:7},(_,i)=>{const d=new Date(week+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
@@ -561,7 +581,11 @@ function renderRegional(p,t){
    const next=kinds.map(k=>(s.entries[k]?.upcoming||[])[0]).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start));
    for(const row of next){const chip=el(p,'div');chip.className='regional-holiday-row regional-holiday-next';chip.dataset.kind=row.kind;chip.append(el(p,'b',row.kind==='break'?t('Nächste Ferien','Next Break'):t('Nächster Feiertag','Next Holiday')),el(p,'span',row.summary),el(p,'small',(row.kind==='break'?t('ab ','from '):'')+shortDate(row.start,locale)));section.append(chip)}
   }
-  if(kinds.some(k=>s.entries[k]?.error)&&!section.children.length)section.append(el(p,'small',t('Ferienkalender gerade nicht erreichbar','Holiday calendar unavailable right now')));
+  // Nothing found, not known yet and not reachable are three different things. The tasks and events never wait for this.
+  const only=kinds.length===1&&kinds[0]==='public',failed=kinds.filter(k=>s.entries[k]?.error||!s.entries[k]?.known&&!p.platformClient.isOnline());
+  if(failed.length){const line=el(p,'p',only?t('Feiertage konnten nicht geladen werden','Holidays could not be loaded'):t('Ferien konnten nicht geladen werden','School breaks could not be loaded'));line.className='regional-note';line.setAttribute('role','status');
+   if(p.platformClient.isOnline()){const again=el(p,'button',t('Erneut versuchen','Retry'));again.type='button';again.dataset.regionalRetry='true';again.addEventListener('click',()=>{for(const k of failed)if(s.entries[k])s.entries[k].expires=0;for(const k of failed)loadRegional(p,s,k,week);p.render()});line.append(again)}section.append(line)}
+  else if(kinds.some(k=>(s.entries[k]?.busy||s.entries[k]?.wait)&&!s.entries[k].known&&Date.now()-s.entries[k].since>=SLOW-50||s.entries[k]?.wait)){const line=el(p,'p',only?t('Feiertage werden geladen','Loading holidays'):t('Ferien werden geladen','Loading school breaks'));line.className='regional-note';line.setAttribute('role','status');section.append(line)}
   const calendar=main.querySelector('section.calendar');if(section.children.length&&calendar){
    section.classList.add('regional-holidays-compact');
    section.append(el(p,'style',`:host main .regional-holidays-compact:not(#x){display:grid;gap:4px;margin:6px 0;padding:0;background:transparent;border:0;box-shadow:none}:host main .regional-holidays-compact .regional-holiday-row:not(#x){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 8px;margin:0;border-radius:8px;background:var(--soft);min-width:0}:host main .regional-holidays-compact .regional-holiday-row>b{grid-column:1/-1;font-size:11px;color:var(--muted);font-weight:500}:host main .regional-holidays-compact .regional-holiday-row>span{min-width:0;overflow-wrap:anywhere;font-size:13px}:host main .regional-holidays-compact .regional-holiday-row>small{white-space:nowrap;font-size:12px}`));
@@ -582,9 +606,45 @@ function renderRegionalSetup(p,t,details){
  if(options.region){const source=el(p,'a','OpenHolidays · ODbL');source.className='regional-source';source.href='https://www.openholidaysapi.org/';source.target='_blank';source.rel='noopener noreferrer';details.append(source)}
 }
 
+// Turning a page shows the new week in the same moment: the days, what is known about them, and the rest as soon as it is here.
+// Taps in quick succession are all counted, only the week somebody stops at is loaded.
+const turning=new WeakMap(),WEEK_KEYS=['calendar_week','calendar_rows','calendar_mode','calendar_recorded','calendar_meals'];
+const shift=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+function weekRecord(p){const id=p.platformClient.requestScope()+':'+p.accessEpoch;let r=turning.get(p);if(r?.id!==id){r={id,weeks:new Map(),running:false};turning.set(p,r)}return r}
+function openWeek(p,data,week){
+ const r=weekRecord(p),kept=r.weeks.get(week),bare={calendar_week:week,calendar_rows:week===data.week?data.rows||[]:[],calendar_mode:week===data.week?'current':week<data.week?'history':'preview',calendar_recorded:true,calendar_meals:[],calendar_loading:week!==data.week&&Date.now()};
+ return {...data,...(kept?.revision===data.revision&&kept.today===data.today?{...kept.part,calendar_loading:false}:bare)};
+}
+export function keepWeek(p,data){
+ if(!data?.calendar_week||!data.week||data.access?.restricted)return data;const r=weekRecord(p),wanted=p.weekStart||data.week;
+ r.weeks.delete(data.calendar_week);r.weeks.set(data.calendar_week,{revision:data.revision,today:data.today,part:Object.fromEntries(WEEK_KEYS.filter(k=>k in data).map(k=>[k,data[k]]))});while(r.weeks.size>8)r.weeks.delete(r.weeks.keys().next().value);
+ return wanted===data.calendar_week?data:openWeek(p,data,wanted);
+}
+export function turnWeek(p,action){
+ const d=p.data,now=d?.week;if(!now||p.tab!=='week'||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.activeDialog||d.access?.restricted||!p.platformClient.isOnline())return false;
+ const view=d.calendar_week||now,to=action==='week-today'?now:shift(view,action==='week-prev'?-7:7);if(to<shift(now,-84)||to>shift(now,84))return true;
+ if(to===view&&action!=='week-today')return true;
+ p.weekStart=to===now?null:to;p.selectedDay=action==='week-today'?d.today:null;p.data=openWeek(p,d,to);p.render();if(p.data.calendar_loading)setTimeout(()=>{if(p.isConnected&&p.tab==='week'&&p.data?.calendar_loading)drawSoon(p)},SLOW);void follow(p);return true;
+}
+async function follow(p){
+ const r=weekRecord(p);if(r.running)return;r.running=true;const mine=()=>p.isConnected&&turning.get(p)===r&&p.tab==='week'&&!p.demoActive;
+ try{for(let i=0;i<40&&mine();i++){
+  // Whatever runs already finishes first, a save above all.
+  for(let n=0;n<200&&p.busy&&mine();n++)await new Promise(ok=>setTimeout(ok,25));
+  if(!mine()||p.busy)return;const wanted=p.weekStart;await p.load();
+  if(wanted===p.weekStart)break;
+  if(wanted&&!p.weekStart&&p.error){
+   // Not loaded. A week that is known stays open, one that was turned to meanwhile gets its own try, otherwise it goes back to this week.
+   const shown=p.data?.calendar_week;if(shown===p.data?.week)break;if(shown!==wanted){p.weekStart=shown;continue}if(!p.data.calendar_loading)p.weekStart=shown;break;
+  }
+ }}finally{r.running=false;if(p.isConnected&&turning.get(p)===r&&p.data?.calendar_loading&&!p.weekStart){p.data=openWeek(p,p.data,p.data.week);p.render()}}
+}
+
 export function installCalendarUI(Panel,locale){
  const baseEditor=Panel.prototype.hasActiveEditor;Panel.prototype.hasActiveEditor=function(){return calendarPlannerHasDraft(this)||baseEditor.call(this)};
  Panel.prototype.calendarSelection=function(){return safeScope(this)?calendarSources(record(this).ids,this.platformClient.entityStates('calendar')):[]};
+ Panel.prototype.turnWeek=function(action){return turnWeek(this,action)};
+ Panel.prototype.keepWeek=function(data){return keepWeek(this,data)};
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
  Panel.prototype.setCalendarSelection=function(ids,dashboard,people=null){const s=record(this);if(people&&this.dashboardLayout)this.dashboardLayout={...this.dashboardLayout,calendars:{...this.dashboardLayout.calendars,people:{...this.dashboardLayout.calendars?.people,...people}}};s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
  Panel.prototype.renderRegionalSetup=function(details){renderRegionalSetup(this,(de,en)=>locale==='de'?de:en,details)};
@@ -631,16 +691,16 @@ function sampleCalendar(host,t){
  if(!state||!root.querySelector('section.calendar'))return;
  const dateAt=(base,n)=>new Date(Date.parse(base+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
  const week=dateAt(host.demoWeekStart(),host.demoWeek*7);
- const people=['Alex','Sam','Mia'].map((name,i)=>({name,id:String(i)}));
+ const people=demoNames(host).map((name,i)=>({name,id:String(i)})),home=demoHome(host);
  let p=sampleCalendars.get(state);
  if(!p){
-  const sources={'calendar.home':{state:'on',attributes:{friendly_name:t('Familie','Family')}},'calendar.school':{state:'on',attributes:{friendly_name:t('Schule','School')}}};
+  const sources={'calendar.home':{state:'on',attributes:{friendly_name:home==='family'?t('Familie','Family'):home==='flat'?t('WG','Shared Flat'):t('Privat','Personal')}},...(home==='family'?{'calendar.school':{state:'on',attributes:{friendly_name:t('Schule','School')}}}:{})};
   const ids=Object.keys(sources);
   p={readOnlySample:true,ownerDocument:host.ownerDocument,shadowRoot:root,hass:{user:{id:'sample'}},accessEpoch:0,
    get isConnected(){return host.isConnected&&host.demoActive&&host.demoPage==='calendar'&&host.demoState===state},
    get tab(){return this.isConnected?'week':''},getAttribute:()=>null,focusFilter:'all',
    platformClient:{entityStates:()=>sources,timeZone:()=> 'Europe/Berlin',isOnline:()=>true},
-   dashboardLoaded:true,dashboardLayout:{calendars:{ids,people:{0:[ids[0]],1:[ids[0]],2:[ids[1]]}}},
+   dashboardLoaded:true,dashboardLayout:{calendars:{ids,people:{0:[ids[0]],1:[ids[0]],2:[ids.at(-1)]}}},
    data:{access:{restricted:false},people,preferences:{}},hasActiveEditor:()=>false,
    render(){if(this.isConnected)host.render()},
    request:async(type,x)=>{
@@ -655,7 +715,7 @@ function sampleCalendar(host,t){
  const s=states.get(p);
  if(p.data.week!==week){
   clearCalendarPlanner(p);clear(s);p.data.week=p.data.calendar_week=p.data.today=week;
-  p.events=[[0,'calendar.home',t('Spieleabend','Game night')],[2,'calendar.school',t('Elternabend','Parent Meeting')],[5,'calendar.home',t('Familienausflug','Family outing')]].map(([day,calendar,summary])=>({calendar,summary,private:false,start:dateAt(week,day),end:dateAt(week,day+1)}));
+  p.events=({family:[[0,'calendar.home',t('Spieleabend','Game night')],[2,'calendar.school',t('Elternabend','Parent Meeting')],[5,'calendar.home',t('Familienausflug','Family outing')]],flat:[[1,'calendar.home',t('WG-Abend','Flat Evening')],[5,'calendar.home',t('Zusammen putzen','Cleaning Together')]],single:[[1,'calendar.home',t('Zahnarzt','Dentist')],[4,'calendar.home',t('Essen mit Freunden','Dinner with Friends')]]})[home].map(([day,calendar,summary])=>({calendar,summary,private:false,start:dateAt(week,day),end:dateAt(week,day+1)}));
   Object.assign(s,{week,sourceKey:JSON.stringify(s.ids),loaded:true,events:p.events,expires:Infinity});
  }
  const tasks=host.demoItems(),filter=s.eventFilter||{};

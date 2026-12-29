@@ -1,29 +1,29 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1';
-import {tomorrowRows} from './task-help.js?v=0.92.1';
-import {formatMoney} from './money.js?v=0.92.1';
-import {paintAvatar} from './person-photo.js?v=0.92.1';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.92.1';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.92.1';
-import {cycleCard} from './cycle-ui.js?v=0.92.1';
-import {homeName,householdType} from './household-words.js?v=0.92.1';
-import {flatWidget} from './flat-cards.js?v=0.92.1';
-import {tripWidget} from './trips-card.js?v=0.92.1';
-import {dueMarkup,tripDues} from './trip-due.js?v=0.92.1';
-import {vitalsWidget} from './vitals-card.js?v=0.92.1';
-import {petCard} from './pets-card.js?v=0.92.1';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.92.1';
-import {todoCard,todoLists} from './todos-ui.js?v=0.92.1';
-import {messageCard} from './messages-ui.js?v=0.92.1';
-import {connectedCard} from './connected-ui.js?v=0.92.1';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.92.1';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.92.1';
-import {renderDailyBrief} from './ai-ui.js?v=0.92.1';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.93.0-beta.1';
+import {tomorrowRows} from './task-help.js?v=0.93.0-beta.1';
+import {formatMoney} from './money.js?v=0.93.0-beta.1';
+import {paintAvatar} from './person-photo.js?v=0.93.0-beta.1';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.93.0-beta.1';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.93.0-beta.1';
+import {cycleCard} from './cycle-ui.js?v=0.93.0-beta.1';
+import {homeName,householdType} from './household-words.js?v=0.93.0-beta.1';
+import {flatWidget} from './flat-cards.js?v=0.93.0-beta.1';
+import {tripWidget} from './trips-card.js?v=0.93.0-beta.1';
+import {dueMarkup,tripDues} from './trip-due.js?v=0.93.0-beta.1';
+import {vitalsWidget} from './vitals-card.js?v=0.93.0-beta.1';
+import {petCard} from './pets-card.js?v=0.93.0-beta.1';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.93.0-beta.1';
+import {todoCard,todoLists} from './todos-ui.js?v=0.93.0-beta.1';
+import {messageCard} from './messages-ui.js?v=0.93.0-beta.1';
+import {connectedCard} from './connected-ui.js?v=0.93.0-beta.1';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.93.0-beta.1';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.93.0-beta.1';
+import {renderDailyBrief} from './ai-ui.js?v=0.93.0-beta.1';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.1';
-import {navIconSvg} from './design-system.js?v=0.92.1';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.93.0-beta.1';
+import {navIconSvg} from './design-system.js?v=0.93.0-beta.1';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -431,8 +431,8 @@ export function renderStudioScope(p,t,main,h,scope){
   calendar(size,s,body){
    const preview=p.calendarTodayPreview?.();
    if(size==='l'||size==='xl'){
-    const strip=el(p,'div');strip.className='studio-week';const base=new Date(String(data.week||data.today)+'T12:00:00');
-    for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const iso=d.toISOString().slice(0,10),cell=el(p,'span');cell.className='studio-day'+(iso===data.today?' today':'');let name='';try{name=new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'short'}).format(d).replace('.','')}catch{}cell.append(el(p,'small',name),el(p,'strong',String(d.getDate())));if(iso===data.today)cell.setAttribute('aria-current','date');strip.append(cell)}
+    const strip=el(p,'div');strip.className='studio-week';const base=new Date(String(data.week||data.today)+'T12:00:00Z');
+    for(let i=0;i<7;i++){const d=new Date(base);d.setUTCDate(base.getUTCDate()+i);const iso=d.toISOString().slice(0,10),cell=el(p,'span');cell.className='studio-day'+(iso===data.today?' today':'');let name='';try{name=new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'short',timeZone:'UTC'}).format(d).replace('.','')}catch{}cell.append(el(p,'small',name),el(p,'strong',String(d.getUTCDate())));if(iso===data.today)cell.setAttribute('aria-current','date');strip.append(cell)}
     body.append(strip);
    }
    if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';if(status==='disabled'){body.append(empty(t('Noch kein Kalender verbunden.','No calendar connected yet.')));if(typeof p.openCalendarSetup==='function'&&!edit&&size!=='s'){const setup=btn(p,t('Kalender einrichten','Set Up Calendar'),()=>p.openCalendarSetup(),'studio-action');body.append(setup)}}else {body.append(empty(status==='offline'?t('Offline · Termine nicht verfügbar','Offline · events unavailable'):status==='loading'?t('Termine werden geladen …','Loading events …'):t('Kalender vorübergehend nicht verfügbar','Calendar temporarily unavailable')));if(!edit&&status!=='loading'&&status!=='offline')body.append(btn(p,t('Erneut versuchen','Retry'),()=>p.retryCalendar?.()))}return}
@@ -478,7 +478,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(routes.has('shopping')){const start=btn(p,t('Einkauf starten','Start Shopping'),()=>p.startShoppingMode?.(),'studio-action');start.disabled=!!edit;body.append(start)}
   },
   pantry(size,s,body){
-   const soon=new Date(String(data.today)+'T12:00:00');soon.setDate(soon.getDate()+3);const limitDay=soon.toISOString().slice(0,10);
+   const soon=new Date(String(data.today)+'T12:00:00Z');soon.setUTCDate(soon.getUTCDate()+3);const limitDay=soon.toISOString().slice(0,10);
    const rows=(data.pantry||[]).filter(x=>(Number(x.minimum)>0&&Number(x.quantity)<=Number(x.minimum))||(x.expiry&&x.expiry<=limitDay));
    if(size==='s'){body.append(metric(rows.length,t('zu prüfen','to check')));return}
    if(!rows.length){body.append(empty(t('Alles im Vorrat.','All stocked.')));return}

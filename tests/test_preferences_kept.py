@@ -4,7 +4,7 @@ from test_intelligent_household import planner
 
 
 class PreferencesKept(unittest.TestCase):
-    CHOICES={'progress_mode':'family','household_type':'couple','home_type':'apartment','currency':'SEK','units':'us','streak_frequency':'monthly','holiday_region':'DE-BY','recall_region':'','forecast_entity':'weather.home','wall_weather_entity':'weather.home','ai_text_entity':'ai_task.a','ai_image_entity':'ai_task.b','recall_recipient':'alex','wall_photos':'media-source://media_source/local/x'}
+    CHOICES={'progress_mode':'family','household_type':'couple','home_type':'apartment','wall_keyboard':'own','currency':'SEK','units':'us','streak_frequency':'monthly','holiday_region':'DE-BY','recall_region':'','forecast_entity':'weather.home','wall_weather_entity':'weather.home','ai_text_entity':'ai_task.a','ai_image_entity':'ai_task.b','recall_recipient':'alex','wall_photos':'media-source://media_source/local/x'}
 
     def test_every_switch_and_choice_survives_saving(self):
         blank=planner.preferences({}); lost=[]

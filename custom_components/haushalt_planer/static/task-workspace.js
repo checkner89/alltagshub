@@ -1,8 +1,9 @@
-import {canPrefer} from './homeoffice-days.js?v=0.92.1';
-import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.92.1';
-import {arrangeIntegrations} from './integrations-ui.js?v=0.92.1';
-import {followStart} from './repeat-ui.js?v=0.92.1';
-import {taskLinks} from './task-links.js?v=0.92.1';
+import {canPrefer} from './homeoffice-days.js?v=0.93.0-beta.1';
+import {rememberFold} from './task-help.js?v=0.93.0-beta.1';
+import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.93.0-beta.1';
+import {arrangeIntegrations} from './integrations-ui.js?v=0.93.0-beta.1';
+import {followStart} from './repeat-ui.js?v=0.93.0-beta.1';
+import {taskLinks} from './task-links.js?v=0.93.0-beta.1';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -223,6 +224,37 @@ function settingsHelp(p,t){
  };
  if(tabs[p.editTab])add(root.querySelector('main form > section:not([hidden])'),root.querySelector('.settings-tabs .active')?.textContent,tabs[p.editTab]);
 }
+// A late task on the phone is one compact row: the box ticks, the name opens description and person,
+// the checklist and catching up are two buttons on one line. Wider screens keep the normal row.
+const PHONE=600;
+function lateRows(p,t){
+ const w=p.ownerDocument?.defaultView,d=p.data||{},root=p.shadowRoot;if(!w||w.innerWidth>PHONE||!root?.querySelectorAll)return;
+ const rows=new Map([...(d.rows||[]),...(d.overdue||[]),...(d.calendar_rows||[])].map(r=>[r.id,r])),el=(tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+ p.lateOpen??=new Set();
+ for(const card of root.querySelectorAll('main .task')){
+  const label=card.querySelector(':scope>label.taskcheck'),box=label?.querySelector(':scope>input[data-toggle]'),r=rows.get(box?.dataset.toggle),copy=label?.querySelector(':scope>span'),name=copy?.querySelector(':scope>strong');
+  if(!r||!name||r.done||r.skipped||!(r.date<d.today)||card.classList.contains('late-row'))continue;
+  const line=copy.querySelector(':scope>small:not(.description)'),about=copy.querySelector(':scope>.description'),open=p.lateOpen.has(r.id),id='late-'+[...rows.keys()].indexOf(r.id);
+  // Your own name says nothing on your own page. It stays in the details.
+  if(line&&p.tab==='my-tasks'&&r.person&&r.person===d.self_person&&line.textContent.endsWith(' · '+r.person_name))line.textContent=line.textContent.slice(0,-(' · '+r.person_name).length);
+  const title=el('button','late-name'),more=el('div','late-more'),who=el('p','late-who',t('Zuständig','Assigned to')+': '+(r.person?r.person_name:t('Nicht zugeteilt','Unassigned')));
+  title.type='button';title.dataset.lateOpen=r.id;title.setAttribute('aria-expanded',String(open));title.setAttribute('aria-controls',id);more.id=id;more.hidden=!open;
+  box.setAttribute('aria-label',r.name);copy.classList.add('late-copy');name.before(title);title.append(name);
+  if(about)more.append(about);if(r.assignment_kind!=='device')more.append(who);
+  if(more.childElementCount)copy.append(more);else{title.replaceWith(name)}
+  label.after(copy);card.classList.add('late-row');card.dataset.lateRow=r.id;
+  title.addEventListener('click',()=>{const on=more.hidden;more.hidden=!on;title.setAttribute('aria-expanded',String(on));p.lateOpen[on?'add':'delete'](r.id)});
+  const list=[card.nextElementSibling,card.nextElementSibling?.nextElementSibling].find(n=>n?.matches?.('.task-checklist')&&n.dataset.checklistOpen===r.id),late=card.querySelector(':scope>.task-overdue'),claim=card.querySelector(':scope>.claim-button');
+  if(list||late||claim){
+   const actions=el('div','late-actions');
+   if(list){
+    const count=list.querySelector('.task-checklist-count'),step=el('button','late-check');step.type='button';step.dataset.lateCheck=r.id;step.append(el('span','',t('Checkliste','Checklist')),' ');step.append(count.cloneNode(true));
+    const show=()=>step.setAttribute('aria-expanded',String(list.open));show();step.addEventListener('click',()=>{list.open=!list.open;show();rememberFold(p,list)});list.addEventListener('toggle',show);actions.append(step);
+   }
+   if(claim)actions.append(claim);if(late)actions.append(late);if(list)actions.append(list);card.append(actions);
+  }
+ }
+}
 export function installTaskWorkspace(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);
  const t=(de,en)=>locale==='de'?de:en,originalStart=Panel.prototype.startTaskEditor,originalClose=Panel.prototype.closeTaskEditor;
@@ -275,6 +307,7 @@ export function installTaskWorkspace(Panel,locale){
     let menu=options.querySelector(':scope>.task-menu');if(!menu){menu=this.ownerDocument.createElement('div');menu.className='task-menu';options.append(menu)}menu.append(claim);
    }
   }
+  if(['my-tasks','week'].includes(this.tab)&&!this.taskFocusId)lateRows(this,t);
   // Reorder only existing settings groups; keep their original form, permissions and bindings.
   if(this.tab==='settings'&&!this.wizard&&this.shadowRoot?.querySelector('.settings-tabs'))settingsHelp(this,t);
   if(this.tab==='settings'&&['general','ai'].includes(this.editTab)&&!this.wizard){

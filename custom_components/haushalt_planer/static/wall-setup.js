@@ -1,13 +1,15 @@
 // Setting up the wall displays: a list of the displays, templates for a new one, one page per display with a
 // handful of rows, and the way onto the tablet. Everything lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.92.1';
-import {calendarOnly,calendarView} from './wall-calendar.js?v=0.92.1';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.92.1';
-import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.92.1';
-import {wallOptions} from './wall-cards.js?v=0.92.1';
-import {LAYOUT_KEYS,createStage,openWallEditor} from './wall-editor.js?v=0.92.1';
-import {OWN_WIDTH,PAGE_CARDS,viewKind} from './wall-household.js?v=0.92.1';
-import {rowMenu} from './menu-ui.js?v=0.92.1';
+import {tickChoice,tickName} from './device-ui.js?v=0.93.0-beta.1';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.93.0-beta.1';
+import {calendarOnly,calendarView} from './wall-calendar.js?v=0.93.0-beta.1';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.93.0-beta.1';
+import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.93.0-beta.1';
+import {wallOptions} from './wall-cards.js?v=0.93.0-beta.1';
+import {LAYOUT_KEYS,createStage,openWallEditor} from './wall-editor.js?v=0.93.0-beta.1';
+import {OWN_WIDTH,PAGE_CARDS,viewKind} from './wall-household.js?v=0.93.0-beta.1';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
+import {tryTyping} from './dictation.js?v=0.93.0-beta.1';
 
 export const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 const EXPERIENCE={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
@@ -71,6 +73,10 @@ function displayOf(p,draft,id){
   option(key,value){if(profile)profile.options={...(profile.options||{}),[key]:value};else if(legacy[key])draft[legacy[key]]=value;else draft.wall_options={...(draft.wall_options||{}),[key]:value};done()},
   access:()=>({...ACCESS_DEFAULTS,...(draft.wall_accessibility||{}),...(profile?.accessibility||{})}),
   setAccess(key,value){const next={...this.access(),[key]:value};if(profile)profile.accessibility=next;else draft.wall_accessibility=next;done()},
+  tick:()=>tickChoice({...(draft.wall_tick||{}),...(profile?.tick||{})}),
+  setTick(value){if(profile)profile.tick=value;else draft.wall_tick=value;done()},
+  keyboard:()=>(profile?.keyboard||draft.wall_keyboard)==='own'?'own':'system',
+  setKeyboard(value){if(profile)profile.keyboard=value;else draft.wall_keyboard=value;done()},
   experience:()=>({...EXPERIENCE,...(draft.wall_experience||{}),...(profile?.experience||{})}),
   setExperience(values){const next={...structuredClone(this.experience()),...values};if(profile)profile.experience=next;else draft.wall_experience=next;done()},
   layout:()=>profile||draft.wall_layout||{},
@@ -206,7 +212,7 @@ export function bindWallSetup(p,t,host,draft,api){
    d.profile&&item(t('Display entfernen','Remove Display'),async()=>{if(!await p.confirmDialog(t('Dieses Display entfernen?','Remove this display?')+'\n'+d.profile.name))return;draft.wall_profiles.splice(draft.wall_profiles.indexOf(d.profile),1);p.updateSettingsSavebar?.();go({view:'list'})},'delete','danger')].filter(Boolean));
   const open=page=>()=>go({view:'page',page,id:d.id});
   const needs=d.options().idle&&d.experience().mode==='photos'&&!d.options().photos&&(d.profile?.options?.rest_first||d.options().rest_first)?nav(t('Fotos auswählen','Choose Photos'),t('Noch kein Ordner gewählt','No folder chosen yet'),open('rest'),{key:'photos'}):null;
-  const rows=list(needs,nav(t('Inhalt','Content'),contentLine(d),open('content'),{key:'content'}),nav(t('Aussehen','Appearance'),lookLine(d),open('look'),{key:'look'}),nav(t('Ruhe und Nacht','Idle and Night'),restLine(d),open('rest'),{key:'rest'}),nav(t('Sperre','Lock'),lockLine(d),open('lock'),{key:'lock'}),nav(t('Auf dem Tablet öffnen','Open on the Tablet'),t('QR-Code und Adresse','QR Code and Address'),open('tablet'),{key:'tablet'}));
+  const rows=list(needs,nav(t('Inhalt','Content'),contentLine(d),open('content'),{key:'content'}),nav(t('Aussehen','Appearance'),lookLine(d),open('look'),{key:'look'}),nav(t('Ruhe und Nacht','Idle and Night'),restLine(d),open('rest'),{key:'rest'}),nav(t('Eingabe','Typing'),typeName(d.keyboard()),open('typing'),{key:'typing'}),nav(t('Sperre','Lock'),lockLine(d),open('lock'),{key:'lock'}),nav(t('Auf dem Tablet öffnen','Open on the Tablet'),t('QR-Code und Adresse','QR Code and Address'),open('tablet'),{key:'tablet'}));
   const kind=d.kind(),about={page:t('Alles steht auf einer Seite: Uhr und Wetter oben, darunter der Tag von allen.','Everything on one page: clock and weather at the top, everybody\'s day below.'),cards:t('Du ordnest die Karten selbst an und wählst einen Hintergrund.','You arrange the cards yourself and choose a background.'),calendar:t('Ein Kalender füllt den ganzen Bildschirm.','A calendar fills the whole screen.')};
   const view=[choice(t('Das zeigt der Bildschirm','What the screen shows'),'mode',[['page',t('Eine Seite','One Page')],['cards',t('Karten','Cards')],['calendar',t('Nur Kalender','Calendar Only')]],kind,x=>d.setKind(x,s.kept),true),hint(about[kind]),kind==='page'?missing(d):null].filter(Boolean);
   const left=el(p,'div',null,'wall-setup-stage'),right=el(p,'div',null,'wall-setup-rows'),both=el(p,'div',null,'wall-setup-both');left.append(previewBox(d,true),foot(arrange,run));right.append(part('',...view),rows);both.append(left,right);
@@ -276,8 +282,9 @@ export function bindWallSetup(p,t,host,draft,api){
    part(t('Hintergrund','Background'),turns,scene),
    part(t('Uhr und Schrift','Clock and Text'),slider(t('Größe der Uhr','Clock size'),'clock_size',50,200,10,o.clock_size,' %',v=>d.option('clock_size',v)),slider(t('Textgröße','Text size'),'text_scale',100,160,5,a.text_scale,' %',v=>d.setAccess('text_scale',v)),select(t('Schriftart','Font'),'font',[['system','System'],['sans',t('Gut lesbar','Easy to Read')],['serif',t('Mit Serifen','Serif')],['mono',t('Feste Zeichenbreite','Monospace')]],a.font,v=>d.setAccess('font',v))),
    kind==='page'?null:part(t('Karten','Cards'),choice(t('Aufteilung','Arrangement'),'size',[['columns',t('Nebeneinander','Side by Side')],['stacked',t('Untereinander','Stacked')]],l.size==='stacked'?'stacked':'columns',v=>d.setLayout({size:v==='stacked'?'stacked':'balanced'}),true),l.size==='stacked'?null:choice(t('Schmale Spalte','Narrow column'),'side',[['left',t('Links','Left')],['right',t('Rechts','Right')]],l.side==='left'?'left':'right',v=>d.setLayout({side:v})),l.size==='stacked'?null:slider(t('Breite der schmalen Spalte','Width of the narrow column'),'width',24,60,1,l.width_percent??30,' %',v=>d.setLayout({width_percent:v})),choice(t('Abstände','Spacing'),'density',[['compact',t('Eng','Tight')],['normal','Normal'],['spacious',t('Weit','Wide')]],l.density||'normal',v=>d.setLayout({density:v})),slider(t('Deckkraft vor dem Hintergrund','Opacity in front of the background'),'opacity',70,100,5,a.opacity,' %',v=>d.setAccess('opacity',v))),
+   part(t('Beim Abhaken','When Ticking Off'),list(nav(tickName(d.tick(),t),t('Ein kurzer Moment, wenn hier jemand etwas abhakt','A short moment when somebody ticks something off here'),()=>p.openTickSettings({value:d.tick(),still:a.reduced_motion||a.eink,save:value=>{d.setTick(value);again();root.querySelector('[data-wall-open="tick"]')?.focus({preventScroll:true})}}),{key:'tick'}))),
    part(t('Leichter sehen und tippen','Easier to See and Tap'),access('large_targets',t('Große Schaltflächen','Large buttons')),access('contrast',t('Hoher Kontrast','High contrast')),access('patterns',t('Formen und Muster zusätzlich zu Farben','Shapes and patterns in addition to colours')),access('reduced_motion',t('Keine Bewegung','No motion')),access('eink',t('Für E-Ink-Displays','For e-ink displays'),t('Schwarz auf weiß, ohne Bewegung','Black on white, without motion'))),
-   likeDefault(d,LOOK_KEYS.some(k=>d.profile?.accessibility?.[k]!==undefined&&d.profile.accessibility[k]!==({...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})})[k])||d.profile?.options?.clock_size!==undefined,()=>{const base={...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})};if(d.profile.accessibility)for(const k of LOOK_KEYS)d.profile.accessibility[k]=base[k];if(d.profile.options)delete d.profile.options.clock_size}))];
+   likeDefault(d,LOOK_KEYS.some(k=>d.profile?.accessibility?.[k]!==undefined&&d.profile.accessibility[k]!==({...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})})[k])||d.profile?.options?.clock_size!==undefined||!!d.profile?.tick,()=>{delete d.profile.tick;const base={...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})};if(d.profile.accessibility)for(const k of LOOK_KEYS)d.profile.accessibility[k]=base[k];if(d.profile.options)delete d.profile.options.clock_size}))];
  }
  const spell=n=>n<60?n+' '+t('Sekunden','seconds'):n===60?t('1 Minute','1 minute'):n<3600?n/60+' '+t('Minuten','minutes'):t('1 Stunde','1 hour');
  const folderName=id=>{try{return decodeURIComponent(id.split('/').filter(Boolean).at(-1)||'')}catch{return id}};
@@ -369,6 +376,15 @@ export function bindWallSetup(p,t,host,draft,api){
   if(admin)void load();else code.remove();
   return [steps,admin?code:null,part('',field(t('Adresse','Address'),line),foot(copy),said),name?hint(t('Tablet ohne Kamera? Tippe dort auf Wandmodus und wähle: ','A tablet without a camera? Tap Wall display there and choose: ')+name):null];
  }
+ // ---- how somebody writes on this display. Nothing is guessed from the system, a wrong guess would leave two keyboards or none.
+ const typeName=x=>x==='own'?t('Alltagshub-Tastatur','Alltagshub Keyboard'):t('Systemtastatur','System Keyboard');
+ function typingPage(d){
+  const now=d.keyboard(),test=button(p,t('Eingabe testen','Try Typing'),()=>tryTyping(p,t,d.keyboard()),'secondary');test.dataset.wallTyping='';
+  return [pageHead(d,t('Eingabe','Typing')),formOnly(part('',choice(t('Tastatur auf diesem Display','Keyboard on this display'),'keyboard',[['system',typeName('system')],['own',typeName('own')]],now,x=>d.setKeyboard(x),true),
+   hint(now==='own'?t('Tippst du in ein Textfeld, erscheinen die Tasten unten auf dem Bildschirm. Eine angeschlossene Tastatur funktioniert weiter.','Tap a text field and the keys appear at the bottom of the screen. A connected keyboard keeps working.'):t('Passt für Tablets und Handys. Erscheint beim Tippen keine Tastatur, zum Beispiel auf einem Raspberry Pi, nimm die Alltagshub-Tastatur.','Fits tablets and phones. If no keyboard appears when you tap, for example on a Raspberry Pi, choose the Alltagshub keyboard.')),
+   hint(t('Für Einkauf, Termine und Aufgaben am Display. PIN und Zugangsdaten gibst du weiterhin wie gewohnt ein.','For shopping, appointments and tasks on the display. You enter PINs and login details as before.')),foot(test)),
+   likeDefault(d,!!d.profile?.keyboard,()=>{delete d.profile.keyboard}))];
+ }
  function tabletPage(d){return [pageHead(d,t('Auf dem Tablet öffnen','Open on the Tablet')),formOnly(...openOn('?wall=1'+(d.id?'&wall_profile='+encodeURIComponent(d.id):''),nameOf(d.id),savedHere(d.id)))]}
  function roomPage(){
   const person=(p.data?.people||[]).find(x=>x.id===s.id);if(!person)return listPage();
@@ -400,7 +416,7 @@ export function bindWallSetup(p,t,host,draft,api){
   stages=[];const at=s.view==='page'?s.page:s.view,part=p.wallPreview?.part||'';root.dataset.wallAt=at;
   const d=()=>displayOf(p,draft,s.id);if(s.view==='page'&&s.id&&!d().profile)s.view='list';
   p.wallPreview={draft,profileId:s.view==='page'||s.view==='display'?s.id:'',part:s.view==='page'&&s.page==='content'?part:'',refresh};
-  const pages={content:contentPage,look:lookPage,rest:restPage,lock:lockPage,tablet:tabletPage};
+  const pages={content:contentPage,look:lookPage,rest:restPage,lock:lockPage,typing:typingPage,tablet:tabletPage};
   root.replaceChildren(...(s.view==='page'?pages[s.page](d()):{list:listPage,new:newPage,person:personPage,display:displayPage,room:roomPage,all:allPage}[s.view]()).filter(Boolean));
   if(s.view==='all')api.pin(root);visible();
  }

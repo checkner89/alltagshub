@@ -2,13 +2,13 @@
 // and with every chapter one more window lights up. The start page offers it from New Year's Eve to
 // 6 January, the statistics page for as long as something is known about a year. The server counts and
 // decides what this person may see. Guesses are only for fun, nothing is scored or stored.
-import {el,button} from './wall-widgets.js?v=0.92.1';
-import {rowMenu} from './menu-ui.js?v=0.92.1';
-import {formatMoney} from './money.js?v=0.92.1';
-import {distance,distanceUnit} from './units.js?v=0.92.1';
-import {speech} from './flat-parts.js?v=0.92.1';
-import {homeType} from './household-words.js?v=0.92.1';
-import {at,building,dot,fir,line,oval,rect,shape,star} from './house-scene.js?v=0.92.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
+import {formatMoney} from './money.js?v=0.93.0-beta.1';
+import {distance,distanceUnit} from './units.js?v=0.93.0-beta.1';
+import {speech} from './flat-parts.js?v=0.93.0-beta.1';
+import {homeType} from './household-words.js?v=0.93.0-beta.1';
+import {at,building,dot,fir,line,oval,rect,shape,star} from './house-scene.js?v=0.93.0-beta.1';
 
 const states=new WeakMap(),installed=new WeakSet();
 /** Which year is on, and where: `home` for the start page, `stats` for the statistics page. */
@@ -53,7 +53,7 @@ export function reviewPages(p,say,data){
   pages.push({id:'tasks',scene:'tasks',kicker:say('Am Küchentisch','At the Kitchen Table'),title:parts?say('Wie viel war los?','How Busy Was It?'):fill(say('{n} Aufgaben erledigt.','{n} Tasks Done.'),{n:n(total)}),
    quiz:parts?{ask:we(say('Wie viele Aufgaben hast du abgehakt?','How many tasks did you tick off?'),say('Wie viele Aufgaben habt ihr abgehakt?','How many tasks did you all tick off?')),options:guesses(total).map(v=>[v===total,n(v)]),
     answer:fill(we(say('Du hast {n} Aufgaben erledigt.','You finished {n} tasks.'),say('Ihr habt {n} Aufgaben erledigt.','Together you finished {n} tasks.')),{n:n(total)})+(main.weekly>1?' '+fill(say('Das sind rund {n} pro Woche.','That is about {n} a week.'),{n:n(main.weekly)}):'')}:null,
-   facts:lines([say('Monate mit Aufgaben','Months with tasks'),fill(say('{n} von 12','{n} of 12'),{n:n(main.months.filter(Boolean).length)})],main.best?.count>1&&[say('Am meisten an einem Tag','Most in one day'),dayText(p,main.best.date)+':\u00a0'+n(main.best.count)],!alone&&data.personal?.total>0&&[say('Davon von dir','Done by you'),n(data.personal.total)],main.goals>0&&[say('Gemeinsame Ziele erreicht','Shared goals reached'),n(main.goals)])});
+   facts:lines([say('Monate mit Aufgaben','Months with tasks'),fill(say('{n} von 12','{n} of 12'),{n:n(main.months.filter(Boolean).length)})],main.best?.count>1&&[say('Am meisten an einem Tag','Most in one day'),dayText(p,main.best.date)+':\u00a0'+n(main.best.count)],main.week?.count>1&&[say('Stärkste Woche','Busiest week'),fill(say('ab {day}','from {day}'),{day:dayText(p,main.week.start)})+':\u00a0'+n(main.week.count)],!alone&&data.personal?.total>0&&[say('Davon von dir','Done by you'),n(data.personal.total)],main.goals>0&&[say('Gemeinsame Ziele erreicht','Shared goals reached'),n(main.goals)])});
  }
  const top=Math.max(0,...main.months),tops=main.months.flatMap((v,i)=>v===top&&v?[i]:[]);
  if(main.months.filter(Boolean).length>1){
@@ -79,7 +79,7 @@ export function reviewPages(p,say,data){
   const dish=k.top,others=k.others||[],quiz=dish&&others.length>0&&k.cooked>0,options=quiz?[dish.name,...others]:[];if(quiz&&dish.count%3)options.push(...options.splice(0,dish.count%3));
   pages.push({id:'kitchen',scene:'kitchen',kicker:say('Aus der Küche','From the Kitchen'),title:quiz?say('Was köchelte da?','What Was Simmering?'):dish?dish.name+'.':say('Das kam auf den Tisch.','This Was on the Table.'),
    quiz:quiz?{ask:say('Welches Rezept wurde am häufigsten gekocht?','Which recipe was cooked most often?'),options:options.map(x=>[x===dish.name,x]),answer:fill(say('{name} kam {n} Mal auf den Tisch.','{name} was on the table {n} times.'),{name:dish.name,n:n(dish.count)})}:null,
-   facts:lines(!quiz&&dish&&[k.cooked?say('So oft gekocht','Times cooked'):say('So oft im Essensplan','Times on the meal plan'),times(dish.count)],k.planned_days>0&&[say('Tage mit Essensplan','Days with a meal plan'),n(k.planned_days)],k.cooked>0&&[say('Als gekocht eingetragen','Marked as cooked'),n(k.cooked)],k.recipes>1&&[say('Verschiedene Rezepte','Different recipes'),n(k.recipes)])});
+   facts:lines(!quiz&&dish&&[k.cooked?say('So oft gekocht','Times cooked'):say('So oft im Essensplan','Times on the meal plan'),times(dish.count)],k.planned_days>0&&[say('Tage mit Essensplan','Days with a meal plan'),n(k.planned_days)],k.cooked>0&&[say('Als gekocht eingetragen','Marked as cooked'),n(k.cooked)],k.recipes>1&&[say('Verschiedene Rezepte','Different recipes'),n(k.recipes)],k.season>0&&[say('Davon passend zur Saison','Of those, in season'),n(k.season)])});
  }
  const s=data.shopping;
  if(s&&(s.count>0||s.ticked>0||s.restocks>0)){
@@ -98,8 +98,11 @@ export function reviewPages(p,say,data){
  const c=data.care;
  if(c&&(c.done>0||c.bookings>0))pages.push({id:'care',scene:'care',kicker:say('Hinter den Kulissen','Behind the Scenes'),title:c.done>0?say('Leise erledigt.','Quietly Done.'):say('Gut abgesprochen.','Well Arranged.'),text:c.done>0?say('Auch das lief nebenbei. Wartungen zählen hier getrennt von den Aufgaben.','This happened along the way. Maintenance is counted separately from tasks.'):'',
   facts:lines(...c.items.map(x=>[x.name,times(x.count)]),c.bookings>0&&[say('Reservierungen','Bookings'),n(c.bookings)])});
+ const j=data.trips;
+ if(j?.count>0)pages.push({id:'trips',scene:'car',kicker:say('Einmal raus','Out and About'),big:n(j.count),title:j.count===1?say('Reise zusammen geplant.','Trip Planned Together.'):say('Reisen zusammen geplant.','Trips Planned Together.'),text:'',
+  facts:lines(...j.items.map(x=>[x.name,x.nights===1?say('1 Nacht','1 night'):fill(say('{n} Nächte','{n} nights'),{n:n(x.nights)})]),j.count>1&&[say('Nächte unterwegs','Nights away'),n(j.nights)])});
  // Three things for the card at the end. Names of people and amounts never get there, and every line can be left out.
- const keep=lines(top>0&&tops.length&&[tops.length>1?say('Stärkste Monate','Busiest months'):say('Stärkster Monat','Busiest month'),(tops.length>2?n(tops.length):tops.map(i=>monthText(p,year,i,'long')).join(', '))+' · '+n(top)],habits[0]&&[say('Häufigste Aufgabe','Most frequent task'),habits[0].name+' · '+times(habits[0].count)],k?.top&&k.cooked>0&&[say('Am häufigsten gekocht','Cooked most often'),k.top.name+' · '+times(k.top.count)],s?.ticked>0&&[say('Artikel abgehakt','Items ticked off'),n(s.ticked)],k?.planned_days>0&&[say('Tage mit Essensplan','Days with a meal plan'),n(k.planned_days)],v?.km>0&&[say('Unterwegs','On the road'),n(distance(v.km))+'\u00a0'+distanceUnit()],s?.count>0&&[say('Einkäufe','Shopping trips'),n(s.count)],c?.done>0&&[say('Wartungen','Maintenance'),n(c.done)]).slice(0,3);
+ const keep=lines(j?.count>0&&[j.count===1?say('Unsere Reise','Our trip'):say('Unsere Reisen','Our trips'),n(j.count)+' · '+(j.nights===1?say('1 Nacht','1 night'):fill(say('{n} Nächte','{n} nights'),{n:n(j.nights)}))],top>0&&tops.length&&[tops.length>1?say('Stärkste Monate','Busiest months'):say('Stärkster Monat','Busiest month'),(tops.length>2?n(tops.length):tops.map(i=>monthText(p,year,i,'long')).join(', '))+' · '+n(top)],habits[0]&&[say('Häufigste Aufgabe','Most frequent task'),habits[0].name+' · '+times(habits[0].count)],k?.top&&k.cooked>0&&[say('Am häufigsten gekocht','Cooked most often'),k.top.name+' · '+times(k.top.count)],s?.ticked>0&&[say('Artikel abgehakt','Items ticked off'),n(s.ticked)],k?.planned_days>0&&[say('Tage mit Essensplan','Days with a meal plan'),n(k.planned_days)],v?.km>0&&[say('Unterwegs','On the road'),n(distance(v.km))+'\u00a0'+distanceUnit()],s?.count>0&&[say('Einkäufe','Shopping trips'),n(s.count)],c?.done>0&&[say('Wartungen','Maintenance'),n(c.done)]).slice(0,3);
  const quizzes=pages.filter(x=>x.quiz).length;
  pages.unshift({id:'start',scene:'start',kicker:say('Jahresrückblick','Year in Review')+' '+year,title:we(say('Bei dir brennt Licht.','Your Lights Are On.'),say('Bei euch brennt Licht.','Your Lights Are On.')),
   text:flat?say('Was ist von diesem Jahr geblieben? Mit jedem Kapitel wird es in der Wohnung heller.','What stayed from this year? With every chapter your flat gets a little brighter.'):say('Was ist von diesem Jahr geblieben? Mit jedem Kapitel wird es im Haus heller.','What stayed from this year? With every chapter the house gets a little brighter.'),
@@ -109,11 +112,13 @@ export function reviewPages(p,say,data){
  return pages;
 }
 // A page of its own for the printer: the picture, the year and the lines that were left on.
-function printCard(p,say,data,page,rows,colors){
- const view=p.ownerDocument.defaultView,w=view.open('','_blank');if(!w)return false;w.opener=null;const d=w.document,css='@page{margin:14mm}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1f3430}main{max-width:620px;margin:0 auto}.pic{position:relative;height:420px;overflow:hidden;border-radius:18px;background:linear-gradient(172deg,#173951,#32656e 66%,#e1b581);print-color-adjust:exact;-webkit-print-color-adjust:exact;'+colors+'}.pic svg{display:block;width:100%;height:100%}.hs-light{opacity:0}.hs-light.lit{opacity:1}.hs-burst{opacity:.9}h1{font-size:34px;line-height:1.15;margin:24px 0 4px}p{margin:0 0 16px}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #d9cfb9;padding:10px 0}dd{margin:0;font-weight:700;text-align:end}';
+function printCard(p,say,data,page,rows,colors,love){
+ const view=p.ownerDocument.defaultView,w=view.open('','_blank');if(!w)return false;w.opener=null;const d=w.document,css='@page{margin:14mm}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1f3430}main{max-width:620px;margin:0 auto}.pic{position:relative;height:420px;overflow:hidden;border-radius:18px;background:linear-gradient(172deg,#173951,#32656e 66%,#e1b581);print-color-adjust:exact;-webkit-print-color-adjust:exact;'+colors+'}.pic svg{display:block;width:100%;height:100%}.hs-light{opacity:0}.hs-light.lit{opacity:1}.hs-burst{opacity:.9}h1{font-size:34px;line-height:1.15;margin:24px 0 4px}p{margin:0 0 16px}.love{margin:0 0 18px}.love small{display:block}.love strong{font-size:27px;line-height:1.2;overflow-wrap:anywhere}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #d9cfb9;padding:10px 0}dd{margin:0;font-weight:700;text-align:end}';
  d.title=page.kicker;d.documentElement.lang=language(p);const style=d.createElement('style');style.textContent=css;d.head.append(style);const main=d.createElement('main'),pic=d.createElement('div');pic.className='pic';pic.innerHTML=yearScene('end',homeType(p),4);const list=d.createElement('dl');
  for(const [label,value] of rows){const row=d.createElement('div'),a=d.createElement('dt'),b=d.createElement('dd');a.textContent=label;b.textContent=value;row.append(a,b);list.append(row)}
- const h=d.createElement('h1'),sub=d.createElement('p');h.textContent=page.title;sub.textContent=page.kicker;main.append(pic,h,sub,list);d.body.append(main);w.focus();w.print();return true;
+ const h=d.createElement('h1'),sub=d.createElement('p');h.textContent=page.title;sub.textContent=page.kicker;main.append(pic,h,sub);
+ if(love){const box=d.createElement('div'),a=d.createElement('small'),b=d.createElement('strong');box.className='love';a.textContent=say('Lieblingsmoment','Favourite Moment')+' · '+love[0];b.textContent=love[1];box.append(a,b);main.append(box)}
+ main.append(list);d.body.append(main);w.focus();w.print();return true;
 }
 
 function scope(p){return JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||''])}
@@ -133,20 +138,28 @@ async function load(p,t,year){
 async function openReview(p,t,data){
  if(p.activeDialog||!p.isConnected||p.yearOpening)return;
  p.yearOpening=true;const say=await speech(p,t);p.yearOpening=false;if(p.activeDialog||!p.isConnected||!allowed(p))return;
- const pages=reviewPages(p,say,data),home=homeType(p),answers=new Map(),off=new Set();let at=0,month=null;
+ const pages=reviewPages(p,say,data),home=homeType(p),answers=new Map(),off=new Set();let at=0,month=null,plain=false,love=null;
  const dialog=el(p,'dialog',null,'year-review'),previous=p.shadowRoot.activeElement,scene=el(p,'div',null,'hs year-scene'),bar=el(p,'div',null,'year-bar'),sheet=el(p,'div',null,'year-sheet'),stage=el(p,'div',null,'year-stage'),foot=el(p,'div',null,'year-foot');
  dialog.dataset.noI18n='';dialog.setAttribute('aria-label',say('Jahresrückblick','Year in Review')+' '+data.year);scene.setAttribute('aria-hidden','true');Object.assign(scene.dataset,{base:'winter',light:'night',mode:'garden'});bar.setAttribute('aria-hidden','true');for(const _ of pages)bar.append(el(p,'i'));
  let done=false,rest=0;const finish=()=>{if(done)return;done=true;clearTimeout(rest);p.activeDialog=null;try{dialog.close()}catch{/* already closed */}dialog.remove();if(p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}
   const back=previous?.isConnected?previous:p.shadowRoot?.querySelector('[data-year-open]');back?.focus({preventScroll:true})};
  p.activeDialog={element:dialog,finish};
- const open=page=>page.quiz&&!answers.has(page.id),forward=()=>{const page=pages[at];if(open(page)){answers.set(page.id,-1);draw();stage.querySelector('.year-answer')?.scrollIntoView?.({block:'nearest'});return}if(page.end)finish();else go(at+1)};
- const back=button(p,say('Zurück','Back'),()=>go(at-1),'year-back'),next=button(p,'',forward,'year-next'),close=button(p,'✕',finish,'year-close');close.setAttribute('aria-label',say('Schließen','Close'));
- const facts=rows=>{const list=el(p,'dl',null,'year-facts');for(const [label,value] of rows){const row=el(p,'div');row.append(el(p,'dt',label),el(p,'dd',value));list.append(row)}return list};
+ const open=page=>page.quiz&&!answers.has(page.id),forward=()=>{if(plain)return finish();const page=pages[at];if(open(page)){answers.set(page.id,-1);draw();stage.querySelector('.year-answer')?.scrollIntoView?.({block:'nearest'});return}if(page.end)finish();else go(at+1)};
+ const back=button(p,say('Zurück','Back'),()=>plain?flip(false):go(at-1),'year-back'),next=button(p,'',forward,'year-next'),close=button(p,'✕',finish,'year-close');close.setAttribute('aria-label',say('Schließen','Close'));
+ const facts=rows=>{const list=el(p,'dl',null,'year-facts');for(const [label,value] of rows){const row=el(p,'div');row.append(el(p,'dt',label),el(p,'dd',value,String(value).length<13?'is-short':''));list.append(row)}return list};
  // Only the words are drawn again after a guess or another month, the picture stays as it is.
+ /** Everything at once and in order, for reading instead of turning pages. */
+ function listing(){
+  const box=el(p,'div',null,'year-page year-list'),head=el(p,'h2',null,'year-head');head.tabIndex=-1;head.append(el(p,'span',say('Dein Jahr als Liste','The Year as a List'),'year-title'));box.append(el(p,'p',say('Jahresrückblick','Year in Review')+' '+data.year,'year-kicker'),head);
+  for(const page of pages.slice(1,-1)){
+   const part=el(p,'div',null,'year-part'),line=page.quiz?page.quiz.answer:[page.big,page.title].filter(Boolean).join(' ');part.append(el(p,'h3',page.kicker),el(p,'p',line));if(page.months)part.append(facts(page.months.flatMap((v,i)=>v?[[monthText(p,data.year,i,'long'),number(p,v)]]:[])));if(page.facts?.length)part.append(facts(page.facts));if(page.note)part.append(el(p,'p',page.note,'year-note'));box.append(part)}
+  stage.replaceChildren(box);next.textContent=say('Fertig','Done');back.disabled=false;return head;
+ }
+ const flip=on=>{plain=on;dialog.toggleAttribute('data-plain',on);stage.scrollTop=0;(on?listing():draw()).focus({preventScroll:true})};
  function draw(){
   const page=pages[at],box=el(p,'div',null,'year-page'),head=el(p,'h2',null,'year-head');head.tabIndex=-1;
   if(page.big){const big=el(p,'span',page.big,'year-big');if(page.big.length>7)big.dataset.long='';head.append(big,' ')}head.append(el(p,'span',page.title,'year-title'));
-  box.append(el(p,'p',page.kicker,'year-kicker'),head);if(page.text)box.append(el(p,'p',page.text));if(page.more)box.append(el(p,'p',page.more));
+  box.append(el(p,'p',page.kicker,'year-kicker'),head);if(page.text)box.append(el(p,'p',page.text));if(page.more)box.append(el(p,'p',page.more));if(page.id==='start'&&pages.length>2){const b=button(p,say('Lieber als Liste lesen','Read It as a List Instead'),()=>flip(true),'year-as-list');box.append(b)}
   if(page.quiz){
    const {ask,options,answer}=page.quiz,chosen=answers.get(page.id),group=el(p,'div',null,'year-choices'),told=el(p,'div');box.append(el(p,'p',ask,'year-ask'));group.setAttribute('role','group');if(options.some(([,label])=>label.length>9))group.dataset.long='';group.setAttribute('aria-label',ask);told.setAttribute('role','status');
    options.forEach(([right,label],i)=>{const b=button(p,label,()=>{if(answers.has(page.id))return;answers.set(page.id,i);draw();stage.querySelectorAll('.year-choices>button')[i]?.focus({preventScroll:true})});b.setAttribute('aria-pressed',String(chosen===i));if(chosen!==undefined){b.dataset.told=right?'right':'other';if(chosen!==i)b.setAttribute('aria-disabled','true')}group.append(b)});box.append(group,told);
@@ -162,8 +175,8 @@ async function openReview(p,t,data){
   if(page.note&&!open(page))box.append(el(p,'p',page.note,'year-note'));
   if(page.end&&page.keep.length){
    const list=el(p,'fieldset',null,'year-keep');list.append(el(p,'legend',say('Das steht auf deiner Karte','What Is on Your Card')));
-   page.keep.forEach(([label,value],k)=>{const row=el(p,'label'),tick=el(p,'input'),words=el(p,'span');tick.type='checkbox';tick.checked=!off.has(k);tick.addEventListener('change',()=>{tick.checked?off.delete(k):off.add(k);print.disabled=off.size===page.keep.length});words.append(el(p,'small',label),el(p,'b',value));row.append(tick,words);list.append(row)});
-   const print=button(p,say('Erinnerung drucken','Print Memory'),()=>{const style=p.ownerDocument.defaultView.getComputedStyle(scene),colors=['--hs-wall','--hs-roof','--hs-door','--hs-trim','--hs-fir'].map(k=>k+':'+style.getPropertyValue(k)).join(';')+';--accent:'+style.getPropertyValue('--accent');if(!printCard(p,say,data,page,page.keep.filter((_,k)=>!off.has(k)),colors)){hint.textContent=say('Drucken geht hier nicht. Öffne Alltagshub dafür im Browser.','Printing does not work here. Open Alltagshub in a browser for that.')}},'year-print'),hint=el(p,'p',say('Namen von Personen und Beträge stehen nie darauf. Die Karte bleibt bei dir, bis du sie druckst oder als PDF sicherst.','Names of people and amounts are never on it. The card stays with you until you print it or save it as a PDF.'),'year-note');hint.setAttribute('role','status');
+   page.keep.forEach(([label,value],k)=>{const row=el(p,'label'),tick=el(p,'input'),words=el(p,'span');tick.type='checkbox';tick.checked=!off.has(k);tick.addEventListener('change',()=>{tick.checked?off.delete(k):off.add(k);if(!tick.checked&&love===k){love=null;heart.setAttribute('aria-pressed','false')}print.disabled=off.size===page.keep.length});words.append(el(p,'small',label),el(p,'b',value));row.append(tick,words);const line=el(p,'div',null,'year-line'),heart=button(p,'',()=>{love=love===k?null:k;if(love!==null)off.delete(k);draw();stage.querySelectorAll('.year-love')[k]?.focus({preventScroll:true})},'year-love');heart.setAttribute('aria-pressed',String(love===k));heart.setAttribute('aria-label',say('Lieblingsmoment','Favourite Moment')+': '+label+', '+value);heart.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.300 4.700 13a4.700 4.700 0 0 1 6.600-6.700l.7.7.7-.7a4.700 4.700 0 0 1 6.600 6.700Z"/></svg>';line.append(row,heart);list.append(line)});list.append(el(p,'p',say('Tippe auf ein Herz, dann steht dieser Moment groß oben auf der Karte.','Tap a heart to put that moment in large letters at the top of the card.'),'year-note'));
+   const print=button(p,say('Erinnerung drucken','Print Memory'),()=>{const style=p.ownerDocument.defaultView.getComputedStyle(scene),colors=['--hs-wall','--hs-roof','--hs-door','--hs-trim','--hs-fir'].map(k=>k+':'+style.getPropertyValue(k)).join(';')+';--accent:'+style.getPropertyValue('--accent');if(!printCard(p,say,data,page,page.keep.flatMap((x,k)=>off.has(k)||k===love?[]:[x]),colors,page.keep[love])){hint.textContent=say('Drucken geht hier nicht. Öffne Alltagshub dafür im Browser.','Printing does not work here. Open Alltagshub in a browser for that.')}},'year-print'),hint=el(p,'p',say('Namen von Personen und Beträge stehen nie darauf. Die Karte bleibt bei dir, bis du sie druckst oder als PDF sicherst.','Names of people and amounts are never on it. The card stays with you until you print it or save it as a PDF.'),'year-note');hint.setAttribute('role','status');
    box.append(list,print,hint);
   }
   stage.replaceChildren(box);next.textContent=open(page)?say('Auflösen','Show Answer'):page.id==='start'?say('Licht an','Lights On'):page.end?say('Fertig','Done'):say('Weiter','Next');back.disabled=at===0;return head;

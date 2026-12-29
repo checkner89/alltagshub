@@ -22,7 +22,7 @@ test('another redraw takes waiting answers along, a dialog stays in place, a clo
  drawSoon(p);p.isConnected=false;await wait(160);assert.equal(p.drawn,2);
 });
 test('the tick is painted before the page is drawn again',async()=>{
- const p=panel(),box={dataset:{toggle:'a'},checked:true};p.shadowRoot={querySelectorAll:()=>[box]};
+ const p=panel(),box={dataset:{toggle:'a'},checked:true};p.shadowRoot={querySelector:()=>null,querySelectorAll:()=>[box]};
  tickFirst(p,{id:'a',done:true});assert.equal(p.inPlace,0);await wait(80);assert.equal(p.inPlace,1);
  p.ownerDocument.hidden=true;tickFirst(p,{id:'a',done:true});assert.equal(p.inPlace,2);
 });

@@ -1,7 +1,8 @@
-import {priced} from './money.js?v=0.92.1';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.92.1';
-import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.92.1';
-import {showSettingsGroup} from './task-workspace.js?v=0.92.1';
+import {priced} from './money.js?v=0.93.0-beta.1';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.93.0-beta.1';
+import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.93.0-beta.1';
+import {showSettingsGroup} from './task-workspace.js?v=0.93.0-beta.1';
+import {monthName} from './design-system.js?v=0.93.0-beta.1';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -29,6 +30,29 @@ export function legacyIngredientRows(text){
   if(line.length>120)throw Error('Ingredient line is too long to convert safely');
   return {...blank(),name:line};
  });
+}
+// ---- the season of a recipe: months from 1 to 12, nothing chosen means all year ----
+const SEASONS=[['spring',[3,4,5],'Frühjahr','Spring'],['summer',[6,7,8],'Sommer','Summer'],['autumn',[9,10,11],'Herbst','Autumn'],['winter',[12,1,2],'Winter','Winter']];
+/** "April bis Juni", short "Apr–Jun"; several ranges are separated by a comma and a winter runs over New Year. */
+export function seasonText(months,t,short=false){
+ const has=new Set((months||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=12));if(!has.size||has.size===12)return t('Ganzjährig','All Year');
+ const before=n=>n===1?12:n-1,after=n=>n===12?1:n+1,name=n=>monthName(n,short?'short':'long'),ranges=[];
+ for(let n=1;n<=12;n++)if(has.has(n)&&!has.has(before(n))){let end=n;while(has.has(after(end)))end=after(end);ranges.push(n===end?name(n):short?name(n)+'–'+name(end):name(n)+' '+t('bis','to')+' '+name(end))}
+ return ranges.join(', ');
+}
+/** The small note next to a suggestion. Only what is in season on that day gets one. */
+export const seasonHint=(r,t)=>r?.in_season===true&&r.season_months?.length?'<small class="season-now">'+e(t('Jetzt Saison','In Season Now'))+' · '+e(seasonText(r.season_months,t,true))+'</small>':'';
+const seasonOpen=d=>d.season_open??!!d.season_months?.length;
+export function recipeSeasonFields(d,t){
+ const open=seasonOpen(d),months=d.season_months||[],pick=(value,text,on)=>'<button type="button" data-action="recipe-season" data-id="'+value+'" aria-pressed="'+on+'">'+e(text)+'</button>';
+ return '<div class="repeat-choice recipe-season" role="group" aria-label="'+e(t('Saison','Season'))+'"><span class="field-label">'+e(t('Saison','Season'))+'</span><div class="segmented repeat-style">'+pick('all',t('Ganzjährig','All Year'),!open)+pick('some',t('Bestimmte Monate','Certain Months'),open)+'</div>'
+  +(open?'<div class="care-chips season-quick" role="group" aria-label="'+e(t('Jahreszeit','Time of Year'))+'">'+SEASONS.map(([key,list,de,en])=>pick(key,t(de,en),list.every(n=>months.includes(n)))).join('')+'</div><div class="care-chips season-months" role="group" aria-label="'+e(t('Monate','Months'))+'">'+Array.from({length:12},(_,i)=>pick(i+1,monthName(i+1,'short'),months.includes(i+1)).replace('data-id=','title="'+e(monthName(i+1))+'" data-id=')).join('')+'</div><small role="status" data-season-text>'+e(months.length?seasonText(months,t):t('Wähle mindestens einen Monat oder „Ganzjährig“.','Choose at least one month or “All Year”.'))+'</small>':'')+'</div>';
+}
+function pickSeason(d,id){
+ if(id==='all'){d.season_open=false;return}
+ if(id==='some'){d.season_open=true;return}
+ const list=SEASONS.find(x=>x[0]===id)?.[1]||(Number(id)>=1&&Number(id)<=12?[Number(id)]:[]),now=new Set(d.season_months||[]),off=list.length&&list.every(n=>now.has(n));
+ for(const n of list)now[off?'delete':'add'](n);d.season_months=[...now].sort((a,b)=>a-b);d.season_open=true;
 }
 export function recipeMetadataFields(d,t){
  const list=(key,de,en)=>textField(t(de,en),'data-kitchen-meta="'+key+'"',(d[key]||[]).join(', '),'maxlength="3100"');
@@ -59,11 +83,12 @@ export function kitchenDraftInput(panel,el){
  return false;
 }
 export async function kitchenDraftAction(panel,action,id,t){
- if(!['recipe-structure-enable','recipe-structure-disable','recipe-structure-add','recipe-structure-remove'].includes(action))return false;
+ if(!['recipe-season','recipe-structure-enable','recipe-structure-disable','recipe-structure-add','recipe-structure-remove'].includes(action))return false;
  if(!panel.recipeEditing||panel.busy)return true;
  const d=panel.recipeDraft;
  try{
-  if(action==='recipe-structure-enable'){const rows=legacyIngredientRows(d.ingredients);d.ingredient_rows=rows.length?rows:[blank()]}
+  if(action==='recipe-season')pickSeason(d,id);
+  else if(action==='recipe-structure-enable'){const rows=legacyIngredientRows(d.ingredients);d.ingredient_rows=rows.length?rows:[blank()]}
   else if(action==='recipe-structure-disable'){if(!await panel.confirmDialog(t('Textmodus verwenden? Zuordnungen und strukturierte Felder werden als Text übernommen.','Use text mode? Structured fields will be flattened to text.')))return true;d.ingredients=projection(d.ingredient_rows||[]);d.ingredient_rows=[]}
   else if(action==='recipe-structure-add'){if(d.ingredient_rows.length>=200)throw Error(t('Maximal 200 Zutaten.','Maximum 200 ingredients.'));d.ingredient_rows.push(blank())}
   else {const i=Number(id);if(Number.isInteger(i)&&i>=0&&i<d.ingredient_rows.length){d.ingredient_rows.splice(i,1);if(!d.ingredient_rows.length)d.ingredient_rows.push(blank())}}
@@ -71,8 +96,10 @@ export async function kitchenDraftAction(panel,action,id,t){
  }catch(err){panel.error=err.message||String(err)}
  panel.render();return true;
 }
-export function prepareKitchenDraft(d){
- const result={...d};
+export function prepareKitchenDraft(d,t=(de,en)=>en){
+ const result={...d},open=seasonOpen(d);delete result.season_open;
+ if(open&&!d.season_months?.length)throw Error(t('Saison: Wähle mindestens einen Monat oder „Ganzjährig“.','Season: Choose at least one month or “All Year”.'));
+ if(d.season_open!==undefined||d.season_months)result.season_months=open&&d.season_months.length<12?d.season_months:[];
  if(Array.isArray(d.ingredient_rows)){
   result.ingredient_rows=d.ingredient_rows.map(row=>{
    const {_steps,...r}=row;
@@ -120,6 +147,7 @@ export function recipeDetailMetadata(r,t,base=0,target=base){
  const declaration=r.allergens||{},label=id=>{const row=ALLERGEN_LABELS.find(x=>x[0]===id);return row?t(row[1],row[2]):id};
  if(r.allergens){for(const [key,de,en] of [['contains','Enthält','Contains'],['may_contain','Kann enthalten','May contain']])if(declaration[key]?.length)parts.push('<p><strong>'+e(t(de,en))+':</strong> '+e(declaration[key].map(label).join(' · '))+'</p>');if(declaration.source)parts.push('<small>'+e(declaration.source)+'</small>')}
  parts.push('<small>'+e(t('Allergenangaben können unvollständig sein. Zutaten und Produktetiketten selbst prüfen.','Allergen declarations may be incomplete. Check ingredients and product labels yourself.'))+'</small>');
+ if(r.season_months?.length)parts.push('<p><strong>'+e(t('Saison','Season'))+':</strong> '+e(seasonText(r.season_months,t))+'</p>');
  if(r.household_comment)parts.push('<p><strong>'+e(t('Gemeinsamer Rezeptkommentar','Shared Recipe Comment'))+':</strong> '+e(r.household_comment)+'</p>');
  if(r.rating&&!Object.keys(r.ratings||{}).length)parts.push('<p><strong>'+e(t('Haushaltsbewertung','Household Rating'))+':</strong> '+r.rating+' / 5 ★</p>');
  if(r.wantToCook)parts.push('<p>'+e(t('Möchte ich kochen','Want to Cook'))+'</p>');

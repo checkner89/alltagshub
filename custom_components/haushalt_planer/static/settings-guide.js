@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.92.1';
-import {wallSetupShow} from './wall-setup.js?v=0.92.1';
+import {describeModules} from './areas.js?v=0.93.0-beta.1';
+import {wallSetupShow} from './wall-setup.js?v=0.93.0-beta.1';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -76,6 +76,8 @@ const ENTRIES=[
  ['integration','[data-pref="ha_lists"]','Einkaufsliste in Home Assistant','Shopping List in Home Assistant','todo entität entity sensor'],
  ['ai','','KI-Anbieter wählen','Choose an AI Service','chatgpt openai gemini claude künstliche intelligenz artificial'],
  ['','.local-appearance','Design und Farben','Design and Colours','dunkelmodus dark mode theme schrift farbe color hell'],
+ ['','.local-appearance','Beim Abhaken: Konfetti oder Jahreszeit','When Ticking Off: Confetti or Season','effekt animation feiern haken feuerwerk rakete schnee effect animation celebrate tick fireworks snow'],
+ ['wall','@look','Beim Abhaken am Wanddisplay','When Ticking Off on the Wall Display','effekt konfetti jahreszeit animation effect confetti season'],
  ['spritmonitor','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel'],
  ['@medicine','','Medikamente und Erinnerungen','Medicines and Reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
  ['@timetable','','Schule & Uni','School & Uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],

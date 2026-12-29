@@ -1,11 +1,13 @@
-import {settingInfo} from './design-system.js?v=0.92.1';
-import {SURFACES,PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,SCENES,renderAppearance} from './appearance.js?v=0.92.1';
+import {settingInfo,pagePlace} from './design-system.js?v=0.93.0-beta.1';
+import {SURFACES,PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,SCENES,renderAppearance} from './appearance.js?v=0.93.0-beta.1';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
-const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true,effects:'auto',surface:'panels',scene:'garden',light:'theme'});
+const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true,effects:'auto',surface:'panels',scene:'garden',light:'theme',tick:'off',tick_days:true});
+/** What happens when a task is ticked off: nothing extra, confetti or a picture for the day. */
+export const tickChoice=v=>({tick:['off','confetti','seasonal'].includes(v?.tick)?v.tick:'off',tick_days:v?.tick_days!==false});
 export function cleanDevice(value){
  const v=value&&typeof value==='object'?value:{},d=defaults();
- return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,surface:SURFACES.includes(v.surface)?v.surface:d.surface,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts,wallDiscreet:v.wallDiscreet===true,wallWeather:typeof v.wallWeather==='string'&&/^weather[.][a-z0-9_]{1,200}$/.test(v.wallWeather)?v.wallWeather:'',decor:DECOR_LEVELS.includes(v.decor)?v.decor:d.decor,motion:v.motion!==false,effects:['auto','full','light'].includes(v.effects)?v.effects:d.effects,scene:SCENES.includes(v.scene)?v.scene:d.scene,light:v.light==='sun'?'sun':d.light};
+ return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,surface:SURFACES.includes(v.surface)?v.surface:d.surface,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts,wallDiscreet:v.wallDiscreet===true,wallWeather:typeof v.wallWeather==='string'&&/^weather[.][a-z0-9_]{1,200}$/.test(v.wallWeather)?v.wallWeather:'',decor:DECOR_LEVELS.includes(v.decor)?v.decor:d.decor,motion:v.motion!==false,effects:['auto','full','light'].includes(v.effects)?v.effects:d.effects,scene:SCENES.includes(v.scene)?v.scene:d.scene,light:v.light==='sun'?'sun':d.light,...tickChoice(v)};
 }
 export function moveShortcut(items,from,to){if(!items.includes(from)||!items.includes(to)||from===to)return [...items];const copy=[...items];copy.splice(copy.indexOf(from),1);copy.splice(items.indexOf(to),0,from);return copy}
 const records=new WeakMap(),names={dashboard:['Startseite','Dashboard'],week:['Kalender','Calendar'],'my-tasks':['Meine Aufgaben','My Tasks'],shopping:['Einkauf','Shopping'],pantry:['Vorräte','Pantry'],meals:['Essensplan','Meal Plan'],recipes:['Rezepte','Recipes'],maintenance:['Wartungen','Maintenance'],inventory:['Inventar','Inventory'],finance:['Finanzen','Finances'],notifications:['Benachrichtigungen','Notifications']};
@@ -35,6 +37,34 @@ export function noteRedraw(p,ms){
 function apply(p,r){const v=r.pref;p.setAttribute('data-device-mode',v.mode);if(v.theme!=='system')p.setAttribute('data-theme',v.theme);else if(typeof p.hass?.themes?.darkMode==='boolean')p.setAttribute('data-theme',p.hass.themes.darkMode?'dark':'light');else p.removeAttribute('data-theme');p.setAttribute('data-device-accent',v.accent);p.setAttribute('data-surface',v.surface);p.setAttribute('data-scene-level',v.decor);p.setAttribute('data-scene-motion',v.motion&&!lightEffects(p,r)?'on':'off');p.setAttribute('data-effects',lightEffects(p,r)?'light':'full');p.style.setProperty('--device-scale',String(v.size/100))}
 // Seasonal scenes read the active device presentation; null when appearance is not available.
 export function devicePresentation(p){return canAppearance(p)?record(p).pref:null}
+// ---- a short moment when a task is ticked off ----
+let effects=null,ready=null;
+const loadEffects=()=>effects??=import('./tick-effects.js?v=0.93.0-beta.1').then(m=>ready=m).catch(()=>{effects=null});
+const wants=p=>scope(p)?record(p).pref:null;
+const stillHere=p=>!!p.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const southern=p=>Number(p.hass?.config?.latitude)<0;
+const TICKS='[data-toggle],[data-wall-focus],[data-action="access-task-toggle"]',tickOf=n=>n.dataset.toggle??(n.dataset.action?n.dataset.id:n.dataset.wallFocus?.replace(/^task-/,''));
+/** Called with the tap, before anything changes. The answer starts the moment, or is null when there is none. */
+function tickMoment(p,payload,row){
+ if(payload?.action!=='toggle'||p.demoActive)return null;
+ if(payload.done!==true){stopMoment(p);return null}
+ const wall=payload.wall_view===true,choice=wall?p.wallTick?.():wants(p);
+ if(!choice||choice.tick==='off'||choice.still||row?.done||p.ownerDocument.hidden||stillHere(p)||!wall&&scope(p)&&lightEffects(p,record(p)))return null;
+ const id=String(payload.id),focus=p.shadowRoot.activeElement,found=[...p.shadowRoot.querySelectorAll(TICKS)].filter(n=>tickOf(n)===id),win=p.ownerDocument.defaultView;if(!found.length||!win?.requestAnimationFrame)return null;
+ const today=p.data?.today,place=pagePlace(p),south=southern(p);let at=null;
+ // Measuring costs a layout. A plain tick does it in the frame that shows the tick anyway, everything else before the page is drawn anew.
+ const measure=()=>{if(at)return;const box=found.find(n=>n===focus&&n.isConnected)||found.find(n=>n.isConnected&&(n.checkVisibility?.()??n.offsetParent));if(!box)return;const r=(box.querySelector('.wall-check')||box).getBoundingClientRect();at=[r.left+Math.min(r.width,44)/2,r.top+r.height/2]};
+ const start=after=>{if(after&&(!after.done||after.review_pending))return;void loadEffects();win.requestAnimationFrame(()=>{measure();void loadEffects()?.then(()=>win.setTimeout(()=>{try{if(at&&p.isConnected&&!p.ownerDocument.hidden&&!p.activeDialog&&pagePlace(p)===place)ready?.playTick(p.shadowRoot,...at,ready.effectKey(choice,today,south),place)}catch{}}))})};
+ // The wall display draws its short lists anew at once.
+ if(wall)measure();start.measure=measure;return start;
+}
+const stopMoment=p=>ready?.stopTicks(p.shadowRoot);
+/** The window with the three choices. Without own values it is about this device. */
+function openTickSettings(p,t,own=null){
+ const pref=wants(p);if(!own&&!pref)return;
+ void loadEffects().then(()=>{if(!ready){p.error=t('Die Seite konnte nicht geladen werden. Bitte versuche es noch einmal.','The page could not be loaded. Please try again.');p.render();return}ready.tickDialog(p,t,{value:tickChoice(own?.value||pref),today:p.data?.today,south:southern(p),wall:!!own,still:own?own.still||stillHere(p):stillHere(p)||lightEffects(p,record(p)),save:own?.save||(next=>{const r=record(p);r.pref=cleanDevice({...r.pref,...next});store(r);p.notice=t('Auf diesem Gerät gespeichert.','Saved on this device.');p.renderInPlace()})})});
+}
+export const tickName=(choice,t)=>({confetti:t('Konfetti','Confetti'),seasonal:t('Passend zur Jahreszeit','To Match the Season')})[tickChoice(choice).tick]||t('Aus','Off');
 // Moving layers and blur are the most expensive things to paint on old tablets. Shadows stay, they mark focus and selection.
 const LIGHT_CSS=':host([data-effects=light]) *,:host([data-effects=light]) *::before,:host([data-effects=light]) *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-behavior:auto!important}';
 const css=':host([data-device-mode=tablet]),:host([data-device-mode=kiosk]){--touch-target:52px}:host([data-device-mode=kiosk]) main{max-width:1600px}:host{--font-body:calc(16px * var(--device-scale,1));--font-heading:calc(19px * var(--device-scale,1));--font-label:calc(13px * var(--device-scale,1))}:host([data-device-accent=blue]){--accent:#2456a2;--onaccent:#fff;--accent-soft:#e2ebfc}:host([data-device-accent=blue][data-theme=dark]){--accent:#a9c8ff;--onaccent:#152e54;--accent-soft:#263d60}:host([data-device-accent=purple]){--accent:#70439c;--onaccent:#fff;--accent-soft:#eee4f9}:host([data-device-accent=purple][data-theme=dark]){--accent:#dfbaff;--onaccent:#302044;--accent-soft:#48335e}.device-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.device-tools button{flex:0 1 auto}.device-settings>label{margin:var(--space-3) 0}.device-order{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin:var(--space-2) 0}.device-order label{flex:1;min-width:80px;margin:0}.device-order input{margin:0}:host(:fullscreen){overflow:auto;background:var(--bg)}';
@@ -75,12 +105,14 @@ function renderPreferences(p,r,t,main,locale){
 export function installDeviceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,hass=Object.getOwnPropertyDescriptor(Panel.prototype,'hass');
  Object.defineProperty(Panel.prototype,'hass',{...hass,set(h){hass.set.call(this,h);if(this.isConnected&&canAppearance(this)&&!this.demoActive)apply(this,record(this))}});
+ Panel.prototype.tickMoment=function(payload,row){return tickMoment(this,payload,row)};Panel.prototype.tickStop=function(){stopMoment(this)};Panel.prototype.openTickSettings=function(own){openTickSettings(this,t,own)};
  Panel.prototype.closeDeviceSettings=function(){record(this).open=false};
  Panel.prototype.openDeviceSettings=function(){if(!eligible(this)||this.demoActive||this.busy||this.activeDialog||this.hasActiveEditor?.())return;const r=record(this);r.open=true;r.openTab=this.tab;this.render();this.shadowRoot.querySelector('.device-settings')?.scrollIntoView({block:'nearest'})};
  Panel.prototype.wallPreferences=function(){const r=record(this);return {discreet:r.pref.wallDiscreet,weather:r.pref.wallWeather}};
  Panel.prototype.setWallDiscreet=function(value){if(!canAppearance(this)||typeof value!=='boolean')return;const r=record(this);r.pref=cleanDevice({...r.pref,wallDiscreet:value});store(r);this.render()};
  Panel.prototype.render=function(){
   original.call(this);if(this.activeDialog)return;const r=record(this);
+  if(!this.tickBound&&this.shadowRoot.addEventListener){this.tickBound=true;this.shadowRoot.addEventListener('click',e=>{if(e.target?.closest?.('[data-tick-settings]'))openTickSettings(this,t)})}if(r.id&&r.pref.tick!=='off'&&!this.demoActive)void loadEffects();
   if(!canAppearance(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.removeAttribute('data-surface');this.removeAttribute('data-scene-level');this.removeAttribute('data-scene-motion');this.removeAttribute('data-effects');this.style.removeProperty('--device-scale');if(typeof this.hass?.themes?.darkMode==='boolean')this.setAttribute('data-theme',this.hass.themes.darkMode?'dark':'light');else this.removeAttribute('data-theme');return}
   const appearance=this.demoActive?{pref:{...r.pref,mode:'standard',theme:this.demoState?.theme||r.pref.theme}}:r;apply(this,appearance);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');root.append(el(this,'style',css+PALETTE_CSS+SEASONAL_CSS+LIGHT_CSS+'.device-settings-heading{position:sticky;top:0;background:var(--surface);z-index:3;min-height:44px}.device-settings-heading button{min-width:44px;min-height:44px}'));
   const header=root.querySelector('header'),menu=root.querySelector('.header-more');

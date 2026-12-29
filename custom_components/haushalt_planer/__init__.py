@@ -69,7 +69,7 @@ from .maintenance import change_maintenance,counter_baselines,counter_update,ite
 from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms,elapsed_timers
 from .vehicles import ACTIONS as vehicle_actions,MEMBER_ACTIONS as vehicle_member_actions,change_vehicles,import_remote,pending_push,push_params,link_defaults,without_costs
 from . import spritmonitor as sm
-from .backup import Backup,create_archive,read_archive,install_media,commit_archive_restore,finish_archive_restore
+from .backup import Backup,create_archive,read_archive,rests as backup_rests,install_media,commit_archive_restore,finish_archive_restore
 from . import settings_recovery
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics,household_milestone,progress_events
@@ -249,7 +249,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.1')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.93.0-beta.1')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -1166,8 +1166,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.1',require_admin=False)
-    start_url=URL+'/start.js?v=0.92.1'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.93.0-beta.1',require_admin=False)
+    start_url=URL+'/start.js?v=0.93.0-beta.1'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1768,7 +1768,10 @@ async def ws_change(hass,connection,msg):
         if action=='configure' and payload.get('preview') is True:
             # The setup shows who gets the first tasks before anything is saved.
             ahead=sorted((r for rows in data['weeks'].values() for r in rows if not closed(r) and r['date']>=today.isoformat()),key=lambda r:(r['date'],r['name']))
-            connection.send_result(msg['id'],{'rows':[{k:r[k] for k in ('name','person_name','date')} for r in ahead[:2]]}); return
+            soon,share=(today+timedelta(days=7)).isoformat(),{}
+            for r in ahead:
+                if r['date']<soon and r['person']: share.setdefault(r['person'],[r['person_name'],0])[1]+=int(r['minutes'] or 0)
+            connection.send_result(msg['id'],{'rows':[{k:r[k] for k in ('name','person_name','date')} for r in ahead[:2]],'share':[{'name':n,'minutes':m} for n,m in share.values()]}); return
         from .challenges import reconcile_missions
         await hass.async_add_executor_job(reconcile_missions,data,today)
         data['revision']+=1
@@ -1896,7 +1899,7 @@ async def ws_recipe_read(hass,connection,msg):
         rt['recipe_reads']=rt.get('recipe_reads',0)+1
         revision=rt['data']['revision']
     try:
-        if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True),p.get('category',''),p.get('filters'))
+        if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True),p.get('category',''),p.get('filters'),p.get('date'))
         elif action=='meal_cards': result=await hass.async_add_executor_job(recipe_card_previews,items,rt['media'],p.get('ids'))
         else: result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
     except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
@@ -2095,7 +2098,7 @@ async def ws_meal_read(hass,connection,msg):
                 connection.send_result(msg['id'],result); return
             if p.get('action')=='suggest_recipes':
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
-                result=await hass.async_add_executor_job(suggest_recipes,rt['data'],p.get('servings'),p.get('limit',8))
+                result=await hass.async_add_executor_job(suggest_recipes,rt['data'],p.get('servings'),p.get('limit',8),p.get('date'))
                 connection.send_result(msg['id'],{'items':result,'revision':rt['data']['revision']}); return
             if p.get('action')=='preview_shopping':
                 if not all(preferences(rt['data'])[key] for key in ('shopping_enabled','pantry_enabled','recipes_enabled')): raise ValueError('Benötigte Module sind deaktiviert.')
@@ -2407,7 +2410,7 @@ async def ws_backup(hass,connection,msg):
                 elif action=='close': await hass.async_add_executor_job(b.close); result={}
                 elif action=='preview' and c['mode']=='import' and c['offset']==c['size']:
                     candidate,scope,counts=await hass.async_add_executor_job(read_archive,c['file'],current,dt_util.now().date())
-                    c.update(candidate=candidate,revision=current['revision'],scope=scope)
+                    quiet=await hass.async_add_executor_job(backup_rests,c['file'],candidate); c.update(candidate=candidate,revision=current['revision'],scope=scope,rests=quiet)
                     b.touch(c)
                     result={'scope':scope,'counts':counts,'revision':current['revision']}
                 elif action=='restore' and c['mode']=='import' and 'candidate' in c:
@@ -2435,7 +2438,7 @@ async def ws_backup(hass,connection,msg):
                     except Exception:
                         warnings.append('session_cleanup')
                         _LOGGER.warning('Alltagshub restored data; backup session cleanup failed')
-                    result={'restored':True,'warnings':warnings}
+                    result={'restored':True,'warnings':warnings,'rests':c['rests']}
                 else: raise ValueError('Ungültige Sicherungsaktion.')
         except Exception as err:
             _LOGGER.warning('Alltagshub backup operation failed: %s',type(err).__name__)
@@ -3176,6 +3179,8 @@ async def ws_access(hass,connection,msg):
                 result={**policy.access_view(profile,linked_person(hass,rt['data'],user)),'has_password':bool(current['profiles'].get(user.id,{}).get('password_hash')),'session_valid':sessions.allowed(current,user,msg.get('session'))}
             elif action=='touch':
                 if not sessions.allowed(current,user,msg.get('session'),touch=True): raise PermissionError()
+                candidate=deepcopy(current); rid=sessions.device_of(user,msg.get('session'))
+                if rid and policy.device_used(candidate,rid): await rt['policy_store'].async_save(candidate); rt['policy']=candidate
                 result={'session_valid':True}
             elif action=='lock':
                 sessions.revoke_token(user,msg.get('session'))
@@ -3206,13 +3211,15 @@ async def ws_access(hass,connection,msg):
                     encoded=current['profiles'].get(user.id,{}).get('password_hash','')
                     if not encoded or not await hass.async_add_executor_job(verify_password,p.get('password'),encoded): raise PermissionError()
                     result={'session':sessions.issue(current,user,p.get('device'),p.get('credential')),'idle_seconds':900}
-            elif action in ('admin_list','set_profile','set_password','approve','revoke'):
+                    candidate=deepcopy(current)
+                    if policy.device_used(candidate,p.get('device')): await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+            elif action in ('admin_list','set_profile','set_password','approve','revoke','forget','forget_revoked'):
                 if not rt['access'].allowed(user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
                 if action=='admin_list':
                     users=[u for u in await hass.auth.async_get_users() if policy.valid_user(u)]
                     active=sessions.active_devices()
                     result={'revision':current['revision'],'profiles':[policy.public_profile(current,u) for u in users],
-                            'devices':[{**d,'active':d['id'] in active} for d in policy.list_devices(current)],'shopping_lists':[{'id':x['id'],'name':x['name']} for x in rt['data'].get('shopping_lists',[])]}
+                            'devices':[{**d,'active':d['id'] in active} for d in policy.list_devices(current)],'device_limit':policy.MAX_USER_DEVICES,'forget_revoked':current.get('forget_revoked') is True,'shopping_lists':[{'id':x['id'],'name':x['name']} for x in rt['data'].get('shopping_lists',[])]}
                 else:
                     candidate=deepcopy(current)
                     if action in ('set_profile','set_password'):
@@ -3231,6 +3238,14 @@ async def ws_access(hass,connection,msg):
                         await rt['policy_store'].async_save(candidate); rt['policy']=candidate
                         sessions.revoke_user(target.id)
                         rt['read_cache'].invalidate_user(target.id)
+                    elif action=='forget_revoked':
+                        policy.set_cleanup(candidate,p.get('on'),p.get('revision'))
+                        await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                    elif action=='forget':
+                        policy.forget_device(candidate,p.get('device'),p.get('revision'))
+                        await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                        sessions.revoke_device(p['device'])
+                        rt['read_cache'].invalidate_views()
                     else:
                         policy.device_status(candidate,p.get('device'),'approved' if action=='approve' else 'revoked',p.get('revision'))
                         await rt['policy_store'].async_save(candidate); rt['policy']=candidate
@@ -3241,6 +3256,8 @@ async def ws_access(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except PermissionError:
             connection.send_error(msg['id'],'unauthorized','Not authorized')
+        except policy.DeviceLimit as err:
+            connection.send_error(msg['id'],'device_limit',f'{err.count}/{err.limit}')
         except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
             connection.send_error(msg['id'],'invalid_input','Invalid input or outdated access revision; refresh and check values')
 
@@ -3330,7 +3347,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.92.1')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.93.0-beta.1')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3351,7 +3368,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.92.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.93.0-beta.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3398,7 +3415,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,language,'Alltagshub/0.92.1 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,language,'Alltagshub/0.93.0-beta.1 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
@@ -3444,17 +3461,17 @@ async def async_regional_holidays(hass,connection,msg,rt):
             if key[1]=='school': rt['school_breaks']=[{'start':r['start'],'end':r['end']} for r in cached if isinstance(r,dict)][:200]
             week,upcoming=holiday_view(cached,start)
             connection.send_result(msg['id'],{'week':start.isoformat(),'region':key[0],'kind':key[1],'events':week,'upcoming':upcoming,'source':'OpenHolidays API'});return
-        if not cache.acquire(key,connection.user.id,now):
-            connection.send_error(msg['id'],'busy','Holiday lookup busy; retry shortly');return
+    async def fetch():
+        found=await fetch_holidays(hass,payload,start)
+        cache.put(key,found,monotonic());return found
     try:
-        rows=await fetch_holidays(hass,payload,start)
-        cache.put(key,rows,monotonic())
+        # Nobody waits with the shared lock in hand. The same question from another page or device joins this one.
+        rows=await cache.shared(key,connection.user.id,now,lambda:hass.async_create_background_task(fetch(),'alltagshub holidays'))
+        if rows is None: connection.send_error(msg['id'],'busy','Holiday lookup busy; retry shortly');return
         # Public school-break dates (no household data) let lesson reminders pause on confirmed break days.
         if payload['kind']=='school': rt['school_breaks']=[{'start':r['start'],'end':r['end']} for r in rows if isinstance(r,dict)][:200]
     except HOLIDAY_ERRORS:
         connection.send_error(msg['id'],'unavailable','Regional holidays unavailable');return
-    finally:
-        cache.release(key)
     async with rt['lock']:
         if hass.data.get(DOMAIN) is not rt:
             connection.send_error(msg['id'],'not_ready','Integration not ready');return

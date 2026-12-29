@@ -101,6 +101,25 @@ def recipe_ha_action(recipe, entity, confirmed):
     domain=entity.split('.')[0]
     return domain, 'turn_on' if domain=='script' else 'trigger', {'entity_id':entity, **({'skip_condition':False} if domain=='automation' else {})}
 
+def clean_season(value):
+    """The months a recipe has its season in, as whole numbers in order. Nothing chosen means all year."""
+    if not isinstance(value,list) or len(value)>24 or any(type(x) is not int or not 1<=x<=12 for x in value):
+        raise ValueError('Invalid recipe season')
+    return sorted(set(value))
+
+def season_day(value):
+    """The day a meal is planned for, or None when nobody named one."""
+    if value in (None,''): return None
+    if not isinstance(value,str) or len(value)!=10: raise ValueError('Invalid meal date')
+    day=date.fromisoformat(value)
+    if day.isoformat()!=value: raise ValueError('Invalid meal date')
+    return day
+
+def season_rank(recipe,day):
+    """0 in season on this day, 1 all year or unknown, 2 outside its season."""
+    months=recipe.get('season_months') or ()
+    return 1 if day is None or not months or len(months)==12 else 0 if day.month in months else 2
+
 def clean_kitchen_fields(value, out):
     """Only add present optional fields, so older backups/imports remain readable."""
     for field in HA_LINK_FIELDS:
@@ -108,6 +127,7 @@ def clean_kitchen_fields(value, out):
     for name in ('tags', 'cookbooks', 'tools'):
         if name in value:
             out[name] = _labels(value[name])
+    if 'season_months' in value: out['season_months']=clean_season(value['season_months'])
     if 'estimated_cost_cents' in value:
         cents=value['estimated_cost_cents']
         if type(cents) is not int or not 0<=cents<=100000000: raise ValueError('Invalid estimated recipe cost')

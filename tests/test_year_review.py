@@ -51,18 +51,32 @@ class YearReview(unittest.TestCase):
         self.assertEqual(yr.year_review(data,NYE,'B')['personal']['total'],4); self.assertEqual(yr.year_review(data,NYE,'A')['personal']['total'],0)
         yr.archive_year(data,'2026-12-28'); once=deepcopy(data['year_tally']); yr.archive_year(data,'2026-12-28'); self.assertEqual(data['year_tally'],once)
         self.assertEqual({k:sum(v['days'].values()) for k,v in once['years'].items()},{'2026':4,'2027':3})
+    def test_the_busiest_week_is_only_named_when_there_is_one(self):
+        level=household([row(d) for d in days('2026-06-01',14)]); self.assertIsNone(yr.year_review(level,NYE,household=True)['household']['week'])
+        front=household([row(d) for d in days('2026-06-01',14)]+[row('2026-06-10','Bins')]); self.assertEqual(yr.year_review(front,NYE,household=True)['household']['week'],{'start':'2026-06-08','count':8})
+        # Taking the tick back takes the lead away again.
+        front['weeks']['2026-06-08'][-1]['done']=False; self.assertIsNone(yr.year_review(front,NYE,household=True)['household']['week'])
+        # A week that started in the old year begins on New Year's Day here.
+        turn=household([row(d) for d in days('2027-01-01',3)]+[row('2027-02-02')]); self.assertEqual(yr.year_review(turn,date(2027,12,31),household=True)['household']['week']['start'],'2027-01-01')
+    def test_trips_that_are_over_with_name_and_nights_only(self):
+        data=household([]); data.setdefault('settings',{})['trips_enabled']=True
+        trip=lambda i,title,start,end,**x:{'id':i,'title':title,'place':'Geheimort','start':start,'end':end,'stay':'Haus','code':'0482','people':['A'],**x}
+        data['trips']={'rows':[trip('b','Harbour','2026-08-01','2026-08-08'),trip('a','Hills','2026-03-01','2026-03-02'),trip('c','Next year','2026-12-30','2027-01-03'),trip('d','Old','2025-05-01','2025-05-04')],'templates':[]}
+        view=yr.year_review(data,NYE,'A',household=True); self.assertEqual(view['trips'],{'count':2,'nights':8,'items':[{'name':'Hills','nights':1},{'name':'Harbour','nights':7}]}); self.assertTrue(view['ready'])
+        for hidden in ('Geheimort','0482','Haus'): self.assertNotIn(hidden,json.dumps(view))
+        self.assertIsNone(yr.year_review(data,NYE,'A',shared=False)['trips']); data['settings']['trips_enabled']=False; self.assertIsNone(yr.year_review(data,NYE,'A',household=True)['trips'])
     def test_only_three_years_are_kept(self):
         data=household([row(str(y)+'-05-05') for y in range(2022,2028)])
         for key in sorted(data['weeks']): yr.archive_year(data,key)
         self.assertEqual(sorted(data['year_tally']['years']),['2025','2026','2027']); self.assertEqual(len(data['year_tally']['weeks']),3)
     def test_kitchen_shopping_and_car(self):
         data=household([row(d) for d in days('2026-06-01',12)]); data.setdefault('settings',{}).update(vehicles_enabled=True,recipes_enabled=True,meals_enabled=True)
-        data['recipes']=[{'id':'r','title':'Pancakes','cooked_dates':['2026-05-01','2026-06-01','2025-06-01']},{'id':'s','title':'Secret','private':True,'cooked_dates':['2026-05-01']}]
+        data['recipes']=[{'id':'r','title':'Pancakes','season_months':[6,7],'cooked_dates':['2026-05-01','2026-06-01','2025-06-01']},{'id':'s','title':'Secret','private':True,'cooked_dates':['2026-05-01']}]
         data['meals']=[{'id':'m'+str(i),'date':d,'slot':'dinner','title':'Soup'} for i,d in enumerate(['2026-01-05','2026-01-06','2025-12-31'])]
         for cents,day in ((1000,'2026-02-01'),(3000,'2026-03-01'),(-500,'2026-03-02'),(999,'2025-12-30')): change_budget(data,{'action':'shopping_spend_add','cents':cents,'date':day,'note':'Market'},NYE)
         data['vehicle_fuelings']=[]
         view=yr.year_review(data,NYE,'A',household=True)
-        self.assertEqual(view['kitchen'],{'planned_days':2,'cooked':2,'recipes':1,'top':{'name':'Pancakes','count':2},'others':[]})
+        self.assertEqual(view['kitchen'],{'planned_days':2,'cooked':2,'recipes':1,'season':1,'top':{'name':'Pancakes','count':2},'others':[]})
         self.assertEqual((view['shopping']['count'],view['shopping']['cents'],view['shopping']['store']),(2,3500,{'name':'Market','count':2}))
         self.assertIsNone(view['vehicles'])
         for part in ('kitchen','shopping','vehicles'): self.assertIsNone(yr.year_review(data,NYE,'A',shared=False)[part])

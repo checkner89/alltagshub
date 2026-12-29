@@ -6,7 +6,7 @@ default. The integration does not grant or revoke Home Assistant-wide rights.
 """
 from copy import deepcopy
 from uuid import uuid4
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import secrets
@@ -46,6 +46,13 @@ LIMITED_ACTIONS={
 CHILD_DASHBOARDS=("classic","adventure","explorer","teen")
 MAX_PROFILES=1000
 MAX_DEVICES=2000
+MAX_USER_DEVICES=12
+FORGET_DAYS=90
+
+class DeviceLimit(ValueError):
+    """No place for another device. Says how many there are and may be."""
+    def __init__(self,count,limit):
+        super().__init__(f"Device limit {count}/{limit}"); self.count=count; self.limit=limit
 
 def initial_policy():
     return {"schema":1,"revision":0,"profiles":{},"devices":{}}
@@ -193,7 +200,10 @@ def now_iso():
 def new_device(policy,user,label):
     if not valid_user(user) or not profile_for(policy,user)["managed"]: raise PermissionError("Device management not enabled")
     devices=policy["devices"]
-    if len(devices)>=MAX_DEVICES or sum(d["user_id"]==user.id and d["status"]!="revoked" for d in devices.values())>=12: raise ValueError("Device limit")
+    forget_old(policy)
+    mine=sum(d["user_id"]==user.id and d["status"]!="revoked" for d in devices.values())
+    if mine>=MAX_USER_DEVICES: raise DeviceLimit(mine,MAX_USER_DEVICES)
+    if len(devices)>=MAX_DEVICES: raise DeviceLimit(len(devices),MAX_DEVICES)
     token=secrets.token_urlsafe(32); rid=uuid4().hex
     devices[rid]={"id":rid,"user_id":user.id,"name":_text(label,80,True),"status":"pending","credential_hash":digest(token),"created":now_iso()}
     policy["revision"]+=1
@@ -214,8 +224,41 @@ def device_status(policy,rid,status,revision):
     if not row or status not in ("approved","revoked") or row["status"]=="revoked": raise ValueError("Invalid device")
     if status=="approved" and row["status"]!="pending": raise ValueError("Device already approved")
     row["status"]=status; policy["revision"]+=1
-    if status=="revoked": row["credential_hash"]=""
+    if status=="revoked": row["credential_hash"]=""; row["revoked"]=now_iso()
     return True
+
+def device_used(policy,rid,hours=1):
+    """Notes the last use, at most once an hour. The revision stays: nobody's open page is out of date because of this."""
+    row=policy["devices"].get(rid)
+    if not row or row["status"]!="approved": return False
+    last=_moment(row.get("used"))
+    if last and datetime.now(timezone.utc)-last<timedelta(hours=hours): return False
+    row["used"]=now_iso(); return True
+
+def forget_device(policy,rid,revision):
+    """Removes exactly this one entry, whatever its name. Whoever used it has no access any more."""
+    if type(revision) is not int or revision!=policy["revision"]: raise ValueError("Access policy changed; reload")
+    if not isinstance(rid,str) or rid not in policy["devices"]: raise ValueError("Invalid device")
+    del policy["devices"][rid]; policy["revision"]+=1
+
+def set_cleanup(policy,on,revision):
+    if type(revision) is not int or revision!=policy["revision"]: raise ValueError("Access policy changed; reload")
+    if type(on) is not bool: raise ValueError("Invalid switch")
+    policy["forget_revoked"]=on; policy["revision"]+=1; forget_old(policy)
+
+def forget_old(policy,now=None):
+    """Only when it is switched on, and only revoked devices whose day is known. Everything else stays, however long it was not used."""
+    if policy.get("forget_revoked") is not True: return []
+    edge=(now or datetime.now(timezone.utc))-timedelta(days=FORGET_DAYS)
+    gone=[rid for rid,row in policy["devices"].items() if row["status"]=="revoked" and (when:=_moment(row.get("revoked"))) and when<edge]
+    for rid in gone: del policy["devices"][rid]
+    if gone: policy["revision"]+=1
+    return gone
+
+def _moment(value):
+    try: when=datetime.fromisoformat(value)
+    except (TypeError,ValueError): return None
+    return when if when.tzinfo else None
 
 def guest_list_available(data,profile):
     rid=profile.get("guest_list_id","")
@@ -295,7 +338,7 @@ def restricted_snapshot(data,today,profile,person,now=None,user_id=""):
             progress['child_progress']['household_level']=summary['shared']['level']
             progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end','shared')}
                 for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
-    return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.93.0-beta.1","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{**flat,**({"pets_enabled":True} if pets_on else {}),**({"timetable_enabled":True} if timetable_on else {}),"currency":data.get("settings",{}).get("currency",""),"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
                            **({"medicine_enabled":data.get("settings",{}).get("medicine_enabled") is True,**({"messages_enabled":data.get("settings",{}).get("messages_enabled") is True} if profile.get("child_messages") else {}),"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},

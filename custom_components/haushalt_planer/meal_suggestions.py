@@ -9,9 +9,12 @@ from .ingredients import UNITS, recipe_base, recipe_ingredients
 from .pantry import ingredient_key
 from .meals import clean_servings
 from .kitchen_foods import food_resolver
+from .kitchen_recipe import season_day, season_rank
 
-def suggest_recipes(data, servings, limit=8):
+def suggest_recipes(data, servings, limit=8, day=None):
+    """With the day of the meal, recipes in season come first among those the pantry covers about equally well."""
     servings = clean_servings(servings)
+    day = season_day(day)
     if type(limit) is not int or not 1 <= limit <= 20:
         raise ValueError("Invalid suggestion limit")
     resolve=food_resolver(data)
@@ -54,9 +57,13 @@ def suggest_recipes(data, servings, limit=8):
                 missing += 1
         if not covered:
             continue
-        results.append({"id": recipe["id"], "title": recipe["title"],
-                        "yield": recipe["yield"], "covered": covered,
-                        "missing": missing, "unknown": unknown})
-    results.sort(key=lambda r: (-Decimal(r["covered"]) / (r["covered"] + r["missing"] + r["unknown"]),
-                                r["unknown"], r["missing"], -r["covered"], r["title"].casefold(), r["id"]))
+        row = {"id": recipe["id"], "title": recipe["title"],
+               "yield": recipe["yield"], "covered": covered,
+               "missing": missing, "unknown": unknown}
+        if day and recipe.get("season_months"): row.update(season_months=recipe["season_months"], in_season=season_rank(recipe, day) == 0)
+        results.append((season_rank(recipe, day), row))
+    share = lambda r: Decimal(r["covered"]) / (r["covered"] + r["missing"] + r["unknown"])
+    # Quarters of coverage count as equal, then the season decides. Without any season this is the plain order by coverage.
+    results = [r for _, r in sorted(results, key=lambda x: (-int(share(x[1]) * 4), x[0], -share(x[1]),
+                                x[1]["unknown"], x[1]["missing"], -x[1]["covered"], x[1]["title"].casefold(), x[1]["id"]))]
     return results[:limit]

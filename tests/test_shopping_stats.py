@@ -72,6 +72,21 @@ class ShoppingStatsTests(unittest.TestCase):
         for bad in ('12','abcde',400111,'1'*15,'４００１１１'):
             with self.assertRaises(ValueError): tools.receipt_lines([line('Salz',100,code=bad)])
 
+    def test_only_the_total_leaves_no_item_behind(self):
+        """A receipt that could not be read counts for the budget and for nothing else: no price, no stock, no item."""
+        data=planner.initial(); prefs={**planner.preferences(data),'shopping_enabled':True,'pantry_enabled':True}
+        data['shopping_products']=[dict(id='p',name='Einkauf',list_id='',quantity='1',price_cents=500,category='other')]
+        def view(): return tools.shared(data,dict(area='shopping',op='view'),TODAY,'a','Alex',prefs)
+        data['shopping']=[dict(id='w',name='Einkauf',quantity='1',list_id='',done=False)]; before=view()['prices']
+        p=dict(lines=[line('Einkauf',600)],date='2026-12-05',note='Markt am Park',cents=600,total_only=True,stock=False,confirmed=True)
+        tools.checkout(data,p,TODAY,'Alex',prefs)
+        spend=data['shopping_spend'][-1]; self.assertEqual((spend['cents'],spend['note'],'lines' in spend),(600,'Markt am Park',False))
+        self.assertEqual(data.get('pantry',[]),[]); self.assertEqual(view()['prices'],before); self.assertNotIn('price_history',data['shopping_products'][0])
+        stats=shopping_stats(data,TODAY,1); self.assertEqual((stats['count'],stats['receipts'],stats['items']),(1,0,[]))
+        for wrong in ({'stock':True},{'lines':[line('Einkauf',300)]*2},{'lines':[line('Einkauf',600,product_id='p')]}):
+            with self.assertRaises(ValueError): tools.checkout(data,{**p,**wrong},TODAY,'Alex',prefs)
+        self.assertEqual(len(data['shopping_spend']),1)
+
     def test_purchases_newest_first_and_empty_household(self):
         r=shopping_stats(self.data,TODAY,3); self.assertEqual([x['id'] for x in r['purchases']],['2','1','4','3'])
         self.assertEqual(r['purchases'][0]['adjustment'],-100)

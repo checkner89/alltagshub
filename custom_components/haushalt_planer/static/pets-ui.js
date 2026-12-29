@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.92.1';
-import {rowMenu} from './menu-ui.js?v=0.92.1';
-import {displayDate} from './design-system.js?v=0.92.1';
-import {scopeOf} from './own-page.js?v=0.92.1';
-import {fuelChart} from './fuel-chart.js?v=0.92.1';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.92.1';
-import {unitSystem} from './units.js?v=0.92.1';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.92.1';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.92.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
+import {displayDate} from './design-system.js?v=0.93.0-beta.1';
+import {scopeOf} from './own-page.js?v=0.93.0-beta.1';
+import {fuelChart} from './fuel-chart.js?v=0.93.0-beta.1';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.93.0-beta.1';
+import {unitSystem} from './units.js?v=0.93.0-beta.1';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.93.0-beta.1';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.93.0-beta.1';
 
 const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
@@ -117,7 +117,7 @@ function foodForm(p,t,r,pet,view){
  e.end(view);
 }
 function todayView(p,t,r,pet,view){
- const open=pet.today.filter(x=>!x.at),box=section(p,t('Heute','Today'));
+ const open=pet.today.filter(x=>!x.at),box=section(p,'');box.setAttribute('aria-label',t('Heute','Today'));
  if(pet.heat?.now)view.append(heatLine(p,t,r,pet));
  if(!pet.today.length)box.append(el(p,'p',t('Lege feste Zeiten für Futter und Gassi an. Wer es erledigt, hakt es ab, und alle sehen es.','Set fixed times for food and walks. Whoever does it ticks it off and everybody sees it.'),'caption'));
  else if(!open.length)box.append(el(p,'p',t('Heute ist alles erledigt.','Everything is done for today.'),'caption'));

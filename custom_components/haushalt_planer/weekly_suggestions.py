@@ -7,6 +7,7 @@ from .ingredients import UNITS, recipe_base, recipe_ingredients
 from .meals import meal_week, clean_servings, SLOTS, cooking_servings
 from .planner import on_vacation
 from .kitchen_foods import food_resolver
+from .kitchen_recipe import season_rank
 from .recipe_library import recipe_minutes, key as label_key
 from .pantry import ingredient_key
 
@@ -201,7 +202,9 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                 continue
             review = reviews.get(rid,{})
             uses = sorted({expiring[name] for name, unit in req if name in expiring and len(units[name]) == 1 and not (stock_units[name] | planned_units[name]) - {unit} and any(day <= expiry <= soon and qty > 0 for expiry, qty in stock[name, unit])})
-            score = (bool(review.get("disliked")), rid==avoid.get(day), -len(uses), -votes[rid], -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
+            share = Fraction(covered, covered + missing + uncertain)
+            # Every day counts for itself, also in a week over the end of a month. Quarters of coverage count as equal, then the season decides.
+            score = (bool(review.get("disliked")), rid==avoid.get(day), -len(uses), -votes[rid], -int(share*4), season_rank(recipe, when), -share, uncertain, -review.get("preferred",0),
                      missing, -covered, recipe["title"].casefold(), rid)
             if best is None or score < best[0]:
                 best = (score, rid, recipe, req, units, covered, missing, uncertain, uses)
@@ -226,6 +229,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "disliked": bool(reviews.get(rid,{}).get("disliked")),
                             "shopping_only": covered == 0,
                             "preference_matches": reviews.get(rid,{}).get("preferred",0),
+                            **({"season_months": recipe["season_months"], "in_season": season_rank(recipe, date.fromisoformat(day)) == 0} if recipe.get("season_months") else {}),
                             "uses_expiring": uses[:5]})
     suggestions.sort(key=lambda r:r["date"])
     return {"items": suggestions, "fixed_dates": sorted(fixed), "unfilled": unfilled, "unresolved_meals": unresolved,

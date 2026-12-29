@@ -63,18 +63,19 @@ def calendar_events(response,entity,*,allow_instant=False):
 class CalendarReadSlots:
     """Fail fast instead of queueing unbounded native calendar requests.
 
-    Used only on the HA event loop; one in-flight request per account,
-    at most four concurrent requests across the integration.
+    Used only on the HA event loop. A family often shares one account on the tablet and
+    the phone, and turning pages quickly starts the next week before the last one is here:
+    three in-flight requests per account, at most eight across the integration.
     """
-    def __init__(self, limit=4):
-        self.limit=limit
-        self.active=set()
+    def __init__(self, limit=8, each=3):
+        self.limit=limit; self.each=each
+        self.active=[]
 
     def acquire(self, user_id):
-        if not user_id or user_id in self.active or len(self.active)>=self.limit:
+        if not user_id or self.active.count(user_id)>=self.each or len(self.active)>=self.limit:
             return False
-        self.active.add(user_id)
+        self.active.append(user_id)
         return True
 
     def release(self, user_id):
-        self.active.discard(user_id)
+        if user_id in self.active: self.active.remove(user_id)

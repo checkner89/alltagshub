@@ -208,6 +208,51 @@ class PolicyTests(unittest.TestCase):
         p.device_status(self.policy,d["id"],"revoked",self.policy["revision"])
         self.assertFalse(sessions.allowed(self.policy,self.user,token))
         with self.assertRaises(PermissionError): sessions.issue(self.policy,self.user,d["id"],d["credential"])
+    def test_devices_can_be_forgotten_one_by_one(self):
+        self.role("member",managed=True)
+        ids=[p.new_device(self.policy,self.user,"Tablet")["id"] for _ in range(9)]
+        self.assertEqual(len(set(ids)),9)
+        rev=self.policy["revision"]
+        for bad in (rev-1,None,"x",True):
+            with self.assertRaises(ValueError): p.forget_device(self.policy,ids[0],bad)
+        with self.assertRaises(ValueError): p.forget_device(self.policy,"Tablet",rev)
+        with self.assertRaises(ValueError): p.forget_device(self.policy,None,rev)
+        self.assertEqual(len(self.policy["devices"]),9)
+        # Same name everywhere: exactly the chosen one goes.
+        p.forget_device(self.policy,ids[3],rev)
+        self.assertEqual(set(self.policy["devices"]),set(ids)-{ids[3]})
+        # Somebody else changed the list meanwhile: the old page may not delete anything.
+        with self.assertRaises(ValueError): p.forget_device(self.policy,ids[4],rev)
+        for rid in ids[:3]: p.device_status(self.policy,rid,"approved",self.policy["revision"])
+        s=Sessions(); one=p.new_device(self.policy,self.user,"Phone"); p.device_status(self.policy,one["id"],"approved",self.policy["revision"])
+        token=s.issue(self.policy,self.user,one["id"],one["credential"]); self.assertEqual(s.device_of(self.user,token),one["id"]); self.assertEqual(s.device_of(user("other"),token),"")
+        p.forget_device(self.policy,one["id"],self.policy["revision"])
+        # Even before the session is ended by hand it is worth nothing.
+        self.assertFalse(s.allowed(self.policy,self.user,token))
+        with self.assertRaises(PermissionError): p.verify_device(self.policy,self.user,one["id"],one["credential"])
+    def test_device_limit_counts_per_account(self):
+        self.role("member",managed=True)
+        for _ in range(12): p.new_device(self.policy,self.user,"Tablet")
+        with self.assertRaises(p.DeviceLimit) as err: p.new_device(self.policy,self.user,"One more")
+        self.assertEqual((err.exception.count,err.exception.limit),(12,12)); self.assertEqual(len(self.policy["devices"]),12)
+        other=user("other"); p.set_profile(self.policy,other,{"revision":self.policy["revision"],"role":"member","managed":True}); p.new_device(self.policy,other,"Phone")
+        first=next(iter(self.policy["devices"])); p.forget_device(self.policy,first,self.policy["revision"]); p.new_device(self.policy,self.user,"Now there is room")
+    def test_last_use_and_cleanup(self):
+        self.role("member",managed=True); rid=p.new_device(self.policy,self.user,"Tablet")["id"]
+        self.assertFalse(p.device_used(self.policy,rid)); p.device_status(self.policy,rid,"approved",self.policy["revision"]); rev=self.policy["revision"]
+        self.assertTrue(p.device_used(self.policy,rid)); self.assertFalse(p.device_used(self.policy,rid)); self.assertEqual(self.policy["revision"],rev)
+        self.assertFalse(p.device_used(self.policy,"gone"))
+        old=(datetime.now(timezone.utc)-timedelta(days=91)).isoformat(); row=self.policy["devices"][rid]
+        row["used"]=old; self.assertTrue(p.device_used(self.policy,rid))
+        off=p.new_device(self.policy,self.user,"Old phone")["id"]; p.device_status(self.policy,off,"revoked",self.policy["revision"]); self.assertTrue(self.policy["devices"][off]["revoked"])
+        before=p.new_device(self.policy,self.user,"From an older version")["id"]; p.device_status(self.policy,before,"revoked",self.policy["revision"]); del self.policy["devices"][before]["revoked"]
+        self.policy["devices"][off]["revoked"]=old; row["used"]=old
+        self.assertEqual(p.forget_old(self.policy),[])
+        with self.assertRaises(ValueError): p.set_cleanup(self.policy,"yes",self.policy["revision"])
+        with self.assertRaises(ValueError): p.set_cleanup(self.policy,True,0)
+        p.set_cleanup(self.policy,True,self.policy["revision"])
+        # Unused for long but approved, or revoked on an unknown day: stays.
+        self.assertEqual(set(self.policy["devices"]),{rid,before})
     def test_rate_limit_and_session_lock(self):
         self.role("kiosk",managed=True)
         d=p.new_device(self.policy,self.user,"Tablet")
@@ -259,6 +304,24 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(self.errors,name)
             self.assertEqual(self.errors[0][1],"unauthorized",name)
             self.assertEqual(self.results,[],name)
+
+    async def test_device_list_belongs_to_unlocked_admins(self):
+        admin=user("boss",True); store=SimpleNamespace(async_save=AsyncMock()); allowed=[True]
+        self.runtime.update(policy_store=store,data={"settings":{}},read_cache=SimpleNamespace(invalidate_views=lambda:None,invalidate_user=lambda x:None),access=SimpleNamespace(allowed=lambda who,*a:who.is_admin and allowed[0]))
+        p.set_profile(self.policy,self.user,{"revision":self.policy["revision"],"role":"member","managed":True}); rid=p.new_device(self.policy,self.user,"Tablet")["id"]
+        call=self.namespace["ws_access"]; send=lambda **payload:call(self.hass,self.connection,{"id":1,"payload":payload})
+        async def who(u): self.connection.user=u; self.hass.auth.async_get_user=AsyncMock(return_value=u)
+        self.namespace.update(deepcopy=deepcopy,linked_person=lambda *a:"")
+        await send(action="forget",device=rid,revision=self.policy["revision"]); self.assertEqual(self.errors[-1][1],"unauthorized")
+        await who(admin); allowed[0]=False; await send(action="forget",device=rid,revision=self.policy["revision"]); self.assertEqual(self.errors[-1][1],"unauthorized")
+        allowed[0]=True; await send(action="forget",device=rid,revision=0); self.assertEqual(self.errors[-1][1],"invalid_input"); store.async_save.assert_not_awaited()
+        # Not saved means not forgotten, and nobody is told it worked.
+        store.async_save=AsyncMock(side_effect=OSError("disk full")); count=len(self.results)
+        with self.assertRaises(OSError): await send(action="forget",device=rid,revision=self.policy["revision"])
+        self.assertIn(rid,self.runtime["policy"]["devices"]); self.assertEqual(len(self.results),count)
+        store.async_save=AsyncMock(); await send(action="forget",device=rid,revision=self.policy["revision"]); self.assertNotIn(rid,self.runtime["policy"]["devices"]); self.assertEqual(len(self.results),count+1)
+        for _ in range(12): p.new_device(self.runtime["policy"],self.user,"Tablet")
+        await who(self.user); await send(action="register",name="One more"); self.assertEqual(self.errors[-1][1:],("device_limit","12/12"))
 
     async def test_ai_endpoint_requires_opt_in_permissions_and_consent(self):
         from household_test import ai_assistant

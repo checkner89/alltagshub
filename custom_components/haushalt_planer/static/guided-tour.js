@@ -1,10 +1,10 @@
-import {formatMoney} from './money.js?v=0.92.1';
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.92.1';
-import {firstStepsActive,helloKnown,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.92.1';
-import {tourText} from './guided-tour-copy.js?v=0.92.1';
+import {formatMoney} from './money.js?v=0.93.0-beta.1';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.93.0-beta.1';
+import {firstStepsActive,helloKnown,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.93.0-beta.1';
+import {tourText} from './guided-tour-copy.js?v=0.93.0-beta.1';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.92.1';
+const TOUR_RELEASE='0.93.0-beta.1';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your Day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open Directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
@@ -200,7 +200,7 @@ export function installGuidedTour(Panel,locale){
   const updateAvailable=false; // No per-version tour: the changelog covers what is new.
   if(!root.querySelector('[data-ah-tour-entry]')&&!(p.tab==='dashboard'&&(firstStepsActive(p)||helloKnown(p)))&&(p.tab==='dashboard'&&(!r.store.offered||r.store.progress||updateAvailable)||p.tab==='settings'&&p.editTab==='general'||child(p))){
    const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.dataset.noI18n='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your Mission'):r.store.offered?t('Hilfe & Tutorials','Help & Tutorials'):t('Willkommen in Alltagshub','Welcome to Alltagshub')),el(p,'small',child(p)?t('Schaffe eine kleine Übungsmission und sammle einen Stern.','Complete a little practice mission and earn a star.'):r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / Tutorials'):t('Tutorials öffnen','Open Tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
-    if(!r.store.offered){const start=button(p,t('Tour starten','Start Tour'),()=>enter(p,r,child(p)?'child':'core'),'active');start.dataset.ahTourStart='';actions.prepend(start);actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;r.store.version=TOUR_RELEASE;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
+    if(!r.store.offered){const start=button(p,t('Tour starten','Start Tour'),()=>enter(p,r,child(p)?'child':'core'),'active');start.dataset.ahTourStart='';actions.prepend(start);actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;r.store.version=TOUR_RELEASE;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(p.tab==='settings')main.append(entry);else if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
   }
   if(r.active)draw(p,r);
  };

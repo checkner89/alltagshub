@@ -1,9 +1,9 @@
 // What every view of the pets shares: names, pictures, the duties of today and the note to keep a dog on the lead.
 // The page itself is in pets-ui.js. The start page, the wall display and the child view only need this file.
-import {el,button} from './wall-widgets.js?v=0.92.1';
-import {uploadedAvatar} from './person-photo.js?v=0.92.1';
-import {serverMessage} from './server-messages.js?v=0.92.1';
-import {displayDate} from './design-system.js?v=0.92.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
+import {uploadedAvatar} from './person-photo.js?v=0.93.0-beta.1';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
+import {displayDate} from './design-system.js?v=0.93.0-beta.1';
 
 export const SPECIES=[['dog','Hund','Dog','🐶'],['cat','Katze','Cat','🐱'],['rabbit','Kaninchen','Rabbit','🐰'],['rodent','Nager','Rodent','🐹'],['bird','Vogel','Bird','🐦'],['fish','Fisch','Fish','🐟'],['reptile','Reptil','Reptile','🦎'],['horse','Pferd','Horse','🐴'],['other','Anderes Tier','Other animal','🐾']];
 export const DUTIES=[['food','Futter','Feeding'],['walk','Gassi','Walk'],['medicine','Tablette','Pill'],['other','Sonstiges','Other']];
@@ -34,6 +34,8 @@ export async function petSend(p,t,payload,{notice='',after=null,extra={}}={}){
  const text=t('In den letzten drei Stunden gab es schon Futter. Trotzdem eintragen?','There was food in the last three hours already. Record it anyway?')+(last?'\n'+last.at.slice(11,16)+(last.by?' · '+last.by:''):'');
  return await p.confirmDialog(text)?petSend(p,t,{...payload,confirm:true},{notice,after,extra}):false;
 }
+/** The button says what it will do. The row names the duty already, so the full sentence is for those who listen. */
+export const CONFIRM={food:['Fütterung bestätigen','Confirm Feeding'],walk:['Gassi bestätigen','Confirm Walk'],medicine:['Gabe bestätigen','Confirm Dose'],other:['Erledigung bestätigen','Confirm It Is Done']};
 export const DONE={food:['Gefüttert','Fed'],walk:['Erledigt','Done'],medicine:['Gegeben','Given'],other:['Erledigt','Done']};
 const tick=(p,t,pet,x,extra)=>petSend(p,t,{action:'pet_log',id:pet.id,kind:x.kind,slot:x.id,date:p.data.today},{notice:t('Eingetragen.','Recorded.'),extra});
 export const nowAt=p=>{try{return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:p.hass?.config?.time_zone||undefined}).format(new Date())}catch{return new Date().toTimeString().slice(0,5)}};
@@ -45,7 +47,7 @@ export function dutyRow(p,t,pet,x,{named=false,undo=true}={}){
  if(x.at)copy.append(el(p,'small',t(...DONE[x.kind])+' '+x.at.slice(11,16)+(x.by?' · '+x.by:'')));
  else if(x.time<=nowAt(p))copy.append(el(p,'small',t('Noch offen','Not done yet'),'care-late'));
  row.append(time,copy);
- if(!x.at)row.append(label(button(p,t(...DONE[x.kind]),()=>tick(p,t,pet,x),'active'),t(...DONE[x.kind])+': '+what));
+ if(!x.at)row.append(label(button(p,t('Bestätigen','Confirm'),()=>tick(p,t,pet,x),'active'),t(...CONFIRM[x.kind])+': '+what));
  else if(undo&&x.entry)row.append(label(button(p,t('Rückgängig','Undo'),()=>petSend(p,t,{action:'pet_log_delete',id:pet.id,entry:x.entry})),t('Rückgängig: ','Undo: ')+what));
  return row;
 }

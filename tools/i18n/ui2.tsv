@@ -9412,7 +9412,6 @@ without anybody taking care	bez nikogo, kto się tym zajmie	uden nogen, der tage
 Accommodation	Nocleg	Overnatning	Alojamiento	Alloggio	Boende
 Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well. You change and delete them in the calendar app, Home Assistant does not offer that for CalDAV yet.	Potem wybierz tutaj kalendarze. Nowe wydarzenia pojawią się też na iPhonie, iPadzie i Macu. Zmienisz je i usuniesz w aplikacji kalendarza, Home Assistant nie oferuje tego jeszcze dla CalDAV.	Vælg derefter kalenderne her. Nye aftaler vises så også på iPhone, iPad og Mac. Du ændrer og sletter dem i kalenderappen, Home Assistant tilbyder det endnu ikke for CalDAV.	Después elige aquí los calendarios. Los eventos nuevos aparecen también en iPhone, iPad y Mac. Los cambias y borras en la app de calendario, Home Assistant aún no lo ofrece para CalDAV.	Poi scegli qui i calendari. I nuovi eventi compaiono anche su iPhone, iPad e Mac. Li modifichi ed elimini nell’app del calendario, Home Assistant non lo offre ancora per CalDAV.	Välj sedan kalendrarna här. Nya händelser visas då även på iPhone, iPad och Mac. Du ändrar och tar bort dem i kalenderappen, Home Assistant erbjuder inte det för CalDAV än.
 You can add new events here. To change one, use your calendar app, because Home Assistant does not offer that for this calendar yet.	Nowe wydarzenia możesz dodawać tutaj. Zmiany wprowadzisz w swojej aplikacji kalendarza, bo Home Assistant nie oferuje tego jeszcze dla tego kalendarza.	Du kan tilføje nye aftaler her. Brug din kalenderapp til at ændre dem, for Home Assistant tilbyder det endnu ikke for denne kalender.	Aquí puedes añadir eventos nuevos. Para cambiarlos usa tu app de calendario, porque Home Assistant aún no lo ofrece para este calendario.	Qui puoi aggiungere nuovi eventi. Per modificarli usa la tua app del calendario, perché Home Assistant non lo offre ancora per questo calendario.	Nya händelser kan du lägga till här. För att ändra dem använder du din kalenderapp, eftersom Home Assistant inte erbjuder det för den här kalendern än.
-Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.	Dopóki AI nie skończy, zdjęcie leży krótko we wspólnym folderze multimediów Home Assistant. Potem zostaje usunięte.	Indtil AI’en er færdig, ligger billedet kort i Home Assistants fælles mediemappe. Derefter slettes det.	Hasta que la IA termine, la foto está un momento en la carpeta multimedia compartida de Home Assistant. Después se borra.	Finché l’IA non ha finito, la foto si trova per poco nella cartella multimediale condivisa di Home Assistant. Poi viene eliminata.	Tills AI:n är klar ligger bilden en kort stund i Home Assistants delade mediemapp. Därefter tas den bort.
 Open the folder .storage of your Home Assistant configuration, for example through the network share (Samba) or in a downloaded backup.	Otwórz folder .storage w konfiguracji Home Assistant, na przykład przez udział sieciowy (Samba) albo w pobranej kopii zapasowej.	Åbn mappen .storage i din Home Assistant-konfiguration, for eksempel via netværksdrevet (Samba) eller i en downloadet sikkerhedskopi.	Abre la carpeta .storage de tu configuración de Home Assistant, por ejemplo desde la carpeta de red (Samba) o en una copia de seguridad descargada.	Apri la cartella .storage della tua configurazione di Home Assistant, per esempio tramite la condivisione di rete (Samba) o in un backup scaricato.	Öppna mappen .storage i din Home Assistant-konfiguration, till exempel via nätverksdelningen (Samba) eller i en nedladdad säkerhetskopia.
 Open “Settings” in Home Assistant, then “Devices & services” and KidsChores there.	Otwórz w Home Assistant „Ustawienia”, potem „Urządzenia oraz usługi”, a tam KidsChores.	Åbn „Indstillinger“ i Home Assistant, derefter „Enheder & tjenester“ og dér KidsChores.	Abre «Configuración» en Home Assistant, después «Dispositivos y servicios» y allí KidsChores.	Apri «Impostazioni» in Home Assistant, poi «Dispositivi e servizi» e lì KidsChores.	Öppna ”Inställningar” i Home Assistant, sedan ”Enheter och tjänster” och där KidsChores.
 Choose “Download diagnostics” in the menu with the three dots.	W menu z trzema kropkami wybierz „Pobierz diagnostykę”.	Vælg „Download diagnostik“ i menuen med de tre prikker.	Elige «Descargar diagnósticos» en el menú de los tres puntos.	Scegli «Scarica la diagnostica» nel menu con i tre puntini.	Välj ”Ladda ner diagnostikdata” i menyn med de tre prickarna.
@@ -9427,3 +9426,156 @@ The files are only read for the import and are not stored.	Pliki są odczytywane
 This file has no data from KidsChores, ChoreOps or Family Hub.	W tym pliku nie ma danych z KidsChores, ChoreOps ani Family Hub.	Filen indeholder ingen data fra KidsChores, ChoreOps eller Family Hub.	Este archivo no tiene datos de KidsChores, ChoreOps o Family Hub.	Questo file non contiene dati di KidsChores, ChoreOps o Family Hub.	Filen innehåller inga data från KidsChores, ChoreOps eller Family Hub.
 Please choose only files from one app and one household.	Wybierz tylko pliki z jednej aplikacji i jednego domu.	Vælg kun filer fra én app og én husstand.	Elige solo archivos de una app y de un hogar.	Scegli solo file di una app e di una casa.	Välj bara filer från en app och ett hushåll.
 The window could not be loaded. Please try again.	Nie udało się wczytać okna. Spróbuj ponownie.	Vinduet kunne ikke indlæses. Prøv igen.	No se ha podido cargar la ventana. Inténtalo de nuevo.	Impossibile caricare la finestra. Riprova.	Fönstret kunde inte läsas in. Försök igen.
+A Week by the Sea	Tydzień nad morzem	En uge ved havet	Una semana en el mar	Una settimana al mare	En vecka vid havet
+A few pieces of paper	Kilka kawałków papieru	Et par stykker papir	Unos trocitos de papel	Qualche pezzetto di carta	Några pappersbitar
+A short moment when somebody ticks something off here	Krótka chwila, gdy ktoś coś tu odhaczy	Et kort øjeblik, når nogen krydser noget af her	Un breve momento cuando alguien marca algo aquí	Un breve momento quando qualcuno spunta qualcosa qui	En kort stund när någon bockar av något här
+Add Something	Dodaj coś	Tilføj noget	Añadir algo	Aggiungi qualcosa	Lägg till något
+Advent: Paper Star	Adwent: papierowa gwiazda	Advent: papirstjerne	Adviento: estrella de papel	Avvento: stella di carta	Advent: pappersstjärna
+All Year	Cały rok	Hele året	Todo el año	Tutto l’anno	Hela året
+All settled.	Wszystko rozliczone.	Alt er gjort op.	Todo está saldado.	Tutto in pari.	Allt är uppgjort.
+Alltagshub Keyboard	Klawiatura Alltagshub	Alltagshub-tastatur	Teclado de Alltagshub	Tastiera Alltagshub	Alltagshub-tangentbord
+Also Today	Także dziś	Også i dag	También hoy	Anche oggi	Också i dag
+Approved devices always stay, even when they were not used for a long time.	Zatwierdzone urządzenia zawsze zostają, nawet gdy długo nie były używane.	Godkendte enheder bliver altid, også når de ikke er brugt længe.	Los dispositivos aprobados siempre se quedan, aunque no se hayan usado en mucho tiempo.	I dispositivi approvati restano sempre, anche se non sono stati usati per molto tempo.	Godkända enheter blir alltid kvar, även om de inte har använts på länge.
+Assigned to	Przydzielone:	Tildelt til	Asignada a	Assegnata a	Tilldelad till
+Autumn: Leaves	Jesień: liście	Efterår: blade	Otoño: hojas	Autunno: foglie	Höst: löv
+Backup restored. Reminders and automatic restocking stay off until you switch them on again.	Kopia przywrócona. Przypomnienia i automatyczne uzupełnianie zapasów pozostają wyłączone, dopóki ich nie włączysz.	Sikkerhedskopien er gendannet. Påmindelser og automatisk genopfyldning er slået fra, til du slår dem til igen.	Copia restaurada. Los recordatorios y la reposición automática siguen desactivados hasta que los vuelvas a activar.	Backup ripristinato. I promemoria e il rifornimento automatico restano disattivati finché non li riattivi.	Säkerhetskopian är återställd. Påminnelser och automatisk påfyllning är avstängda tills du slår på dem igen.
+Busiest week	Najbardziej pracowity tydzień	Travleste uge	Semana con más tareas	Settimana più intensa	Mest aktiva veckan
+Capital letters	Wielkie litery	Store bogstaver	Mayúsculas	Maiuscole	Stora bokstäver
+Certain Months	Wybrane miesiące	Bestemte måneder	Algunos meses	Alcuni mesi	Vissa månader
+Charging Cables	Kable do ładowania	Ladekabler	Cables de carga	Cavi di ricarica	Laddkablar
+Child and Dog	Dziecko i pies	Barn og hund	Niño y perro	Bambino e cane	Barn och hund
+Choose at least one month or “All Year”.	Wybierz co najmniej jeden miesiąc lub „Cały rok”.	Vælg mindst én måned eller »Hele året«.	Elige al menos un mes o «Todo el año».	Scegli almeno un mese o «Tutto l’anno».	Välj minst en månad eller ”Hela året”.
+Season: Choose at least one month or “All Year”.	Sezon: wybierz co najmniej jeden miesiąc lub „Cały rok”.	Sæson: vælg mindst én måned eller »Hele året«.	Temporada: elige al menos un mes o «Todo el año».	Stagione: scegli almeno un mese o «Tutto l’anno».	Säsong: välj minst en månad eller ”Hela året”.
+Choose your home and your household. It then goes on by itself.	Wybierz mieszkanie i domowników. Dalej pójdzie samo.	Vælg din bolig og din husstand. Så går det videre af sig selv.	Elige tu vivienda y tu hogar. Después sigue solo.	Scegli la tua casa e chi ci vive. Poi si va avanti da soli.	Välj din bostad och ditt hushåll. Sedan går det vidare av sig självt.
+Christmas: Santa	Boże Narodzenie: Mikołaj	Jul: julemand	Navidad: Papá Noel	Natale: Babbo Natale	Jul: tomte
+Cleaning Supplies	Środki czystości	Rengøringsmidler	Productos de limpieza	Prodotti per la pulizia	Städprodukter
+Cleaning Together	Wspólne sprzątanie	Fælles rengøring	Limpieza en común	Pulizie insieme	Städa tillsammans
+Close Keyboard	Zamknij klawiaturę	Luk tastaturet	Cerrar el teclado	Chiudi la tastiera	Stäng tangentbordet
+Coming Along	Jadą z nami	Med på turen	Se vienen	Partecipano	Följer med
+Confetti	Konfetti	Konfetti	Confeti	Coriandoli	Konfetti
+Confirm Dose	Potwierdź dawkę	Bekræft dosis	Confirmar la dosis	Conferma la dose	Bekräfta dosen
+Confirm Feeding	Potwierdź karmienie	Bekræft fodring	Confirmar la comida	Conferma il pasto	Bekräfta matningen
+Confirm It Is Done	Potwierdź, że zrobione	Bekræft, at det er gjort	Confirmar que está hecho	Conferma che è fatto	Bekräfta att det är gjort
+Confirm Receipt	Potwierdź otrzymanie	Bekræft modtagelse	Confirmar la recepción	Conferma la ricezione	Bekräfta mottagandet
+Confirm Walk	Potwierdź spacer	Bekræft gåtur	Confirmar el paseo	Conferma la passeggiata	Bekräfta promenaden
+Demo · Changes Stay Here	Demo · Zmiany zostają tutaj	Demo · Ændringer bliver her	Demo · Los cambios se quedan aquí	Demo · Le modifiche restano qui	Demo · Ändringarna stannar här
+Dentist	Dentysta	Tandlæge	Dentista	Dentista	Tandläkare
+Dinner with Friends	Kolacja z przyjaciółmi	Middag med venner	Cena con amigos	Cena con amici	Middag med vänner
+Done Today	Zrobione dziś	Gjort i dag	Hecho hoy	Fatto oggi	Klart i dag
+Easter: Painted Egg	Wielkanoc: pisanka	Påske: malet æg	Pascua: huevo pintado	Pasqua: uovo dipinto	Påsk: målat ägg
+Favourite Moment	Ulubiona chwila	Yndlingsøjeblik	Momento favorito	Momento preferito	Favoritstund
+Final Payment for the Holiday Home	Reszta zapłaty za domek	Restbetaling for feriehuset	Pago final de la casa de vacaciones	Saldo della casa vacanze	Slutbetalning för semesterhuset
+First Tasks	Pierwsze zadania	Første opgaver	Primeras tareas	Prime attività	Första uppgifterna
+First week	Pierwszy tydzień	Første uge	Primera semana	Prima settimana	Första veckan
+Fits tablets and phones. If no keyboard appears when you tap, for example on a Raspberry Pi, choose the Alltagshub keyboard.	Pasuje do tabletów i telefonów. Jeśli po stuknięciu nie pojawia się klawiatura, na przykład na Raspberry Pi, wybierz klawiaturę Alltagshub.	Passer til tablets og telefoner. Kommer der intet tastatur, når du trykker, for eksempel på en Raspberry Pi, så vælg Alltagshub-tastaturet.	Sirve para tabletas y móviles. Si al tocar no aparece ningún teclado, por ejemplo en una Raspberry Pi, elige el teclado de Alltagshub.	Va bene per tablet e telefoni. Se toccando non compare nessuna tastiera, per esempio su un Raspberry Pi, scegli la tastiera Alltagshub.	Passar surfplattor och telefoner. Om inget tangentbord visas när du trycker, till exempel på en Raspberry Pi, välj Alltagshub-tangentbordet.
+Flat Evening	Wieczór współlokatorów	Aften i bofællesskabet	Noche de piso	Serata tra coinquilini	Kollektivkväll
+For example an egg at Easter and a rocket on New Year’s Eve	Na przykład pisanka na Wielkanoc i rakieta w sylwestra	For eksempel et æg til påske og en raket nytårsaften	Por ejemplo, un huevo en Pascua y un cohete en Nochevieja	Per esempio un uovo a Pasqua e un razzo a Capodanno	Till exempel ett ägg till påsk och en raket på nyårsafton
+For shopping, appointments and tasks on the display. You enter PINs and login details as before.	Do zakupów, terminów i zadań na ekranie. Kody PIN i dane logowania wpisujesz jak dotąd.	Til indkøb, aftaler og opgaver på skærmen. PIN-koder og loginoplysninger indtaster du som før.	Para compras, citas y tareas en la pantalla. Los PIN y los datos de acceso se introducen como antes.	Per spesa, appuntamenti e attività sul display. PIN e dati di accesso si inseriscono come prima.	För inköp, bokningar och uppgifter på skärmen. PIN-koder och inloggning skriver du in som förut.
+Forget	Zapomnij	Glem	Olvidar	Dimentica	Glöm
+Forget revoked devices by themselves after 90 days	Zapominaj odwołane urządzenia automatycznie po 90 dniach	Glem tilbagekaldte enheder automatisk efter 90 dage	Olvidar automáticamente los dispositivos revocados tras 90 días	Dimentica da soli i dispositivi revocati dopo 90 giorni	Glöm återkallade enheter automatiskt efter 90 dagar
+Forget this device? Its access ends at once. Whoever still uses it has to register it again.	Zapomnieć to urządzenie? Dostęp kończy się od razu. Kto go jeszcze używa, musi zarejestrować je ponownie.	Glem denne enhed? Adgangen slutter med det samme. Den, der stadig bruger den, skal registrere den igen.	¿Olvidar este dispositivo? Su acceso termina al instante. Quien aún lo use tendrá que registrarlo de nuevo.	Dimenticare questo dispositivo? L’accesso termina subito. Chi lo usa ancora deve registrarlo di nuovo.	Glömma den här enheten? Åtkomsten upphör direkt. Den som fortfarande använder den måste registrera den igen.
+Further Down	Dalej w dół	Længere ned	Más abajo	Più in basso	Längre ner
+Halloween: Bat	Halloween: nietoperz	Halloween: flagermus	Halloween: murciélago	Halloween: pipistrello	Halloween: fladdermus
+Holidays could not be loaded	Nie udało się wczytać świąt	Helligdage kunne ikke indlæses	No se han podido cargar los festivos	Impossibile caricare le festività	Helgdagarna kunde inte läsas in
+ID Cards	Dowody osobiste	Id-kort	Documentos de identidad	Carte d’identità	Id-kort
+In Season Now	Teraz w sezonie	I sæson nu	De temporada	Di stagione	I säsong nu
+In use right now	W użyciu	I brug lige nu	En uso ahora mismo	In uso adesso	Används just nu
+Include Holidays	Uwzględnij święta	Tag højtider med	Incluir las fiestas	Includi le feste	Ta med högtider
+Keyboard	Klawiatura	Tastatur	Teclado	Tastiera	Tangentbord
+Keyboard on this display	Klawiatura na tym ekranie	Tastatur på denne skærm	Teclado en esta pantalla	Tastiera su questo display	Tangentbord på den här skärmen
+Last used	Ostatnio używane	Sidst brugt	Último uso	Ultimo utilizzo	Senast använd
+Leash and Bowl	Smycz i miska	Snor og skål	Correa y comedero	Guinzaglio e ciotola	Koppel och skål
+Letters	Litery	Bogstaver	Letras	Lettere	Bokstäver
+Living Alone	Mieszkam sam	Alene	Vivo solo	Da solo	Bor själv
+Loading holidays	Wczytywanie świąt	Indlæser helligdage	Cargando festivos	Caricamento festività	Läser in helgdagar
+Loading school breaks	Wczytywanie ferii	Indlæser skoleferier	Cargando vacaciones escolares	Caricamento vacanze scolastiche	Läser in skollov
+Loading tasks	Wczytywanie zadań	Indlæser opgaver	Cargando tareas	Caricamento attività	Läser in uppgifter
+Log a Walk	Zapisz spacer	Notér en gåtur	Anotar un paseo	Registra una passeggiata	Anteckna en promenad
+Milk and bread, or: dentist tomorrow at 3 pm	Mleko i chleb albo: jutro o 15 dentysta	Mælk og brød, eller: tandlæge i morgen kl. 15	Leche y pan, o: dentista mañana a las 15	Latte e pane, oppure: domani alle 15 dentista	Mjölk och bröd, eller: tandläkare i morgon kl. 15
+Motion is switched off on this device right now. Then it stays with the tick.	Animacje są teraz wyłączone na tym urządzeniu. Wtedy zostaje sam haczyk.	Bevægelse er slået fra på denne enhed lige nu. Så bliver det ved fluebenet.	El movimiento está desactivado ahora en este dispositivo. Entonces solo aparece la marca.	Le animazioni sono disattivate su questo dispositivo. In questo caso resta solo la spunta.	Rörelse är avstängd på den här enheten just nu. Då blir det bara bocken.
+New Year: Rocket	Nowy Rok: rakieta	Nytår: raket	Año Nuevo: cohete	Capodanno: razzo	Nyår: raket
+Nights away	Noce poza domem	Nætter væk hjemmefra	Noches fuera	Notti fuori casa	Nätter borta
+Not Fed Yet	Jeszcze nie karmiony	Ikke fodret endnu	Aún sin comer	Non ha ancora mangiato	Inte matad än
+Nothing Coming Up	Nic nie nadchodzi	Intet på vej	No hay nada próximo	Niente in arrivo	Inget på gång
+Nothing is due in the next 30 days.	W ciągu najbliższych 30 dni nic nie wypada.	Intet forfalder de næste 30 dage.	No vence nada en los próximos 30 días.	Nessuna scadenza nei prossimi 30 giorni.	Inget förfaller de närmaste 30 dagarna.
+Nothing planned yet.	Nic jeszcze nie zaplanowano.	Intet planlagt endnu.	Aún no hay nada planeado.	Ancora niente in programma.	Inget planerat än.
+Numbers and signs	Cyfry i znaki	Tal og tegn	Números y signos	Numeri e segni	Siffror och tecken
+Of those, in season	W tym sezonowe	Heraf i sæson	De ellos, de temporada	Di cui di stagione	Varav i säsong
+On the Menu Today	Dziś na stole	På menuen i dag	Hoy hay	Oggi in tavola	På menyn i dag
+One more question: An apartment or a house?	Jeszcze jedno pytanie: mieszkanie czy dom?	Et spørgsmål mere: lejlighed eller hus?	Una pregunta más: ¿piso o casa?	Ancora una domanda: appartamento o casa?	En fråga till: lägenhet eller hus?
+One more question: Who lives there?	Jeszcze jedno pytanie: kto tam mieszka?	Et spørgsmål mere: hvem bor der?	Una pregunta más: ¿quién vive ahí?	Ancora una domanda: chi ci vive?	En fråga till: vilka bor där?
+Only a preview. No device is connected here.	To tylko podgląd. Żadne urządzenie nie jest tu łączone.	Kun en forhåndsvisning. Ingen enhed bliver forbundet her.	Solo es una vista previa. Aquí no se conecta ningún dispositivo.	Solo un’anteprima. Qui non viene collegato nessun dispositivo.	Bara en förhandsvisning. Ingen enhet ansluts här.
+Only the people you select are added.	Dodawane są tylko osoby, które wybierzesz.	Kun de personer, du vælger, bliver tilføjet.	Solo se añaden las personas que elijas.	Vengono aggiunte solo le persone che scegli.	Bara de personer du väljer läggs till.
+Only the tick	Tylko haczyk	Kun fluebenet	Solo la marca	Solo la spunta	Bara bocken
+Our trip	Nasza podróż	Vores rejse	Nuestro viaje	Il nostro viaggio	Vår resa
+Our trips	Nasze podróże	Vores rejser	Nuestros viajes	I nostri viaggi	Våra resor
+Out and About	W drodze	Ude at rejse	De viaje	In giro	Ute på resa
+Payment due today	Płatność dziś	Betaling forfalder i dag	Pago que vence hoy	Pagamento in scadenza oggi	Betalning förfaller i dag
+Rain Jackets	Kurtki przeciwdeszczowe	Regnjakker	Chubasqueros	Giacche da pioggia	Regnjackor
+Read It as a List Instead	Wolę przeczytać jako listę	Læs det hellere som liste	Mejor leerlo como lista	Meglio leggerlo come elenco	Läs hellre som lista
+Registered on	Zarejestrowano	Registreret den	Registrado el	Registrato il	Registrerad den
+Remove Request	Usuń prośbę	Fjern anmodning	Eliminar la solicitud	Rimuovi la richiesta	Ta bort förfrågan
+Remove this request?	Usunąć tę prośbę?	Fjern denne anmodning?	¿Eliminar esta solicitud?	Rimuovere questa richiesta?	Ta bort den här förfrågan?
+Sample Household	Przykładowy dom	Eksempelhusstand	Hogar de ejemplo	Casa di esempio	Exempelhushåll
+Saturday, 11 AM	Sobota, 11:00	Lørdag kl. 11	Sábado, a las 11	Sabato, ore 11	Lördag kl. 11
+School breaks could not be loaded	Nie udało się wczytać ferii	Skoleferier kunne ikke indlæses	No se han podido cargar las vacaciones escolares	Impossibile caricare le vacanze scolastiche	Skolloven kunde inte läsas in
+Set the Table	Nakryj do stołu	Dæk bord	Poner la mesa	Apparecchia la tavola	Duka bordet
+Settlement	Wyrównanie	Udligning	Compensación	Conguaglio	Reglering
+Snow crystals in winter, leaves in autumn	Zimą kryształki śniegu, jesienią liście	Snekrystaller om vinteren, blade om efteråret	Cristales de nieve en invierno, hojas en otoño	Cristalli di neve in inverno, foglie in autunno	Snökristaller på vintern, löv på hösten
+Space Bar	Spacja	Mellemrum	Barra espaciadora	Barra spaziatrice	Mellanslag
+Speak Instead	Wolę powiedzieć	Tal i stedet	Mejor hablar	Meglio parlare	Prata i stället
+Spring: Blossom	Wiosna: kwiat	Forår: blomst	Primavera: flor	Primavera: fiore	Vår: blomma
+Start with	Zacznij z	Start med	Empezar con	Inizia con	Börja med
+Start with Suggestions	Zacznij od propozycji	Start med forslag	Empezar con sugerencias	Inizia con i suggerimenti	Börja med förslag
+Start without Tasks	Zacznij bez zadań	Start uden opgaver	Empezar sin tareas	Inizia senza attività	Börja utan uppgifter
+Stock past its date, not counted	Zapas po terminie, nie wliczony	Lager over dato, ikke talt med	Existencias caducadas, no contadas	Scorta scaduta, non conteggiata	Utgånget lager, inte medräknat
+Summer: Sun	Lato: słońce	Sommer: sol	Verano: sol	Estate: sole	Sommar: sol
+Sunday, 3 PM	Niedziela, 15:00	Søndag kl. 15	Domingo, a las 15	Domenica, ore 15	Söndag kl. 15
+System Keyboard	Klawiatura systemowa	Systemets tastatur	Teclado del sistema	Tastiera di sistema	Systemets tangentbord
+Take this device off the list?	Usunąć to urządzenie z listy?	Fjern denne enhed fra listen?	¿Quitar este dispositivo de la lista?	Togliere questo dispositivo dall’elenco?	Ta bort den här enheten från listan?
+Tap a heart to put that moment in large letters at the top of the card.	Stuknij serce, aby ta chwila stanęła dużymi literami na górze karty.	Tryk på et hjerte for at få det øjeblik med store bogstaver øverst på kortet.	Toca un corazón para poner ese momento en grande arriba en la tarjeta.	Tocca un cuore per mettere quel momento in grande in cima alla scheda.	Tryck på ett hjärta så hamnar den stunden stort överst på kortet.
+Tap a text field and the keys appear at the bottom of the screen. A connected keyboard keeps working.	Stuknij pole tekstowe, a klawisze pojawią się na dole ekranu. Podłączona klawiatura działa dalej.	Tryk på et tekstfelt, så kommer tasterne frem nederst på skærmen. Et tilsluttet tastatur virker stadig.	Toca un campo de texto y las teclas aparecen abajo en la pantalla. Un teclado conectado sigue funcionando.	Tocca un campo di testo e i tasti compaiono in basso sullo schermo. Una tastiera collegata continua a funzionare.	Tryck på ett textfält så visas tangenterna längst ner på skärmen. Ett anslutet tangentbord fungerar som vanligt.
+Tap the field. If no keyboard appears, choose the Alltagshub keyboard.	Stuknij pole. Jeśli nie pojawi się klawiatura, wybierz klawiaturę Alltagshub.	Tryk på feltet. Kommer der intet tastatur, så vælg Alltagshub-tastaturet.	Toca el campo. Si no aparece ningún teclado, elige el teclado de Alltagshub.	Tocca il campo. Se non compare nessuna tastiera, scegli la tastiera Alltagshub.	Tryck på fältet. Om inget tangentbord visas, välj Alltagshub-tangentbordet.
+Tap the task. Nothing is saved.	Stuknij zadanie. Nic nie zostanie zapisane.	Tryk på opgaven. Intet bliver gemt.	Toca la tarea. No se guarda nada.	Tocca l’attività. Non viene salvato nulla.	Tryck på uppgiften. Inget sparas.
+Tap what suits you.	Stuknij to, co ci pasuje.	Tryk på det, der passer dig.	Toca lo que te vaya bien.	Tocca quello che fa per te.	Tryck på det som passar dig.
+The Year as a List	Rok jako lista	Året som liste	El año como lista	L’anno come elenco	Året som lista
+The page could not be loaded. Please try again.	Nie udało się wczytać strony. Spróbuj ponownie.	Siden kunne ikke indlæses. Prøv igen.	No se ha podido cargar la página. Inténtalo de nuevo.	Impossibile caricare la pagina. Riprova.	Sidan kunde inte läsas in. Försök igen.
+The tick appears as usual.	Haczyk pojawia się jak zwykle.	Fluebenet kommer som altid.	La marca aparece como siempre.	La spunta compare come sempre.	Bocken visas som vanligt.
+This Is How It Looks on the Wall	Tak to wygląda na ścianie	Sådan ser det ud på væggen	Así se ve en la pared	Ecco come si vede alla parete	Så här ser det ut på väggen
+This is this device. Forget it and end its access at once? You then have to register it again.	To jest to urządzenie. Zapomnieć je i od razu zakończyć dostęp? Potem trzeba je zarejestrować ponownie.	Det er denne enhed. Skal den glemmes og adgangen slutte med det samme? Du skal derefter registrere den igen.	Es este mismo dispositivo. ¿Olvidarlo y terminar su acceso al instante? Después tendrás que registrarlo de nuevo.	È proprio questo dispositivo. Dimenticarlo e terminare subito l’accesso? Poi dovrai registrarlo di nuovo.	Det är den här enheten. Glömma den och avsluta åtkomsten direkt? Du måste sedan registrera den igen.
+Time of Year	Pora roku	Tid på året	Época del año	Periodo dell’anno	Tid på året
+To Match Today	Na dziś	Passer til i dag	Según el día	Adatto a oggi	Passar i dag
+To Match the Season	Zgodnie z porą roku	Efter årstiden	Según la estación	In base alla stagione	Efter årstiden
+Toilet Paper	Papier toaletowy	Toiletpapir	Papel higiénico	Carta igienica	Toalettpapper
+Trial text	Tekst próbny	Prøvetekst	Texto de prueba	Testo di prova	Provtext
+Trip Planned Together.	Wspólnie zaplanowana podróż.	Rejse planlagt sammen.	Viaje planeado en común.	Viaggio organizzato insieme.	Resa planerad tillsammans.
+Trips Planned Together.	Wspólnie zaplanowane podróże.	Rejser planlagt sammen.	Viajes planeados en común.	Viaggi organizzati insieme.	Resor planerade tillsammans.
+Try Typing	Wypróbuj pisanie	Prøv at skrive	Probar a escribir	Prova a scrivere	Prova att skriva
+Try a Picture	Wypróbuj motyw	Prøv et motiv	Probar un motivo	Prova un motivo	Prova ett motiv
+Typing	Pisanie	Skrivning	Escritura	Scrittura	Skrivning
+Use Keyboard	Użyj klawiatury	Brug tastatur	Usar el teclado	Usa la tastiera	Använd tangentbord
+Waiting for Approval	Czeka na zgodę	Venter på godkendelse	Pendiente de aprobación	In attesa di approvazione	Väntar på godkännande
+Waits for your approval	Czeka na twoją zgodę	Venter på din godkendelse	Espera tu aprobación	Aspetta la tua approvazione	Väntar på ditt godkännande
+Walks Today	Spacery dziś	Gåture i dag	Paseos de hoy	Passeggiate di oggi	Promenader i dag
+Weather unavailable right now	Pogoda chwilowo niedostępna	Vejret er ikke tilgængeligt lige nu	El tiempo no está disponible ahora	Meteo non disponibile al momento	Vädret är inte tillgängligt just nu
+Weekly Groceries	Zakupy na tydzień	Ugens indkøb	Compra de la semana	Spesa della settimana	Veckohandling
+When Do We Clean Together?	Kiedy sprzątamy razem?	Hvornår gør vi rent sammen?	¿Cuándo limpiamos juntos?	Quando puliamo insieme?	När städar vi tillsammans?
+When Ticking Off	Przy odhaczaniu	Når noget krydses af	Al marcar	Quando spunti	När något bockas av
+When Ticking Off on the Wall Display	Przy odhaczaniu na ekranie ściennym	Når noget krydses af på vægskærmen	Al marcar en la pantalla de pared	Quando spunti sul display a parete	När något bockas av på väggskärmen
+When Ticking Off: Confetti or Season	Przy odhaczaniu: konfetti lub pora roku	Når noget krydses af: konfetti eller årstid	Al marcar: confeti o estación	Quando spunti: coriandoli o stagione	När något bockas av: konfetti eller årstid
+While it is being read, people with access to local media can see the receipt photo. It is in the shared media folder of Home Assistant for that time and is deleted afterwards.	Podczas odczytu osoby z dostępem do lokalnych multimediów mogą zobaczyć zdjęcie paragonu. Jest ono wtedy we współdzielonym folderze multimediów Home Assistant i potem zostaje usunięte.	Mens den læses, kan personer med adgang til lokale medier se billedet af bonen. Det ligger så længe i den delte mediemappe i Home Assistant og slettes bagefter.	Mientras se lee, las personas con acceso a los medios locales pueden ver la foto del ticket. Durante ese tiempo está en la carpeta multimedia compartida de Home Assistant y después se borra.	Durante la lettura, chi ha accesso ai media locali può vedere la foto dello scontrino. In quel momento si trova nella cartella multimediale condivisa di Home Assistant e poi viene eliminata.	Medan kvittot läses kan personer med åtkomst till lokala medier se bilden. Den ligger då i Home Assistants delade mediemapp och raderas efteråt.
+Who Owes Whom?	Kto komu jest winien?	Hvem skylder hvem?	¿Quién debe a quién?	Chi deve a chi?	Vem är skyldig vem?
+Winter: Snow Crystals	Zima: kryształki śniegu	Vinter: snekrystaller	Invierno: cristales de nieve	Inverno: cristalli di neve	Vinter: snökristaller
+Without New Tasks	Bez nowych zadań	Uden nye opgaver	Sin tareas nuevas	Senza nuove attività	Utan nya uppgifter
+Write something first.	Najpierw coś napisz.	Skriv noget først.	Escribe algo primero.	Prima scrivi qualcosa.	Skriv något först.
+Write something with the keys below. None of it is saved.	Napisz coś klawiszami poniżej. Nic nie zostanie zapisane.	Skriv noget med tasterne herunder. Intet bliver gemt.	Escribe algo con las teclas de abajo. No se guarda nada.	Scrivi qualcosa con i tasti qui sotto. Non viene salvato nulla.	Skriv något med tangenterna nedan. Inget sparas.
+You add your own later.	Własne dodasz później.	Du tilføjer dine egne senere.	Más tarde añades las tuyas.	Le tue le aggiungi più tardi.	Du lägger till egna senare.
+change is being saved	zmiana jest zapisywana	ændring gemmes	cambio se está guardando	modifica in salvataggio	ändring sparas
+changes are being saved	zmiany są zapisywane	ændringer gemmes	cambios se están guardando	modifiche in salvataggio	ändringar sparas
+devices in use. An admin can forget an old device in Alltagshub under “Users & Devices”. Then you can go on here.	urządzeń zajętych. Administrator może zapomnieć stare urządzenie w Alltagshub w sekcji „Użytkownicy i urządzenia”. Potem pójdziesz tu dalej.	enheder i brug. En admin kan glemme en gammel enhed i Alltagshub under »Brugere og enheder«. Så går det videre her.	dispositivos en uso. Un administrador puede olvidar un dispositivo antiguo en Alltagshub, en «Usuarios y dispositivos». Después podrás seguir aquí.	dispositivi in uso. Un admin può dimenticare un vecchio dispositivo in Alltagshub in «Utenti e dispositivi». Poi si continua qui.	enheter används. En admin kan glömma en gammal enhet i Alltagshub under ”Användare och enheter”. Sedan går det vidare här.
+devices in use. Forget an old device to make room for a new one.	urządzeń zajętych. Zapomnij stare urządzenie, aby zrobić miejsce na nowe.	enheder i brug. Glem en gammel enhed for at få plads til en ny.	dispositivos en uso. Olvida un dispositivo antiguo para hacer sitio a uno nuevo.	dispositivi in uso. Dimentica un vecchio dispositivo per fare posto a uno nuovo.	enheter används. Glöm en gammal enhet för att få plats med en ny.
+from {day}	od {day}	fra {day}	desde el {day}	dal {day}	från {day}
+too much	za dużo	for meget	de más	di troppo	för mycket
+{n} nights	{n} nocy	{n} nætter	{n} noches	{n} notti	{n} nätter
+Suggested Task	proponowanym zadaniem	foreslået opgave	tarea sugerida	attività suggerita	föreslagen uppgift
+Suggested Tasks	proponowanymi zadaniami	foreslåede opgaver	tareas sugeridas	attività suggerite	föreslagna uppgifter

@@ -1,9 +1,9 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {renderServerConnections} from './home-server-ui.js?v=0.92.1';
-import {rowMenu} from './menu-ui.js?v=0.92.1';
-import {displayDate} from './design-system.js?v=0.92.1';
-import {distance,distanceUnit} from './units.js?v=0.92.1';
-import {contractView} from './vehicle-contract.js?v=0.92.1';
+import {renderServerConnections} from './home-server-ui.js?v=0.93.0-beta.1';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
+import {displayDate} from './design-system.js?v=0.93.0-beta.1';
+import {distance,distanceUnit} from './units.js?v=0.93.0-beta.1';
+import {contractView} from './vehicle-contract.js?v=0.93.0-beta.1';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
@@ -157,10 +157,12 @@ function renderNotifications(p,r,t,view){
  const both=el(p,'dl');both.className='org-ways';for(const [key,name,english,way] of WAYS)if(!key||(key==='maintenance_enabled'||key==='shopping_enabled'||key==='pantry_enabled'?p.data.preferences?.[key]!==false:p.data.preferences?.[key]===true)){const line=el(p,'div');line.append(el(p,'dt',t(name,english)),el(p,'dd',t(...WAY[way])));both.append(line)}ways.append(both);settings.append(ways);settings.className='org-notification-settings';
  const labels={task:[t('Aufgabe','Task'),'week'],maintenance:[t('Wartung','Maintenance'),'maintenance'],pantry:[t('Vorrat','Pantry'),'pantry'],warranty:[t('Garantie','Warranty'),'inventory'],reminder:[t('Erinnerung','Reminder'),null],vehicle:[t('Fahrzeug','Vehicle'),'vehicles'],contract:[t('Vertrag endet','Contract ends'),'vehicles']};
  const filter=el(p,'section');filter.className='org-notification-filter';const choices=el(p,'select');choices.dataset.notificationKind='true';choices.setAttribute('aria-label',t('Benachrichtigungsart','Notification type'));
- for(const [key,name] of [['all',t('Alle Bereiche','All categories')],...Object.entries(labels).map(([k,v])=>[k,v[0]])]){const opt=el(p,'option',name+' ('+filterNotificationItems(items,key).length+')');opt.value=key;choices.append(opt)}
- choices.value=r.kind;choices.addEventListener('change',()=>{r.kind=choices.value;r.page={due:30,upcoming:30};p.render();p.shadowRoot.querySelector('[data-notification-kind]')?.focus({preventScroll:true})});filter.append(label(p,t('Benachrichtigungen filtern','Filter Notifications'),choices));view.append(filter);
+ for(const [key,name] of [['all',t('Alle Bereiche','All categories')],...Object.entries(labels).map(([k,v])=>[k,v[0]])]){const count=filterNotificationItems(items,key).length;if(!count&&key!=='all'&&key!==r.kind)continue;const opt=el(p,'option',name+' ('+count+')');opt.value=key;choices.append(opt)}
+ choices.value=r.kind;choices.addEventListener('change',()=>{r.kind=choices.value;r.page={due:30,upcoming:30};p.render();p.shadowRoot.querySelector('[data-notification-kind]')?.focus({preventScroll:true})});filter.append(label(p,t('Benachrichtigungen filtern','Filter Notifications'),choices));if(items.length)view.append(filter);
  const filtered=filterNotificationItems(items,r.kind);
+ if(!filtered.length){const s=el(p,'section');s.className='org-quiet';s.append(el(p,'h2',t('Nichts steht an','Nothing Coming Up')),el(p,'p',t('In den nächsten 30 Tagen ist nichts fällig.','Nothing is due in the next 30 days.')));view.append(s)}
  for(const [due,heading] of [[true,t('Jetzt fällig','Due Now')],[false,t('Kommende 30 Tage','Upcoming 30 Days')]]){
+ if(!filtered.some(x=>x.due===due))continue;
  const s=el(p,'section');s.append(el(p,'h2',heading));const list=filtered.filter(x=>x.due===due),pageKey=due?'due':'upcoming';if(!list.length)s.append(el(p,'p',t('Keine Einträge.','No items.')));
  for(const x of list.slice(0,r.page[pageKey])){const line=el(p,'div');line.className='org-reminder-row';const body=el(p,'div');body.append(el(p,'strong',x.title),el(p,'small',(x.lease?t('Rückgabe vorbereiten','Prepare the Return'):labels[x.kind][0])+' · '+(x.soon?soonText(t,x.soon):displayDate(x.date)+(x.time?' · '+x.time:''))));if(x.manual?.note)body.append(el(p,'small',x.manual.note));if(x.due)body.classList.add('org-due');if(x.due&&x.date&&x.date<p.data.today)body.dataset.late='';line.append(body);const a=el(p,'div');a.className='org-actions';
  if(x.manual){const m=x.manual,recurring=m.repeat&&m.repeat!=='none';if(recurring)body.append(el(p,'small',({daily:t('Täglich','Daily'),weekly:t('Wöchentlich','Weekly'),fortnightly:t('Alle zwei Wochen','Every two weeks')})[m.repeat]||''));if(m.snooze_date)body.append(el(p,'small',t('Verschoben bis ','Postponed until ')+m.snooze_date));if(canWrite(p,'reminder_done')&&(!recurring||x.due))a.append(button(p,recurring?t('Erledigt · weiterplanen','Done · Schedule Next'):t('Erledigt','Done'),()=>submit(p,r,{action:'reminder_done',id:m.id,version:m.version,done:true},t)));if(x.due&&canWrite(p,'reminder_snooze'))a.append(button(p,t('Auf morgen','Tomorrow'),()=>submit(p,r,{action:'reminder_snooze',id:m.id,version:m.version},t)));if(canWrite(p,'reminder_edit'))a.append(button(p,t('Bearbeiten','Edit'),()=>openDraft(p,r,'reminder',m)));if(canWrite(p,'reminder_delete'))a.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Erinnerung löschen?','Delete reminder?')))submit(p,r,{action:'reminder_delete',id:m.id,version:m.version,confirmation:'DELETE'},t)},'danger-button'))}

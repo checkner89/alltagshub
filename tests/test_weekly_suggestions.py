@@ -33,6 +33,19 @@ class WeeklySuggestionsTests(unittest.TestCase):
         data["pantry"]=[stock("Rice",500),far]
         first=suggest_week(data,START,START,2)["items"][0]
         self.assertEqual((first["recipe_id"],first["uses_expiring"]),("A",[]))
+    def test_each_day_looks_at_its_own_month(self):
+        season=lambda rid,months:{**recipe(rid,"100 g Rice"),"season_months":months}
+        data={"recipes":[recipe("Always"),season("Asparagus",[4,5,6]),season("Pumpkin",[9,10]),season("Stew",[4])],"pantry":[stock("Rice",5000)],"meals":[]}
+        start=date(2027,4,26); rules={"max_repeats":7}
+        got=[(r["date"][5:],r["recipe_id"],r.get("in_season")) for r in suggest_week(data,start,start,2,rules=rules)["items"]]
+        self.assertEqual(got[:5],[("04-%d"%d,"Asparagus",True) for d in range(26,31)]); self.assertEqual({x[1] for x in got[5:]},{"Asparagus"})
+        data["recipes"][1]["season_months"]=[4]
+        got=[(r["date"][5:],r["recipe_id"]) for r in suggest_week(data,start,start,2,rules=rules)["items"]]
+        self.assertEqual(got[4:],[("04-30","Asparagus"),("05-01","Always"),("05-02","Always")])
+        # An empty pantry with shopping allowed works the same way, and what expires soon still comes first.
+        data["pantry"]=[]; self.assertEqual(suggest_week(data,start,start,2,allow_shopping=True)["items"][0]["recipe_id"],"Asparagus")
+        data["recipes"].append(recipe("Spinach","100 g Spinach")); data["pantry"]=[stock("Rice",5000),{**stock("Spinach",200),"expiry":"2027-04-28"}]
+        self.assertEqual(suggest_week(data,start,start,2)["items"][0]["recipe_id"],"Spinach")
     def test_no_past_slots_or_double_allocation(self):
         data={"recipes":[recipe("A"),recipe("B"),recipe("C")],
               "pantry":[stock("Rice",200)],"meals":[meal("A",slot="dinner")]}

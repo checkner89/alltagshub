@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from datetime import date
 from copy import deepcopy
@@ -6,6 +7,34 @@ from household_test.holidays import holiday_query,holiday_rows,HolidayCache,roll
 from household_test.insights import household_insights,project_insights
 from household_test.pantry import change_pantry
 from household_test.access_policy import can_change
+
+class SharedHolidayTests(unittest.IsolatedAsyncioTestCase):
+    async def test_the_same_question_is_asked_once(self):
+        cache=HolidayCache(); key=('DE-NW','school','2026'); calls=[]; gate=asyncio.Event()
+        async def ask():
+            calls.append(1); await gate.wait(); cache.put(key,[{'start':'2026-12-23'}],1); return [{'start':'2026-12-23'}]
+        start=lambda:asyncio.create_task(ask())
+        waiting=[asyncio.create_task(cache.shared(key,user,0.1*i,start)) for i,user in enumerate(('phone','tablet','wall','phone','school'))]
+        await asyncio.sleep(0); await asyncio.sleep(0)
+        self.assertEqual(len(calls),1)
+        # One page is closed: the request goes on for the others, even when it was the one that began it.
+        waiting[0].cancel(); waiting[3].cancel(); await asyncio.sleep(0); gate.set()
+        got=await asyncio.gather(*waiting,return_exceptions=True)
+        self.assertIsInstance(got[0],asyncio.CancelledError); self.assertEqual([x for x in got if isinstance(x,list)],[[{'start':'2026-12-23'}]]*3)
+        self.assertEqual((len(calls),cache.running,cache.active),(1,{},set())); self.assertIsNotNone(cache.get(key,2))
+    async def test_a_failure_reaches_everybody_and_blocks_nobody(self):
+        cache=HolidayCache(); key=('DE-NW','school','2026')
+        async def fail(): await asyncio.sleep(0); raise ValueError('offline')
+        got=await asyncio.gather(*(cache.shared(key,u,0,lambda:asyncio.create_task(fail())) for u in ('a','b')),return_exceptions=True)
+        self.assertEqual([type(x) for x in got],[ValueError,ValueError]); self.assertEqual((cache.running,cache.active),({},set()))
+    async def test_limits_stay(self):
+        cache=HolidayCache(); gate=asyncio.Event()
+        async def ask(): await gate.wait(); return []
+        start=lambda:asyncio.create_task(ask())
+        runs=[asyncio.create_task(cache.shared(('DE-NW','school',str(2026+i)),'u'+str(i),0,start)) for i in range(4)]; await asyncio.sleep(0); await asyncio.sleep(0)
+        self.assertIsNone(await cache.shared(('DE-BY','school','2026'),'u9',0,start))
+        gate.set(); await asyncio.gather(*runs); await asyncio.sleep(0)
+        self.assertIsNone(await cache.shared(('DE-BY','school','2026'),'u1',1,start)); self.assertEqual(await cache.shared(('DE-BY','school','2026'),'u1',2.1,start),[])
 
 class HolidayTests(unittest.TestCase):
     def test_regions_consent_and_exclusive_end(self):
