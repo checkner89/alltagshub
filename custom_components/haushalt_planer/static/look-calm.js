@@ -1,7 +1,7 @@
-import {tripDues} from './trip-due.js?v=0.93.0-beta.2';
-import {weightless} from './quick-rules.js?v=0.93.0-beta.2';
-import {ON_PAGE} from './look-parts.js?v=0.93.0-beta.2';
-import {rowMenu} from './menu-ui.js?v=0.93.0-beta.2';
+import {tripDues} from './trip-due.js?v=0.93.0-beta.7';
+import {weightless} from './quick-rules.js?v=0.93.0-beta.7';
+import {ON_PAGE} from './look-parts.js?v=0.93.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.7';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -75,6 +75,7 @@ function rows(p,t,main){
 function today(p,t,main){
  // The day comes first. The offer to look around waits at its end, it is in the help menu as well.
  const tour=main.querySelector(':scope>.ah-tour-entry'),day=main.querySelector(':scope>.experience-today');if(tour&&day)day.after(tour);
+ const grid=day?.querySelector('.experience-today-grid'),meals=grid?.querySelector(':scope>.experience-today-meals'),calendar=grid?.querySelector(':scope>.experience-today-calendar');if(meals&&calendar&&meals.compareDocumentPosition(calendar)&4)meals.before(calendar);
 }
 function shopping(p,t,main){
  const editor=main.querySelector('.shopping-quick'),list=main.querySelector('.shopping-list-content'),bar=main.querySelector('.shopping-workflow-toolbar'),tools=main.querySelector(':scope>.shopping-tools'),menu=pageMenu(p,t,main);if(!editor||!list||main.classList.contains('experience-shopping-focus'))return;
@@ -90,6 +91,7 @@ function shopping(p,t,main){
 }
 export function arrangeCalm(p,t){
  const main=p.shadowRoot.querySelector('main');if(!main||main.classList.contains('child-dashboard')||main.querySelector('.studio-toolbar[data-studio-editing="true"]'))return;
+ for(const eyebrow of main.querySelectorAll('.pageintro .eyebrow'))if(eyebrow.textContent.trim()==='ALLTAGSHUB')eyebrow.remove();
  if(p.tab==='my-tasks')tasks(p,t,main);else if(p.tab==='dashboard')today(p,t,main);else if(p.tab==='shopping')shopping(p,t,main);else if(p.tab==='recipes')recipes(p,t,main);filters(p,t,main);
  badges(p,t,main);rows(p,t,main);
 }
@@ -277,7 +279,7 @@ export const CALM_CSS=sheet([
  ['main .catalog-row>.tile-icon:not(.avatar,:has(img))','display:none']
 ])
 +sheet([
- ['main .experience-today-grid .experience-today-tasks','order:1'],['main .experience-today-grid .experience-today-meals','order:2'],['main .experience-today-grid .experience-today-calendar','order:3'],['main .experience-today-grid .experience-today-shopping','order:4'],['main .experience-today-grid .workspace-family','order:5'],
+ ['main .experience-today-grid .experience-today-tasks','order:1'],['main .experience-today-grid .experience-today-calendar','order:2'],['main .experience-today-grid .experience-today-meals','order:3'],['main .experience-today-grid .experience-today-shopping','order:4'],['main .experience-today-grid .workspace-family','order:5'],
  ['main .shopping-row>.market-grip','display:none']
 ],'max-width:600px')
 +sheet([['main .r5-settings-nav>.settings-tabs','display:none']],'max-width:680px')

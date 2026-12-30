@@ -1,15 +1,15 @@
 // The vet nearby that is open now. Nothing is asked before somebody has picked a place and agreed to the service.
 // The answer lives in this window only: closing it, another place or another account throws it away.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {hint} from './page-kit.js?v=0.93.0-beta.2';
-import {label,own} from './flat-cards.js?v=0.93.0-beta.2';
-import {askWindow} from './trip-window.js?v=0.93.0-beta.2';
-import {routeBox,routeLink,routes,stationsOf} from './trip-map.js?v=0.93.0-beta.2';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
-import {openSetting} from './settings-guide.js?v=0.93.0-beta.2';
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
-import {dateLocale} from './design-system.js?v=0.93.0-beta.2';
-import {distance,distanceUnit} from './units.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {hint} from './page-kit.js?v=0.93.0-beta.7';
+import {label,own} from './flat-cards.js?v=0.93.0-beta.7';
+import {askWindow} from './trip-window.js?v=0.93.0-beta.7';
+import {routeBox,routeLink,routes,stationsOf} from './trip-map.js?v=0.93.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.7';
+import {openSetting} from './settings-guide.js?v=0.93.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.7';
+import {dateLocale} from './design-system.js?v=0.93.0-beta.7';
+import {distance,distanceUnit} from './units.js?v=0.93.0-beta.7';
 
 const AGREED='alltagshub:vet-consent:v1:',HELP='alltagshub:vet-emergency:v1:',RADII=[15,30,50],FRESH=10,OLD=30;
 const COPYRIGHT='https://www.openstreetmap.org/copyright';

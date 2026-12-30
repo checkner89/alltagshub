@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {rowMenu} from './menu-ui.js?v=0.93.0-beta.2';
-import {displayDate} from './design-system.js?v=0.93.0-beta.2';
-import {scopeOf} from './own-page.js?v=0.93.0-beta.2';
-import {fuelChart} from './fuel-chart.js?v=0.93.0-beta.2';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.93.0-beta.2';
-import {unitSystem} from './units.js?v=0.93.0-beta.2';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.93.0-beta.2';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.7';
+import {displayDate} from './design-system.js?v=0.93.0-beta.7';
+import {scopeOf} from './own-page.js?v=0.93.0-beta.7';
+import {fuelChart} from './fuel-chart.js?v=0.93.0-beta.7';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.93.0-beta.7';
+import {unitSystem} from './units.js?v=0.93.0-beta.7';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.93.0-beta.7';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.93.0-beta.7';
 
 const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
@@ -238,7 +238,7 @@ function careRow(p,t,r,pet,x){
 const vetOf=pet=>({vet:pet?.card?.vet||'',vet_phone:pet?.card?.vet_phone||'',address:pet?.practice?.address||'',emergency:pet?.practice?.emergency||'',hours:pet?.practice?.hours||''}),hasVet=pet=>Object.values(vetOf(pet)).some(Boolean);
 /** The window for the search is only fetched when somebody asks for it. */
 function vetNear(p,t,pet){
- const b=button(p,t('Tierarzt in der Nähe','Vet Nearby'),async()=>{if(b.disabled)return;b.disabled=true;try{(await import('./trips-ui.js?v=0.93.0-beta.2')).vetWindow(p,t,{pet})}catch{p.error=t('Das konnte nicht geladen werden. Prüfe die Verbindung zu Home Assistant.','This could not be loaded. Check the connection to Home Assistant.');p.render()}b.disabled=false});b.dataset.tripOpen='vet';return b;
+ const b=button(p,t('Tierarzt in der Nähe','Vet Nearby'),async()=>{if(b.disabled)return;b.disabled=true;try{(await import('./trips-ui.js?v=0.93.0-beta.7')).vetWindow(p,t,{pet})}catch{p.error=t('Das konnte nicht geladen werden. Prüfe die Verbindung zu Home Assistant.','This could not be loaded. Check the connection to Home Assistant.');p.render()}b.disabled=false});b.dataset.tripOpen='vet';return b;
 }
 const vetEdit=(p,r,pet)=>show(p,r,'vet',vetOf(pet));
 function vetBox(p,t,r,pet){

@@ -1,10 +1,10 @@
 // Finances → Household account: the cost plan, the pots that carry on from year to year, and the check against the bank.
 // It belongs to one finance book and is only drawn on the finance page, never on a wall display or in a child view.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.2';
-import {emptyBox,flatPage,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.2';
-import {BUFFER,amount,cents,costName,displayDate,displayDay,displayMonth,label,line,load,money,monthName,named,own,person,potName,potOptions,save,sum,typed,uid,yearSteps} from './account-parts.js?v=0.93.0-beta.2';
-import {closeForm,confirmForm,costDraft,costForm,endForm,incomeForm,leaveForm,linkForm,moveForm,openLink,openPay,openSetup,openSpend,openStatement,openingForm,payForm,personForm,potForm,setupForm,spendForm,statementForm} from './account-forms.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.7';
+import {emptyBox,flatPage,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.7';
+import {BUFFER,addMonths,amount,cents,costName,displayDate,displayDay,displayMonth,label,line,load,money,monthName,named,own,person,potName,potOptions,save,sum,typed,uid,yearSteps} from './account-parts.js?v=0.93.0-beta.7';
+import {batchPayForm,openBatchPay,closeForm,confirmForm,costDraft,costForm,endForm,incomeForm,leaveForm,linkForm,moveForm,openLink,openPay,openSetup,openSpend,openStatement,openingForm,payForm,personForm,potForm,setupForm,spendForm,statementForm} from './account-forms.js?v=0.93.0-beta.7';
 
 const now=c=>c.r.data.today.slice(0,7);
 const ask=async(c,text,run)=>{if(await c.p.confirmDialog(text))run()};
@@ -14,6 +14,55 @@ async function undo(c,month,text,run){
  const why=await p.askDialog(text,{title:t('Monat ist abgeschlossen','Month Is Closed'),input:true,inputLabel:t('Grund der Änderung','Reason for the change'),label:t('Berichtigen','Correct')});if(why&&String(why).trim())run(String(why).trim().slice(0,200));
 }
 
+// ---- current month ---------------------------------------------------------------------------------------------------------
+function monthView(c,view){
+ const {p,t,r}=c,d=r.data,m=d.month_overview,k=d.check;
+ if(!m)return plan(c,view);
+ const balance=section(p,displayMonth(m.month));
+ balance.dataset.accMonth='';
+ const nav=el(p,'div',null,'acc-years');
+ for(const step of [-1,1]){
+  const target=addMonths(m.month,step),b=button(p,step<0?'‹':'›',()=>{if(r.loading)return;r.period=target;r.year=Number(target.slice(0,4));load(c)});
+  b.dataset.accStep=step;label(b,step<0?t('Voriger Monat','Previous month'):t('Nächster Monat','Next month'));
+  b.disabled=target<d.start.date.slice(0,7)||Number(target.slice(0,4))>Number(d.start.date.slice(0,4))+30;
+  if(step>0)nav.append(own(el(p,'strong',displayMonth(m.month))));nav.append(b);
+ }
+ balance.replaceChildren(nav);
+ const say=(name,n,detail)=>row(p,[el(p,'strong',name),detail?el(p,'small',detail):null],[amount(p,n)]);
+ const monthly=r.balanceMode==='month',switcher=el(p,'div',null,'segmented');switcher.setAttribute('role','group');label(switcher,t('Saldo','Balance'));
+ for(const [key,name] of [['account',t('Kontostand','Account balance')],['month',t('Monatsbilanz','Monthly Balance')]]){const b=button(p,name,()=>{r.balanceMode=key;p.render()});b.setAttribute('aria-pressed',String(monthly===(key==='month')));b.classList.toggle('active',monthly===(key==='month'));switcher.append(b)}
+ balance.append(switcher,monthly?say(t('Gebuchte Monatsbilanz','Booked monthly balance'),m.booked_net,t('Einnahmen minus Ausgaben im gewählten Monat.','Income minus expenses in the selected month.')):say(t('Errechneter Kontostand','Calculated account balance'),k.bank,t('Erfasster Saldo vom','Recorded balance from')+' '+displayDate(k.date)+' · '+money(p,k.stated)),
+  say(t('Rücklagen und Töpfe','Savings and pots'),k.pots),
+  say(t('Puffer','Buffer'),k.buffer),
+  say(t('Differenz zum Konto','Account difference'),k.gap),
+  say(t('Eingezahlt','Paid in'),m.paid,t('Vorgesehen','Planned')+' '+money(p,m.due)),
+  say(t('Rechnungen bezahlt','Bills paid'),m.expenses),
+  say(t('Noch geplante Ausgaben','Remaining planned expenses'),m.remaining_out),
+  say(t('Noch einzuzahlen','Outstanding contributions'),m.open));
+ if(k.gap||k.broken.length)balance.append(hint(p,t('Der Kontostand und die Zuordnungen sind noch abzugleichen.','The account balance and assignments still need to be checked.')));
+ view.append(balance);
+ if(d.reserve_groups?.length){
+  const groups=section(p,t('Rücklagen nach Kategorie','Savings by Category'));groups.dataset.accReserveGroups='';
+  for(const g of d.reserve_groups){
+   const f=fold(p,'',false,...g.pots.map(x=>row(p,[own(el(p,'span',x.name))],[amount(p,x.balance),button(p,t('Öffnen','Open'),()=>{r.part='pots';r.pot=x.id;r.which='allocated';r.last=false;p.render();load(c)})])));
+   f.firstChild.append((g.category?own(el(p,'span',g.category)):el(p,'span',t('Ohne Kategorie','No Category'))),amount(p,g.balance));groups.append(f);
+  }view.append(groups);
+ }
+ const people=section(p,t('Einzahlungen','Contributions'));
+ for(const x of m.people)people.append(row(p,[own(el(p,'strong',person(c,x.id))),line(p,'small',[t('Vorgesehen','Planned')+': '+money(p,x.due),t('Eingegangen','Received')+': '+money(p,x.paid)])],[amount(p,x.open)]));
+ if(!m.people.length)people.append(hint(p,t('Für diesen Monat sind noch keine Beiträge geplant.','No contributions have been planned for this month.')));
+ else if(!m.open)people.append(hint(p,t('Alle geplanten Beiträge sind eingegangen.','All planned contributions have been received.')));
+ balance.after(people);
+ const due=section(p,t('Fällige Kosten','Bills Due'));
+ for(const x of m.upcoming){
+  const status=x.remaining===0?t('Zugeordnet','Assigned'):x.assigned?t('Noch offen','Still open')+': '+money(p,x.remaining):'';
+  due.append(row(p,[own(el(p,'strong',costName(c,x.id))),line(p,'small',[{own:displayDate(x.date)},status])],[amount(p,-x.amount)]));
+ }
+ if(!m.upcoming.length)due.append(hint(p,t('Keine Kosten mit festem Datum in diesem Monat.','No bills with a fixed date this month.')));
+ if(m.upcoming.length)due.append(hint(p,t('Termine aus dem Kostenplan. Nur ausdrücklich zugeordnete Buchungen zählen hier.','Dates from the cost plan. Only explicitly assigned bookings count here.')));
+ view.append(due);
+ view.append(foot(p,button(p,t('Kostenplan öffnen','Open Cost Plan'),()=>{r.part='plan';p.render()}),button(p,t('Buchungen abgleichen','Check Bookings'),()=>{r.part='check';p.render()})));
+}
 // ---- cost plan -------------------------------------------------------------------------------------------------------------
 function shareText(c,v){
  const {p,t}=c,ids=Object.keys(v.shares);if(ids.length===1)return [{own:person(c,ids[0])}];
@@ -23,19 +72,19 @@ function dueText(c,v){
  const {t}=c;if(v.use==='flex')return t('Laufende Ausgaben','Running expenses');if(v.use==='reserve')return t('Nur zurücklegen','Just put aside');const m=[...new Set(v.due.map(d=>d.month))];
  return m.length===12?t('Jeden Monat','Every month'):{own:v.due.slice(0,4).map(d=>(d.day?displayDay(d.month,d.day):monthName(d.month,'short'))+(d.year?' '+d.year:'')).join(', ')+(v.due.length>4?' …':'')};
 }
-const current=(c,x)=>{const m=c.r.year+'-'+(c.r.year===Number(now(c).slice(0,4))?now(c).slice(5):'12');return [...x.versions].reverse().find(v=>v.from<=m)||x.versions[0]};
+const current=(c,x)=>{const m=c.r.year+'-'+c.r.data.month_overview.month.slice(5);return [...x.versions].reverse().find(v=>v.from<=m)||x.versions[0]};
 function plan(c,view){
- const {p,t,r}=c,d=r.data,y=d.plan,thisYear=y.year===Number(d.today.slice(0,4)),month=Number(d.today.slice(5,7))-1,key=now(c);
+ const {p,t,r}=c,d=r.data,y=d.plan,key=y.year+'-'+d.month_overview.month.slice(5),month=Number(key.slice(5))-1,thisYear=key===d.month_overview.month;
  const people=[...d.people].sort((a,b)=>(b.mine?1:0)-(a.mine?1:0)).map(x=>[x,y.people.find(z=>z.id===x.id)]).filter(([x,z])=>z&&(!x.until||z.total||z.paid_total));
  const box=section(p,t('Das zahlt ihr ein','What You Pay In'));box.dataset.accPeople='';box.append(yearSteps(c));
  for(const [x,z] of people){
-  const due=thisYear?z.months[month]:0,paid=thisYear?z.paid[month]:0,left=due-paid,name=own(el(p,'strong',x.name));
-  const parts=thisYear&&due?[left<=0?{own:t('Schon da','Already there'),cls:'acc-ok'}:paid>0?t('Noch offen','Still open')+': '+money(p,left):t('Noch nicht da','Not there yet')]:x.until?[t('Zahlt nicht mehr ein seit','No longer pays in since')+': '+displayMonth(x.until)]:[];
-  const pay=thisYear&&left>0?button(p,t('Eingezahlt','Paid In'),()=>openPay(c,x.id)):null;if(pay){pay.dataset.accPay=x.id;label(pay,t('Einzahlung eintragen','Record a Contribution')+': '+x.name)}
+  const due=z.months[month],paid=z.paid[month],left=(thisYear?d.month_overview.people.find(y=>y.id===x.id)?.open:null)??Math.max(0,due-paid),name=own(el(p,'strong',x.name));
+  const parts=due?[left<=0?{own:t('Schon da','Already there'),cls:'acc-ok'}:paid>0?t('Noch offen','Still open')+': '+money(p,left):t('Noch nicht da','Not there yet')]:x.until?[t('Zahlt nicht mehr ein seit','No longer pays in since')+': '+displayMonth(x.until)]:[];
+  const pay=left>0?button(p,t('Eingezahlt','Paid In'),()=>openPay(c,x.id,key)):null;if(pay){pay.dataset.accPay=x.id;label(pay,t('Einzahlung eintragen','Record a Contribution')+': '+x.name)}
   const copy=line(p,'small',[...parts.map(q=>q.own?q.own:q),t('Im Jahr','Whole year')+' '+y.year+': '+money(p,z.total)]);if(left<=0&&due)copy.firstChild.className='acc-ok';
-  box.append(row(p,[name,thisYear?own(el(p,'span',displayMonth(key)+': '+money(p,due),'acc-due')):null,copy],[pay]));
+  box.append(row(p,[name,own(el(p,'span',displayMonth(key)+': '+money(p,due),'acc-due')),copy],[pay]));
  }
- if(d.income&&thisYear&&d.me){const mine=y.people.find(z=>z.id===d.me)?.months[month]||0;const left=row(p,[el(p,'strong',t('Dir bleiben diesen Monat','You have left this month')),el(p,'small',t('Nur du siehst das.','Only you can see this.'))],[amount(p,d.income.month-mine)]);left.dataset.accLeft='';box.append(left)}
+ if(d.income&&key===now(c)&&d.me){const mine=y.people.find(z=>z.id===d.me)?.months[month]||0;const left=row(p,[el(p,'strong',t('Dir bleiben diesen Monat','You have left this month')),el(p,'small',t('Nur du siehst das.','Only you can see this.'))],[amount(p,d.income.month-mine)]);left.dataset.accLeft='';box.append(left)}
  view.append(box);
  const list=section(p,t('Kosten','Costs'));list.dataset.accCosts='';
  const live=y.costs.filter(x=>!x.closed||x.closed>key),ended=y.costs.filter(x=>x.closed&&x.closed<=key),groups=new Map();for(const x of live.sort((a,b)=>a.name.localeCompare(b.name)))groups.set(x.category,[...(groups.get(x.category)||[]),x]);
@@ -45,7 +94,7 @@ function plan(c,view){
    removeButton(p,t('Löschen','Delete'),()=>undo(c,x.versions[0].from,t('Diese Kosten löschen? Sie verschwinden auch aus früheren Monaten des Plans.','Delete this cost? It also disappears from earlier months of the plan.'),why=>save(c,'cost_delete',{id:x.id,confirmation:'DELETE',reason:why||t('Gelöscht','Deleted')},t('Gelöscht.','Deleted.'))))];
   const copy=el(p,'span',null,'care-copy');copy.append(own(el(p,'strong',x.name)),line(p,'small',[...shareText(c,v),dueText(c,v)]),...[later?line(p,'small',[t('Ab','From')+' '+displayMonth(fresh.from)+': '+money(p,fresh.amount)]):null,x.closed?line(p,'small',[t('Endet','Ends')+': '+displayMonth(x.closed)]):null].filter(Boolean));
   const price=el(p,'span',null,'acc-price');price.append(own(el(p,'strong',money(p,v.amount))),el(p,'small',v.kind==='year'?t('im Jahr','a year'):t('im Monat','a month')));
-  const odd=v.mode==='equal'?Object.entries(x.people).map(([id,m])=>[id,m[thisYear?month:0]]):[],low=Math.min(...odd.map(q=>q[1])),extra=odd.filter(q=>q[1]>low);
+  const odd=v.mode==='equal'?Object.entries(x.people).map(([id,m])=>[id,m[month]]):[],low=Math.min(...odd.map(q=>q[1])),extra=odd.filter(q=>q[1]>low);
   const f=fold(p,'',false,extra.length&&extra.length<odd.length?hint(p,t('Ein ungerader Cent wechselt reihum, übers Jahr gleicht er sich aus.','An odd cent takes turns and evens out over the year.')):null,
    ...x.months.map((n,m)=>n||x.out[m]?row(p,[own(el(p,'span',monthName(m+1))),line(p,'small',Object.entries(x.people).filter(([,q])=>q[m]).map(([id,q])=>named(p,person(c,id),q[m])))],[line(p,'span',[t('Rein','Coming in')+': '+money(p,n),x.out[m]&&v.use!=='flex'?t('Raus','Going out')+': '+money(p,x.out[m]):''],'acc-inout')]):null),
    x.note?own(hint(p,x.note)):null,x.versions.length>1?lead(p,'p',t('Beträge ab','Amounts from'),x.versions.map(q=>({own:displayMonth(q.from)+': '+money(p,q.amount)})),'care-hint'):null);f.firstChild.append(copy,price);
@@ -58,7 +107,7 @@ function plan(c,view){
 }
 
 // ---- pots --------------------------------------------------------------------------------------------------------------------
-const WHICH=[['actual',['Ist','Actual']],['target',['Soll','Planned']],['forecast',['Prognose','Forecast']]];
+const WHICH=[['allocated',['Beitragsmonat','By period']],['actual',['Buchungstag','By date']],['target',['Soll','Planned']],['forecast',['Prognose','Forecast']]];
 const dueName=(c,x)=>x.due.date&&x.due.date<c.r.data.today?c.t('Noch nicht bezahlt','Not paid yet'):c.t('Nächste Zahlung','Next payment');
 function state(c,x){
  const {p,t}=c;if(x.balance<0)return el(p,'small',t('Im Minus','Below zero'),'acc-bad');if(x.short)return line(p,'small',[t('Reicht nicht ab','Not enough from')+': '+displayMonth(x.short)],'acc-bad');
@@ -67,10 +116,24 @@ function state(c,x){
 function pots(c,view){
  const {p,t,r}=c,d=r.data;if(r.pot)return onePot(c,view);
  const list=section(p,t('Wofür das Geld gedacht ist','What the Money Is Meant For'));list.dataset.accPots='';
- const open=x=>()=>{r.pot=x;r.last=false;r.which='actual';p.render();load(c)};
+ const open=x=>()=>{r.pot=x;r.last=false;r.which='allocated';p.render();load(c)};
  const one=x=>{const b=button(p,'',open(x.id),'acc-pot');b.dataset.accOpen=x.id;const copy=el(p,'span',null,'care-copy');copy.append(own(el(p,'strong',x.name)),...[x.due?line(p,'small',[dueName(c,x)+': '+money(p,x.due.amount),{own:x.due.date?displayDate(x.due.date):displayMonth(x.due.month)}]):null,state(c,x)].filter(Boolean));b.append(copy,amount(p,x.balance));return b};
- const live=d.pots.filter(x=>!x.archived||x.balance),old=d.pots.filter(x=>x.archived&&!x.balance);list.append(...live.sort((a,b)=>a.name.localeCompare(b.name)).map(one));
+ const search=el(p,'input');search.type='search';search.placeholder=t('Unterkonto oder Kategorie suchen','Find a pot or category');label(search,search.placeholder);list.append(search);
+ const live=d.pots.filter(x=>!x.archived||x.balance),old=d.pots.filter(x=>x.archived&&!x.balance);
+ if(d.reserve_groups?.length){for(const g of d.reserve_groups){list.append(row(p,[(g.category?own(el(p,'strong',g.category)):el(p,'strong',t('Ohne Kategorie','No Category')))],[amount(p,g.balance)]));for(const x of g.pots){const pot=live.find(y=>y.id===x.id);if(pot)list.append(one(pot))}}}else list.append(...live.sort((a,b)=>a.name.localeCompare(b.name)).map(one));
  if(d.check.buffer||d.buffer.rows.length||d.buffer.opening){const b=button(p,'',open(BUFFER),'acc-pot');b.dataset.accOpen=BUFFER;const copy=el(p,'span',null,'care-copy');copy.append(el(p,'strong',t('Puffer','Buffer')),el(p,'small',t('Ohne festen Zweck','Without a fixed purpose')));b.append(copy,amount(p,d.check.buffer));list.append(b)}
+ const empty=hint(p,t('Kein passendes Unterkonto.','No matching pot.'));empty.hidden=true;list.append(empty);
+ search.addEventListener('input',()=>{
+  const q=search.value.trim().toLocaleLowerCase();let heading=null,found=false;
+  for(const n of list.children){
+   if(n.classList.contains('care-row')){heading=n;n.hidden=!!q;continue}
+   if(!n.dataset.accOpen)continue;
+   const pot=d.pots.find(x=>x.id===n.dataset.accOpen);
+   n.hidden=!!q&&!(pot?pot.name+' '+pot.category:n.textContent).toLocaleLowerCase().includes(q);
+   if(!n.hidden){found=true;if(heading)heading.hidden=false}
+  }
+  empty.hidden=!q||found;
+ });
  list.append(row(p,[line(p,'strong',[t('Alle Töpfe','All pots')+': '+d.check.count])],[amount(p,d.check.pots+d.check.buffer)]));view.append(list);
  if(old.length)view.append(fold(p,t('Archiv','Archive')+' · '+old.length,false,...old.map(one)));
  view.append(foot(p,button(p,t('Ausgabe eintragen','Record an Expense'),()=>openSpend(c)),button(p,t('Umbuchen','Move Money'),()=>c.show('move',{from:potOptions(c)[0][0],to:potOptions(c).at(-1)[0],amount:'',date:d.today,note:'',reason:''}))));
@@ -86,21 +149,22 @@ function onePot(c,view){
  const {p,t,r}=c,d=r.data,x=d.pots.find(q=>q.id===r.pot),buffer=r.pot===BUFFER,name=buffer?t('Puffer','Buffer'):x?.name||'?',balance=buffer?d.check.buffer:x?.balance||0;
  const head=section(p,''),back=button(p,'‹ '+t('Alle Töpfe','All Pots'),()=>{r.pot='';p.render()},'acc-back');back.dataset.accBack='';
  const edit=(what,v)=>c.show('opening',{id:r.pot,opening:typed(v)||'0',reason:''});
- const items=buffer?[menu(p,t('Anfangsbestand berichtigen','Correct the Opening Balance'),'edit',()=>edit('buffer',d.buffer.opening))]:[menu(p,t('Umbenennen','Rename'),'edit',()=>c.show('pot',{id:x.id,name:x.name,edit:true})),menu(p,t('Anfangsbestand berichtigen','Correct the Opening Balance'),'clock',()=>edit('pot',x.opening)),x.archived?menu(p,t('Aus dem Archiv holen','Take Out of the Archive'),'restore',()=>save(c,'archive',{id:x.id,on:false})):menu(p,t('Ins Archiv','Archive'),'box',()=>save(c,'archive',{id:x.id,on:true})),x.used||x.opening?null:removeButton(p,t('Löschen','Delete'),()=>ask(c,t('Diesen Topf löschen?','Delete this pot?'),()=>{const id=x.id;r.pot='';save(c,'pot_delete',{id},t('Gelöscht.','Deleted.'))}))];
- const title=el(p,'h2',name);if(!buffer)own(title);const h=el(p,'div',null,'acc-head');h.append(title,more(p,t,name,items));head.append(back,h,amount(p,balance,'flat-sum'));if(x){const s=state(c,x);if(s)head.append(s);if(x.due)head.append(line(p,'p',[dueName(c,x)+': '+money(p,x.due.amount),{own:x.due.date?displayDate(x.due.date):displayMonth(x.due.month)},{own:costName(c,x.due.cost)}],'care-hint'))}
+ const items=buffer?[menu(p,t('Anfangsbestand berichtigen','Correct the Opening Balance'),'edit',()=>edit('buffer',d.buffer.opening))]:[menu(p,t('Bearbeiten','Edit'),'edit',()=>c.show('pot',{id:x.id,name:x.name,category:x.category||'',edit:true})),menu(p,t('Anfangsbestand berichtigen','Correct the Opening Balance'),'clock',()=>edit('pot',x.opening)),x.archived?menu(p,t('Aus dem Archiv holen','Take Out of the Archive'),'restore',()=>save(c,'archive',{id:x.id,on:false})):menu(p,t('Ins Archiv','Archive'),'box',()=>save(c,'archive',{id:x.id,on:true})),x.used||x.opening?null:removeButton(p,t('Löschen','Delete'),()=>ask(c,t('Diesen Topf löschen?','Delete this pot?'),()=>{const id=x.id;r.pot='';save(c,'pot_delete',{id},t('Gelöscht.','Deleted.'))}))];
+ const title=el(p,'h2',name);if(!buffer)own(title);const h=el(p,'div',null,'acc-head');h.append(title,more(p,t,name,items));head.append(back,h,el(p,'small',t('Aktueller Bestand','Current balance')),amount(p,balance,'flat-sum'));if(x){const s=state(c,x);if(s)head.append(s);if(x.due)head.append(line(p,'p',[dueName(c,x)+': '+money(p,x.due.amount),{own:x.due.date?displayDate(x.due.date):displayMonth(x.due.month)},{own:costName(c,x.due.cost)}],'care-hint'))}
  head.append(foot(p,button(p,t('Ausgabe eintragen','Record an Expense'),()=>openSpend(c,r.pot),'active'),button(p,t('Umbuchen','Move Money'),()=>c.show('move',{from:r.pot,to:potOptions(c).find(q=>q[0]!==r.pot)?.[0]||'',amount:'',date:d.today,note:'',reason:''}))));view.append(head);
  const box=section(p,''),pick=el(p,'div',null,'segmented acc-which');box.dataset.accCourse='';pick.setAttribute('role','group');label(pick,t('Welche Zahlen?','Which figures?'));
  for(const [key,n] of WHICH){const b=button(p,t(...n),()=>{r.which=key;p.render()});b.dataset.accWhich=key;b.setAttribute('aria-pressed',String(r.which===key));b.classList.toggle('active',r.which===key);pick.append(b)}
  const last=button(p,t('Letzte 12 Monate','Last 12 Months'),()=>{r.last=!r.last;load(c)});last.dataset.accLast='';last.setAttribute('aria-pressed',String(!!r.last));last.classList.toggle('active',!!r.last);
- const bar=yearSteps(c,last);if(r.last)for(const n of bar.querySelectorAll('[data-acc-year],strong'))n.hidden=true;box.append(bar,pick,hint(p,r.which==='actual'?t('Was wirklich gebucht ist.','What is really booked.'):r.which==='target'?t('Wie es nach eurem Plan wäre.','What it would be according to your plan.'):t('Was gebucht ist und was noch erwartet wird.','What is booked plus what is still expected.')));
+ const bar=yearSteps(c,last);if(r.last)for(const n of bar.querySelectorAll('[data-acc-year],strong'))n.hidden=true;box.append(bar,pick,hint(p,r.which==='allocated'?t('Vorauszahlungen zählen für den gewählten Beitragsmonat.','Advance payments count towards the selected month.'):r.which==='actual'?t('Was wirklich gebucht ist.','What is really booked.'):r.which==='target'?t('Wie es nach eurem Plan wäre.','What it would be according to your plan.'):t('Was gebucht ist und was noch erwartet wird.','What is booked plus what is still expected.')));
  if(d.pot?.id!==r.pot){box.append(Object.assign(hint(p,t('Lädt …','Loading …')),{role:'status'}));view.append(box);return}
  const course=d.pot,w=r.which,year=course.year,table=el(p,'div',null,'acc-table'),carry=(text,n)=>{const g=el(p,'div',null,'acc-carry');g.append(el(p,'span',text),n===null||n===undefined?el(p,'span','…'):amount(p,n));return g};
  const names=el(p,'div',null,'acc-names');names.setAttribute('aria-hidden','true');for(const n of [t('Monat','Month'),t('Eingang','Coming in'),t('Ausgang','Going out'),t('Änderung','Difference'),t('Rest','Remaining')])names.append(el(p,'span',n));table.append(names);
  const before=course.before[w];table.append(carry(course.since?t('Anfangsbestand','Opening balance'):t('Übertrag aus dem Vorjahr','Carried over from last year'),before));
  for(const m of course.months){
-  const v=m[w],n=el(p,'details',null,'acc-month'),s=el(p,'summary');n.dataset.accMonth=m.month;s.append(own(el(p,'span',year?monthName(Number(m.month.slice(5))):displayMonth(m.month),'acc-m')));
+  const projected=w==='allocated'&&!m.allocated,v=projected?m.forecast:m[w],n=el(p,'details',null,'acc-month'),s=el(p,'summary');n.dataset.accMonth=m.month;if(m.month===d.month_overview.month)n.classList.add('acc-selected');s.append(own(el(p,'span',year?monthName(Number(m.month.slice(5))):displayMonth(m.month),'acc-m')));
+  if(projected){n.classList.add('acc-projected');s.firstChild.append(el(p,'small',t('Prognose','Forecast')))}
   if(!v){const g=el(p,'div',null,'acc-month is-later');g.append(...s.childNodes,el(p,'span',t('Kommt noch','Still to come'),'acc-none'));table.append(g);continue}
-  s.append(amount(p,v.in,'acc-c'),amount(p,v.out?-v.out:0,'acc-c'),amount(p,v.net,'acc-c'),amount(p,v.balance,'acc-rest'));n.append(s,line(p,'p',[t('Eingang','Coming in')+': '+money(p,v.in),t('Ausgang','Going out')+': '+money(p,v.out),t('Änderung','Difference')+': '+money(p,v.net)],'acc-small'),...(v.rows.length?v.rows.map(q=>cause(c,q)):[hint(p,t('In diesem Monat gab es keine Bewegung.','There was no movement in this month.'))]));table.append(n);
+  s.append(amount(p,v.in,'acc-c'),amount(p,v.out?-v.out:0,'acc-c'),amount(p,v.net,'acc-c'),amount(p,v.balance,'acc-rest'));const flow=el(p,'span',null,'acc-flow');flow.append(el(p,'span',t('Eingang ','In ')+money(p,v.in)),el(p,'span',t('Ausgang ','Out ')+money(p,v.out)));s.append(flow);n.append(s,line(p,'p',[t('Änderung','Difference')+': '+money(p,v.net)],'acc-small'),...(v.rows.length?v.rows.map(q=>cause(c,q)):[hint(p,t('In diesem Monat gab es keine Bewegung.','There was no movement in this month.'))]));table.append(n);
  }
  if(typeof course.after[w]==='number')table.append(carry(year?t('Übertrag ins nächste Jahr','Carried over to next year'):t('Aktueller Rest','Current rest'),course.after[w]));
  if(!course.months.length)table.append(hint(p,t('Hier gab es das Haushaltskonto noch nicht.','The household account did not exist yet.')));box.append(table);view.append(box);
@@ -141,7 +205,7 @@ function check(c,view){
  if(d.buffer.rows.length)tools.append(fold(p,t('Bestätigter Puffer','Confirmed Buffer'),false,...d.buffer.rows.map(x=>row(p,[own(el(p,'strong',displayDate(x.date)))],[amount(p,x.amount),more(p,t,t('Puffer','Buffer'),[removeButton(p,t('Zurücknehmen','Take Back'),async()=>{const why=await p.askDialog(t('Diesen Puffer zurücknehmen? Der Betrag gilt dann wieder als ungeklärt.','Take this buffer back? The amount then counts as unexplained again.'),{title:t('Puffer','Buffer'),input:true,inputLabel:t('Grund der Änderung','Reason for the change'),label:t('Zurücknehmen','Take Back')});if(why&&String(why).trim())save(c,'buffer_delete',{id:x.id,reason:String(why).trim().slice(0,200)})})])]))));
  if(d.log.length)tools.append(fold(p,t('Verlauf der Änderungen','History of Changes'),false,...d.log.map(x=>story(c,x))));view.append(tools);
 }
-const WHAT={setup:['Haushaltskonto eingerichtet','Household account set up'],person:['Person umbenannt','Person renamed'],leave:['Zahlt nicht mehr ein','No longer pays in'],pot:['Topf umbenannt','Pot renamed'],cost:['Kosten geändert','Cost changed'],cost_name:['Kosten umbenannt','Cost renamed'],cost_close:['Kosten beendet','Cost ended'],cost_open:['Kosten wieder aufgenommen','Cost resumed'],cost_delete:['Kosten gelöscht','Cost deleted'],opening:['Anfangsbestand berichtigt','Opening balance corrected'],archive:['Topf ins Archiv gelegt','Pot archived'],unarchive:['Topf aus dem Archiv geholt','Pot taken out of the archive'],link:['Zuordnung geändert','Assignment changed'],unlink:['Zuordnung gelöst','Assignment undone'],unmove:['Umbuchung zurückgenommen','Transfer taken back'],statement:['Kontostand eingetragen','Balance entered'],statement_delete:['Kontostand gelöscht','Balance deleted'],buffer:['Puffer bestätigt','Buffer confirmed'],buffer_delete:['Puffer zurückgenommen','Buffer taken back'],close:['Monate abgeschlossen','Months closed'],reopen:['Monate wieder geöffnet','Months reopened']};
+const WHAT={setup:['Haushaltskonto eingerichtet','Household account set up'],person:['Person umbenannt','Person renamed'],leave:['Zahlt nicht mehr ein','No longer pays in'],pot:['Topf umbenannt','Pot renamed'],pot_category:['Topfkategorie geändert','Pot category changed'],cost:['Kosten geändert','Cost changed'],cost_name:['Kosten umbenannt','Cost renamed'],cost_close:['Kosten beendet','Cost ended'],cost_open:['Kosten wieder aufgenommen','Cost resumed'],cost_delete:['Kosten gelöscht','Cost deleted'],opening:['Anfangsbestand berichtigt','Opening balance corrected'],archive:['Topf ins Archiv gelegt','Pot archived'],unarchive:['Topf aus dem Archiv geholt','Pot taken out of the archive'],link:['Zuordnung geändert','Assignment changed'],unlink:['Zuordnung gelöst','Assignment undone'],unmove:['Umbuchung zurückgenommen','Transfer taken back'],statement:['Kontostand eingetragen','Balance entered'],statement_delete:['Kontostand gelöscht','Balance deleted'],buffer:['Puffer bestätigt','Buffer confirmed'],buffer_delete:['Puffer zurückgenommen','Buffer taken back'],close:['Monate abgeschlossen','Months closed'],reopen:['Monate wieder geöffnet','Months reopened']};
 function story(c,x){
  const {p,t}=c,value=v=>v===null||v===undefined||v===''?'':typeof v==='number'?money(p,v):typeof v==='string'?/^\d{4}-\d{2}$/.test(v)?displayMonth(v):v:Array.isArray(v)?money(p,sum(v.map(q=>q.amount||0))):'amount' in v?money(p,v.amount):'balance' in v?money(p,v.balance):v.from?displayMonth(v.from):'',a=value(x.old),b=value(x.new);
  return row(p,[el(p,'strong',t(...(WHAT[x.what]||['Geändert','Changed']))),line(p,'small',[{own:displayDate(x.at.slice(0,10))},x.by?{own:x.by}:'',x.name?{own:/^\d{4}-\d{2}-\d{2}$/.test(x.name)?displayDate(x.name):/^\d{4}-\d{2}$/.test(x.name)?displayMonth(x.name):x.name}:'']),a||b?line(p,'small',[a?t('Vorher','Before')+': '+a:'',b?t('Nachher','After')+': '+b:'']):null,x.reason?line(p,'small',[{own:'„'+x.reason+'“'}]):null]);
@@ -152,21 +216,21 @@ function peopleScreen(c){
  box.append(foot(p,button(p,t('Zurück','Back'),()=>{c.done();p.render()}),button(p,t('Person hinzufügen','Add a Person'),()=>c.show('person',{id:uid(),name:'',mine:false}),'active')));return box;
 }
 
-const inner=flatPage({id:'account',title:['Haushaltskonto','Household Account'],parts:[['plan',['Kostenplan','Cost Plan']],['pots',['Rücklagen','Savings Pots']],['check',['Abgleich','Bank Check']]],
+const inner=flatPage({id:'account',title:['Haushaltskonto','Household Account'],parts:[['month',['Übersicht','Overview']],['plan',['Kostenplan','Cost Plan']],['pots',['Rücklagen','Savings Pots']],['check',['Abgleich','Bank Check']]],
  fresh:()=>({book:'',data:null,revision:0,year:0,pot:'',which:'actual',last:false,contracts:[],templates:[]}),
  head:c=>{
   const {p,t,r}=c,d=r.data;
   if(!d){const n=el(p,'section',null,'care-empty');n.append(el(p,'h2',t('Haushaltskonto','Household Account')),Object.assign(el(p,'p',r.failed||t('Lädt …','Loading …')),{role:'status'}));if(r.failed)n.append(button(p,t('Erneut versuchen','Try Again'),()=>load(c)));return {empty:n}}
   if(!d.ready){const start=button(p,t('Einrichten','Set Up'),()=>openSetup(c),'active');start.dataset.accSetup='';const n=emptyBox(p,t('Was liegt wofür auf dem Konto?','What Is the Money on the Account For?'),t('Legt einmal fest, was von eurem gemeinsamen Konto bezahlt wird und wer wie viel dazugibt. Alltagshub zeigt euch dann, wofür das Geld gedacht ist und ob es für die nächste Rechnung reicht.','Decide once what is paid from your shared account and who gives how much. Alltagshub then shows what the money is meant for and whether it covers the next bill.'),start);n.append(hint(p,t('Ihr braucht nur den Kontostand und eure festen Kosten. Überwiesen wird dabei nichts.','All you need is the account balance and your fixed costs. Nothing is transferred by this.')));return {empty:n}}
-  const key=now(c)<d.start.plan_from?d.start.plan_from:now(c),add={plan:[t('+ Kosten','+ Cost'),()=>c.show('cost',costDraft(d.people.filter(x=>!x.until),null,{from:key}))],pots:[t('+ Topf','+ Pot'),()=>c.show('pot',{id:uid(),name:'',edit:false})],check:[t('+ Einzahlung','+ Contribution'),()=>openPay(c,d.me||d.people.find(x=>!x.until)?.id)]}[r.part];
+  const key=now(c)<d.start.plan_from?d.start.plan_from:now(c),add={month:d.month_overview?.open?(r.owner?[t('Jetzt einzahlen','Pay In Now'),()=>openBatchPay(c)]:[t('Einzahlung eintragen','Record a Contribution'),()=>openPay(c,d.me||d.people.find(x=>!x.until)?.id,d.month_overview.month)]):null,plan:[t('+ Kosten','+ Cost'),()=>c.show('cost',costDraft(d.people.filter(x=>!x.until),null,{from:key}))],pots:[t('+ Topf','+ Pot'),()=>c.show('pot',{id:uid(),name:'',category:'',edit:false})],check:[t('+ Einzahlung','+ Contribution'),()=>openPay(c,d.me||d.people.find(x=>!x.until)?.id,d.month_overview.month)]}[r.part];
   return {add:r.pot&&r.part==='pots'?null:add,more:[button(p,t('Wer einzahlt','Who Pays In'),()=>c.show('people')),button(p,t('Was dir bleibt','What You Have Left'),()=>c.show('income',{monthly:typed(d.income?.monthly),extra:typed(d.income?.extra?.[now(c)])})),button(p,t('Monate abschließen','Close Months'),()=>c.show('close',{month:d.closed_until,reason:''})),r.owner?button(p,t('Haushaltskonto löschen','Delete Household Account'),async()=>{if(await p.confirmDialog(t('Haushaltskonto mit Kostenplan, Töpfen und Verlauf löschen? Die Buchungen im Finanzbuch bleiben. Vorher kannst du das Finanzbuch sichern.','Delete the household account with its cost plan, pots and history? The bookings in the finance book stay. You can back up the finance book first.')))save(c,'remove',{confirmation:'DELETE'},t('Gelöscht.','Deleted.'),()=>{r.pot='';r.part='plan'})},'danger'):null]};
  },
- views:{plan,pots,check},
- forms:{setup:setupForm,cost:costForm,confirm:confirmForm,leave:leaveForm,end:endForm,pay:payForm,spend:spendForm,link:linkForm,pot:potForm,opening:openingForm,move:moveForm,statement:statementForm,close:closeForm,people:peopleScreen,person:personForm,income:incomeForm}});
+ views:{month:monthView,plan,pots,check},
+ forms:{batchPay:batchPayForm,setup:setupForm,cost:costForm,confirm:confirmForm,leave:leaveForm,end:endForm,pay:payForm,spend:spendForm,link:linkForm,pot:potForm,opening:openingForm,move:moveForm,statement:statementForm,close:closeForm,people:peopleScreen,person:personForm,income:incomeForm}});
 /** The page keeps its own record. It is read when it opens and whenever the finance book has moved on without it. */
 export const page={...inner,
  render(p,t,main){
-  const got=this.record(p);if(got.book!==p.accountBook){Object.assign(got,{book:p.accountBook,data:null,pot:'',year:0,part:'plan',screen:'',form:null,dirty:false,failed:'',skip:null,ownSum:'',all:false})}
+  const got=this.record(p);if(got.book!==p.accountBook||p.accountRequest){const req=p.accountRequest||{};delete p.accountRequest;Object.assign(got,{seq:(got.seq||0)+1,loading:false,book:p.accountBook,data:null,pot:'',period:req.month||'',year:Number(req.month?.slice(0,4))||0,part:req.part||'month',balanceMode:'account',screen:'',form:null,dirty:false,failed:'',skip:null,ownSum:'',all:false})}
   inner.render(p,t,main);const c={p,t,r:got};if(!got.data&&!got.loading&&!got.failed)load(c);else if(got.data&&!got.loading&&!got.screen&&p.privateRecord?.id===got.book&&p.privateRecord.revision>got.revision)load(c);
  },
  place:p=>{const r=page.record(p);return inner.place(p)+'|'+(r.pot||'')+'|'+(r.form?.step??'')+(r.form?.cost?'c':'')}

@@ -4,7 +4,7 @@ from datetime import date
 from uuid import UUID,uuid5
 from .private_records import identifier,integer,text,day,require,expected_revision
 
-FREQUENCIES={'once':0,'monthly':1,'quarterly':3,'yearly':12}
+FREQUENCIES={'once':0,'monthly':1,'quarterly':3,'halfyearly':6,'yearly':12}
 MAX_TEMPLATES=200
 MAX_ENTRIES=10000
 
@@ -78,11 +78,38 @@ def annual_report(book,year):
     totals={k:sum(r[k] for r in rows) for k in ('booked_income','booked_expense','planned_income','planned_expense')}
     return {'year':year,'months':rows,**totals}
 
+def contract_active(row,today):
+    """The confirmed end date is the last day of the contract."""
+    return row.get('contract_status','active')!='ended' and not (
+        row.get('contract_status')=='confirmed' and row.get('end_date') and row['end_date']<today)
+
+def contract_payment_date(row):
+    """Do not show (or remind about) a payment beyond a confirmed end."""
+    due=row.get('next_date','')
+    if row.get('contract_status')=='confirmed' and row.get('end_date') and due>row['end_date']:
+        return ''
+    return due if row.get('contract_status')!='ended' else ''
+
+def contract_reminder_due(row,today):
+    if not contract_active(row,today):
+        return False
+    due=contract_payment_date(row)
+    if due and due<=today:
+        return True
+    if row.get('contract_status','active')!='active':
+        # A given or confirmed notice is not an invitation to cancel again.
+        return False
+    return any(row.get(key) and row[key]<=today for key in ('cancellation_date','trial_until'))
+
 def advance_contract(data,p,user):
     book=require(data.get('books',{}),p.get('book_id'),user)
     expected_revision(book,p); rid=identifier(p.get('id'))
     row=book['contracts'].get(rid)
     if not row: raise ValueError('Unknown contract')
-    row['next_date']=advance(row['next_date'],FREQUENCIES[row['interval']],row.get('anchor_day',date.fromisoformat(row['next_date']).day))
+    following=advance(row['next_date'],FREQUENCIES[row['interval']],row.get('anchor_day',date.fromisoformat(row['next_date']).day))
+    status=row.get('contract_status','active')
+    if status=='ended' or status=='confirmed' and row.get('end_date') and following>row['end_date']:
+        raise ValueError('Contract ends before the next due date')
+    row['next_date']=following
     book['revision']+=1
     return True

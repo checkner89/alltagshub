@@ -1,7 +1,7 @@
 // Settings, Integrations: which service looks for a vet, and the emergency service of the home region.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
-import {openSetting} from './settings-guide.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.7';
+import {openSetting} from './settings-guide.js?v=0.93.0-beta.7';
 
 const PRICES='https://developers.google.com/maps/documentation/places/web-service/usage-and-billing',NORDRHEIN='https://www.tieraerztekammer-nordrhein.de/tieraerzte/tieraerztlicher-notdienst/';
 const records=new WeakMap();

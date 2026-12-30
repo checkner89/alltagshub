@@ -1,4 +1,4 @@
-import {navIconSvg} from './design-system.js?v=0.93.0-beta.2';
+import {navIconSvg} from './design-system.js?v=0.93.0-beta.7';
 // One order for everything Alltagshub can do. The menus, the list of modules in the settings and the setup use the same groups.
 export const CLUSTERS=[
  ['home','Alltag','Everyday',['dashboard','my-tasks','todos','catalog','tasks','week','calendar','messages','search','notifications']],

@@ -1,17 +1,17 @@
 // The course of a trip, like a timetable: leaving home, every place with its address and hours, the way in between, coming home.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {displayDate,formatDuration} from './design-system.js?v=0.93.0-beta.2';
-import {foot,hint,more,section} from './page-kit.js?v=0.93.0-beta.2';
-import {dayName,flatSend,label,own} from './flat-cards.js?v=0.93.0-beta.2';
-import {admin,link,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.2';
-import {addIntegration} from './calendar-connect.js?v=0.93.0-beta.2';
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
-import {distance,distanceUnit} from './units.js?v=0.93.0-beta.2';
-import {WHY,canDrive,load} from './trip-drive.js?v=0.93.0-beta.2';
-import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.93.0-beta.2';
-import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.93.0-beta.2';
-import {awayText,byChoice,legsOf,openLink,routeBox,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.93.0-beta.2';
-import {entryRow} from './trip-access.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {displayDate,formatDuration} from './design-system.js?v=0.93.0-beta.7';
+import {foot,hint,more,section} from './page-kit.js?v=0.93.0-beta.7';
+import {dayName,flatSend,label,own} from './flat-cards.js?v=0.93.0-beta.7';
+import {admin,link,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.7';
+import {addIntegration} from './calendar-connect.js?v=0.93.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.7';
+import {distance,distanceUnit} from './units.js?v=0.93.0-beta.7';
+import {WHY,canDrive,load} from './trip-drive.js?v=0.93.0-beta.7';
+import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.93.0-beta.7';
+import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.93.0-beta.7';
+import {awayText,byChoice,legsOf,openLink,routeBox,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.93.0-beta.7';
+import {entryRow} from './trip-access.js?v=0.93.0-beta.7';
 
 const nameOf=(x,y)=>y.stay||y.place||y.address||x.title;
 const km=n=>distance(n)?Math.round(distance(n))+' '+distanceUnit():'';

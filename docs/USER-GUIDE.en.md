@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.93.0-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.93.0-beta.7 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -595,6 +595,31 @@ Enter a barcode manually or use local photo detection where supported. Optional 
 ![Shopping list – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping.png)
 
 ![Shopping list on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png)
+### Compact Shopping List
+
+Many items and you want to see them at a glance? The compact view shows one small row per item, sorted by store, and opens windows instead of long sections. You choose it for your own device: tap **⋯** on the shopping page and then **Compact View**, or switch on **Compact Shopping List** under **Settings → Shopping**. **Classic View** at the bottom of the page or in the same menu brings you back. Nobody else in the household is switched over, and both views show the same list.
+
+- **Top of the page:** choose the list as a drop-down next to receipt, barcode and **Prices & More**. If you also use lists from Home Assistant, a second drop-down for the source stands there. Those lists show the tools and a text filter, everything else stays with Home Assistant.
+- **Add Item:** suggestions appear while you type. **Quantity**, **Category**, **Supermarket** and **More** open small menus and show what you picked.
+- **Multiple:** write or paste one item per line, for example “Milk 2 l” or “Eggs 10”. Alltagshub reads the amount and takes category and store from your products. What is already on the list is left out.
+- **Filter:** type a few letters or choose categories and stores. **Reset Filter** shows everything again.
+- **Edit:** tap **⋯** in a row and then **Edit**. That opens one window with name, picture, note, quantity, category, store, price, barcode and favourite. The same window opens for products.
+- **Products & Favourites** and **Numbers for This List** open as windows.
+
+![Compact shopping list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-compact-shopping-desktop.png)
+
+![Edit window of an item](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-compact-shopping-edit-desktop.png)
+
+**Pictures:** add a picture in the **Edit** window. A small icon in the row shows that there is one, a tap opens it. The picture belongs to the product, so it is there again next time. Pictures are made smaller and stay in your Home Assistant.
+
+**How often do you need it?** In the **Edit** window you choose what happens after shopping. This applies in both views.
+
+- **One-time:** after you bought it, it leaves with the completed items.
+- **Staple:** as soon as you remove completed items, it is open on the list again.
+- **Recurring:** choose every week, every 2 weeks, every month or your own number of days. After you bought it, it waits under **Coming Back Later** and returns to the list by itself. **Put on the List Now** brings it back earlier.
+
+![Several items at once on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-compact-shopping-many-mobile.png)
+
 **What the shopping costs**
 
 Below the internal shopping list you see roughly what the open items cost, and in shopping mode what is already in the cart. The prices come from your own receipts and from **Products & Favourites**, not from the internet. Items without a known price are counted, not guessed.
@@ -1395,7 +1420,7 @@ You can pause, change or end every share. When you end it, everything from it is
 
 ### Finance
 
-Manage → Finances. The chosen finance book and **Add Booking** come first. Create another book from the book choice with **+ Create New Finance Book**. Select a month and record income or expenses with date, category, amount and planned or booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optionally **Cancel by**. Advance a contract due date without creating an entry.
+Manage → Finances. The chosen finance book and **Add Booking** come first. Create another book from the book choice with **+ Create New Finance Book**. Select a month and record income or expenses with date, category, amount and planned or booked status. Manage budgets, savings goals and contracts. **Contracts & Subscriptions** is a view of its own: it shows what your contracts cost per month and year, the next dates to cancel, the end of a trial and the next payment, and finds a contract by name or provider. Ended contracts stay there, folded away. Enter provider, reference, interval, next due date and optionally **Cancel by**. Advance a contract due date without creating an entry.
 
 **Expense Sharing:** In a shared household book, the owner can split booked expenses equally, by fixed amounts or by percentage. Choose the payer and participants. Balances and recorded settlements are visible to the members of that book. Record payments only after they happen. Remove related splits before changing a booking amount or removing a participant. Private JSON exports include a pseudonymised shared ledger archive for reference, but keep it inactive when restoring a private book. Share the restored book deliberately, then use Restore expense sharing to map each archived participant to a different authorized member and confirm. Monthly expense comparison shows booked category totals and changes from the previous month. Under Financial planning, review possible recurring expenses and use them as a draft template. Planned cash flow excludes contracts and templates until they become planned bookings; it is not a live bank balance. Enter the opening balance for the selected month to see projected month-end balances.
 
@@ -1429,6 +1454,8 @@ Nothing is saved before **Done**. If you stop earlier, everything stays as it wa
 **Costs:** For every item you choose whether the amount is for one month or a whole year and when the money leaves: **In fixed months**, **All the time, for example food** or **Just put aside**. Then you choose who pays in: everyone the same, one person, fixed amounts or in percent. An odd cent takes turns. Over the year the sum is right to the cent.
 
 ![Costs with payment months, shares and pot](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-account-setup.png)
+
+**Overview:** The household account opens with one month. **Account balance** shows the calculated balance, what of it belongs to savings pots, the buffer and what is still to be paid in. **Monthly Balance** shows what came in and went out. Below are the contributions per person, the savings by category and the costs that are due. If several contributions have arrived, **Pay In Now** records them together. No money is transferred.
 
 **Cost Plan:** At the top you see what everyone pays in this month. When the money has arrived, tap **Paid In**. All costs are listed below. When something gets more expensive, tap **⋯ → Change From a Month On**. Before saving you see what changes for whom. The months before stay as they were.
 

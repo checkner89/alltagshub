@@ -1,10 +1,10 @@
 // The forms of the household account: a cost with its people, dates and pots, payments in and out, transfers between
 // pots, the balance of the bank, and the first setup in four steps.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {fields,fold,foot,hint,more,problem,row,section} from './page-kit.js?v=0.93.0-beta.2';
-import {menu,moneyLabel,removeButton} from './flat-parts.js?v=0.93.0-beta.2';
-import {ownChoices} from './flat-cards.js?v=0.93.0-beta.2';
-import {BUFFER,addMonths,amount,cents,displayDate,displayMonth,label,line,load,money,monthName,monthOptions,named,own,person,potName,potOptions,save,sayProblem,spread,sum,tryOut,typed,uid} from './account-parts.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {fields,fold,foot,hint,more,problem,row,section} from './page-kit.js?v=0.93.0-beta.7';
+import {menu,moneyLabel,removeButton} from './flat-parts.js?v=0.93.0-beta.7';
+import {ownChoices} from './flat-cards.js?v=0.93.0-beta.7';
+import {BUFFER,addMonths,amount,cents,displayDate,displayMonth,label,line,load,money,monthName,monthOptions,named,own,person,potName,potOptions,save,sayProblem,spread,sum,tryOut,typed,uid} from './account-parts.js?v=0.93.0-beta.7';
 
 const MONEY={inputMode:'decimal',autocomplete:'off',placeholder:'0,00'},MONTHS=[1,2,3,4,5,6,7,8,9,10,11,12];
 const now=c=>c.r.data.today.slice(0,7);
@@ -120,7 +120,7 @@ export async function openPay(c,id,month=now(c)){
 export function payForm(c){
  const {p,t,r}=c,d=r.form,k=c.kit(),first=r.data.start.plan_from,people=r.data.people,paid=k.input('amount','text',MONEY);
  const again=async()=>{const got=await load(c,{open:{person:d.person,month:d.month}}).catch(()=>null);if(r.form!==d)return;d.open=got?.open||{};d.amount=typed(sum(Object.values(d.open)))||'';p.render()};
- const who=choose(k,'person',people.map(x=>[x.id,x.name]),true),month=choose(k,'month',monthOptions(first,Math.max(24,(Number(now(c).slice(0,4))-Number(first.slice(0,4))+2)*12)),true);for(const s of [who,month])s.addEventListener('change',again);
+ const who=choose(k,'person',people.map(x=>[x.id,x.name]),true),month=choose(k,'month',monthOptions(first,Math.max(24,(Math.max(Number(d.month.slice(0,4)),Number(now(c).slice(0,4)))-Number(first.slice(0,4))+2)*12)),true);for(const s of [who,month])s.addEventListener('change',again);
  const parts=Object.entries(d.open);
  return c.editor(t('Einzahlung eintragen','Record a Contribution'),[hint(p,t('Hier trägst du ein, dass Geld angekommen ist. Überwiesen wird dabei nichts.','Record here that money has arrived. Nothing is transferred by this.')),
   k.grid(k.field(t('Von','From'),who),k.field(t('Für den Monat','For the month'),month),k.field(moneyLabel(t,t('Betrag','Amount')),paid),k.field(t('Auf dem Konto seit','On the account since'),k.input('date','date',{max:r.data.today}))),
@@ -129,6 +129,35 @@ export function payForm(c){
    const n=cents(d.amount);if(!n)return failed(c,{code:'amount'});if(!parts.length)return failed(c,{code:'nothing_due'});
    save(c,'book',{id:d.key??=uid(),direction:'income',amount:n,date:d.date,category:t('Haushaltsbeitrag','Household contribution'),note:d.note.trim(),person:d.person,month:d.month,auto:true,reason:d.reason},t('Eingetragen.','Recorded.'));
   },{saveName:t('Eintragen','Record')});
+}
+/** One review for all contributions. Nothing is booked before the owner confirms the actual receipts. */
+export function openBatchPay(c){
+ const m=c.r.data.month_overview;
+ if(!m||!m.open)return;
+ c.show('batchPay',{month:m.month,reason:'',rows:m.people.filter(x=>x.open>0).map(x=>({person:x.id,limit:x.open,amount:typed(x.open),date:c.r.data.today,key:uid(),selected:false,entry:''}))});
+}
+export function batchPayForm(c){
+ const {p,t,r}=c,d=r.form,k=c.kit(),out=[own(el(p,'strong',displayMonth(d.month))),hint(p,t('Wähle nur Einzahlungen aus, die schon auf dem Konto angekommen sind. Es wird kein Geld überwiesen.','Select only contributions that have already reached the account. No money is transferred.'))];
+ if(d.rows.length>1)out.push(button(p,t('Alle auswählen','Select All'),()=>{for(const x of d.rows)x.selected=true;p.render()}));
+ for(const [i,x] of d.rows.entries()){
+  const opts=r.data.check.free.filter(y=>y.direction==='income'&&y.date<=r.data.today&&y.rest===y.amount&&y.amount<=x.limit&&!r.data.linked.some(z=>z.entry.id===y.id));
+  const select=choose(k,'entry',[['',t('Neue Buchung','New Booking')],...opts.map(y=>[y.id,displayDate(y.date)+' · '+money(p,y.amount)+' · '+(y.note||y.category)])],false,x,'-batch'+i);
+  select.addEventListener('change',()=>{const y=opts.find(y=>y.id===x.entry);if(y){x.amount=typed(y.amount);x.date=y.date}p.render()});
+  const amountInput=k.input('amount','text',MONEY,x,'-batch'+i),dayInput=k.input('date','date',{max:r.data.today},x,'-batch'+i);
+  amountInput.disabled=dayInput.disabled=!!x.entry;
+  const selection=k.toggle('selected',person(c,x.person),'',false,x);
+  out.push(k.part('',...selection,line(p,'small',[t('Offen','Outstanding')+': '+money(p,x.limit)]),k.grid(k.field(t('Betrag','Amount'),amountInput),k.field(t('Auf dem Konto seit','On the account since'),dayInput)),opts.length?k.field(t('Vorhandene Buchung verwenden','Use an existing booking'),select):null));
+ }
+ out.push(reasonField(c,k,false));
+ return c.editor(t('Einzahlungen prüfen','Review Contributions'),out,async()=>{
+  if(p.busy)return;const chosen=d.rows.filter(x=>x.selected);
+  if(!chosen.length)return c.fail(t('Bitte wähle mindestens eine eingegangene Einzahlung.','Select at least one contribution received.'));
+  if(chosen.some(x=>!cents(x.amount)||cents(x.amount)>x.limit||!x.date))return failed(c,{code:'amount'});
+  const selectedIds=chosen.filter(x=>x.entry).map(x=>x.entry);
+  if(new Set(selectedIds).size!==selectedIds.length)return c.fail(t('Eine vorhandene Buchung darf nur einmal verwendet werden.','An existing booking can only be used once.'));
+  if(!await p.confirmDialog(t('Sind diese Einzahlungen tatsächlich angekommen?','Have these contributions actually arrived?')+' '+money(p,sum(chosen.map(x=>cents(x.amount))))))return;
+  await save(c,'book_contributions',{confirmation:'RECEIVED',month:d.month,category:t('Haushaltsbeitrag','Household contribution'),reason:d.reason,rows:chosen.map(x=>({id:x.key,person:x.person,amount:cents(x.amount),date:x.date,...(x.entry?{entry:x.entry}:{})}))},t('Einzahlungen eingetragen.','Contributions recorded.'));
+ },{saveName:t('Als eingegangen buchen','Record as Received')});
 }
 export function openSpend(c,pot='',x=null){const due=x||c.r.data.pots.find(y=>y.id===pot)?.due;const near=due&&due.month<=now(c);c.show('spend',{pot:pot||potOptions(c,false)[0]?.[0]||'',amount:near?typed(due.amount):'',date:c.r.data.today,note:'',cost:near?due.cost:'',month:near?due.month:'',reason:''})}
 export function spendForm(c){
@@ -161,7 +190,7 @@ export function linkForm(c){
 // ---- pots, transfers, balance ----------------------------------------------------------------------------------------------
 export function potForm(c){
  const {p,t,r}=c,d=r.form,k=c.kit();
- return c.editor(d.edit?t('Topf umbenennen','Rename Pot'):t('Topf hinzufügen','Add a Pot'),[d.edit?null:hint(p,t('Ein neuer Topf ist leer. Geld kommt durch Einzahlungen hinein oder du buchst es aus einem anderen Topf um.','A new pot is empty. Money gets in through contributions, or you move it from another pot.')),k.field(t('Name','Name'),k.input('name','text',{maxLength:80,placeholder:t('Zum Beispiel Urlaub','For example vacation')}))],()=>d.name.trim()?save(c,'pot',{id:d.id,name:d.name.trim()}):c.fail(t('Bitte einen Namen eintragen.','Please enter a name.')));
+ return c.editor(d.edit?t('Topf bearbeiten','Edit Pot'):t('Topf hinzufügen','Add a Pot'),[d.edit?null:hint(p,t('Ein neuer Topf ist leer. Geld kommt durch Einzahlungen hinein oder du buchst es aus einem anderen Topf um.','A new pot is empty. Money gets in through contributions, or you move it from another pot.')),k.field(t('Name','Name'),k.input('name','text',{maxLength:80,placeholder:t('Zum Beispiel Urlaub','For example vacation')})),k.field(t('Kategorie','Category'),k.input('category','text',{maxLength:80,placeholder:t('Zum Beispiel Auto','For example car')}),t('Töpfe mit derselben Kategorie werden zusammengezählt.','Pots with the same category are added together.'))],()=>d.name.trim()?save(c,'pot',{id:d.id,name:d.name.trim(),category:d.category?.trim()||''}):c.fail(t('Bitte einen Namen eintragen.','Please enter a name.')));
 }
 export function openingForm(c){
  const {p,t,r}=c,d=r.form,k=c.kit();
@@ -204,9 +233,9 @@ export function openSetup(c){
 const parsePots=text=>text.split('\n').map(x=>x.trim()).filter(Boolean).map(s=>{const m=/^(.*?)[\t;]+\s*([^\t;]*)\s*$/.exec(s)||/^(.*?)\s{2,}([-−–]?[\d.,]+\s*\S?)$/.exec(s)||/^(.*\D)\s([-−–]?\d[\d.,]*\s*\S?)$/.exec(s);return {name:(m?m[1]:s).trim().slice(0,80),opening:m?m[2].trim():''}});
 const STEP=[['Konto und Personen','Account and People'],['Kosten','Costs'],['Töpfe','Pots'],['Prüfen','Check']];
 function fromContract(c,d,x){
- const people=d.people.filter(y=>y.on),every=x.interval||x.frequency,n={monthly:12,quarterly:4,yearly:1}[every]||12,start=Number(String(x.next_date||'2027-01-01').slice(5,7)),day=Number(String(x.next_date||'').slice(8,10))||'';
+ const people=d.people.filter(y=>y.on),every=x.interval||x.frequency,n={monthly:12,quarterly:4,halfyearly:2,yearly:1}[every]||12,start=Number(String(x.next_date||'2027-01-01').slice(5,7)),day=Number(String(x.next_date||'').slice(8,10))||'';
  const months=n===12?MONTHS:Array.from({length:n},(_,i)=>(start-1+i*12/n)%12+1).sort((a,b)=>a-b);
- return costDraft(people,null,{name:x.title,category:x.category||'',kind:n===12?'month':'year',amount:typed(n===12?x.amount:x.amount*n),due:months.map(m=>({month:m,day:'',amount:'',year:'',pot:''})),day});
+ return costDraft(people,null,{name:x.title,category:x.contract_category||x.category||'',kind:n===12?'month':'year',amount:typed(n===12?x.amount:x.amount*n),due:months.map(m=>({month:m,day:'',amount:'',year:'',pot:''})),day});
 }
 export function setupForm(c){
  const {p,t,r}=c,d=r.form,k=c.kit(),people=d.people.filter(x=>x.on&&x.name.trim());

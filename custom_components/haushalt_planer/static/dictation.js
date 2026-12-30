@@ -1,7 +1,7 @@
 // Dictation through the speech recognition that is set up in Home Assistant (Assist). Without one there is no button.
 // The microphone is on only while the small window is open. What was said is shown first and saved only by the person.
-import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.93.0-beta.2';
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
+import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.93.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.7';
 
 const known=new WeakMap(),ASK=600000,LONGEST=60000;
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>';
@@ -73,7 +73,7 @@ const reasons=t=>({
 });
 
 /** The keys of Alltagshub for the fields of a window. Loaded only here; without them the system keyboard stays. */
-export function giveKeys(p,t,box){let off=null,gone=false;import('./wall-keyboard.js?v=0.93.0-beta.2').then(m=>{if(!gone&&box.isConnected)off=m.attachKeys(p,t,box)},()=>{});return ()=>{gone=true;off?.();off=null}}
+export function giveKeys(p,t,box){let off=null,gone=false;import('./wall-keyboard.js?v=0.93.0-beta.7').then(m=>{if(!gone&&box.isConnected)off=m.attachKeys(p,t,box)},()=>{});return ()=>{gone=true;off?.();off=null}}
 /** A window to try out how typing feels on a display. What is written there goes nowhere. */
 export function tryTyping(p,t,keyboard){
  if(p.activeDialog)return;const doc=p.ownerDocument,dialog=el(p,'dialog',null,'app-dialog dictate'),before=p.shadowRoot.activeElement;let off=null,done=false;

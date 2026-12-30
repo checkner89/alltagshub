@@ -16,7 +16,7 @@ const change=(name,text)=>{
  if(name==='i18n.js')swap("import('./i18n-'+lang+'.js'+(version?'?v='+version:''))","import(['../i18n-',lang,'.js',version?'?v='+version:''].join(''))");
  if(name==='photo-text.js')swap("new URL('./ocr/',import.meta.url)","new URL('../ocr/',import.meta.url)");
  // Many browsers remember a failed address for good. The second try therefore takes the readable file.
- if(name==='later-pages.js')text=text.replace(/import\('\.\/([\w-]+\.js)(\?v=[\w.-]+)'\+again\)/g,(_,file,v)=>`(again?import(['../${file}${v}',again].join('')):import('./${file}${v}'))`);
+ if(name==='later-pages.js'||name==='shopping-view.js')text=text.replace(/import\('\.\/([\w-]+\.js)(\?v=[\w.-]+)'\+again\)/g,(_,file,v)=>`(again?import(['../${file}${v}',again].join('')):import('./${file}${v}'))`);
  if(name==='experience-ui.js')text=text.replace(/import\('\.\/(grocery-catalog-off\.js)(\?v=[\w.-]+)'\+\(groceriesFailed\?'&again='\+groceriesFailed:''\)\)/,(_,file,v)=>`(groceriesFailed?import(['../${file}${v}&again=',groceriesFailed].join('')):import('./${file}${v}'))`);
  if(/import\('[^']*'\+/.test(text))throw Error(name+': an import with a computed address needs a rule in tools/build-app.mjs');
  return text;

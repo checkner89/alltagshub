@@ -2,6 +2,90 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.93.0-beta.7
+
+The shopping list gets a second, compact view: many items at a glance, several added in one go, and one window to change everything about an item. The page you know stays as it is until you switch.
+
+### New
+
+- **Shopping list:** The compact view shows one small row per item, sorted by store, with drop-downs for the list and windows instead of long sections. Switch it on under ⋯ on the shopping page or in the settings, for your device only (#241).
+- **Shopping list:** With Multiple you write or paste one item per line. Alltagshub reads the amount and takes category and store from your products (#241).
+- **Shopping list:** Filter by text, category and store in the compact view (#241).
+- **Shopping list:** One Edit window for items and products holds name, picture, note, quantity, category, store, price, barcode and favourite (#241).
+- **Shopping list:** Add a picture to an item, for example to buy the right one. A small icon in the row opens it (#241).
+- **Shopping list:** Choose how often you need something. One-time items leave after shopping, staples are open again right away, recurring items come back after the days you set (#241).
+
+### Fixed
+
+- **Household account:** On a phone the title is no longer broken in the middle of the word, and amounts in Savings by Category line up on the right.
+
+### Under the hood
+
+- **Data:** Pictures and the new repeat setting are part of backups and moves. Older versions ignore them, so going back stays possible.
+- **Tests:** Added checks for the compact view in both languages, on phone and desktop, and for recurring items.
+
+## 0.93.0-beta.6
+
+On departure day, tap the trip name to open it. In your finance book, you can now find a contract by provider.
+
+### New
+
+- **Contracts:** Search by name or provider and schedule payments every six months.
+
+### Improved
+
+- **Today:** A simple row with a suitcase icon shows departures below the greeting. Your own trips come first.
+- **Finances:** The account balance, reference date and contribution month are easier to distinguish.
+
+### Fixed
+
+- **Trips:** Switching windows keeps a pending access code hidden.
+- **Languages:** Added missing translations for the new views.
+
+### Under the hood
+
+- **Data:** Startup stops before saving if it detects structural errors in the household, private books and profiles, bank data or calendar rules. Back up your installation before updating.
+- **Shopping list:** External product lookup starts disabled on new installations. Existing preferences are preserved.
+
+## 0.93.0-beta.4
+
+The household account has a calmer monthly overview, a way to confirm several contributions together and savings totals by category. Contracts and subscriptions have their own view in the finance book.
+
+### New
+
+- **Household account:** See actual savings balances by category, for example all the pots for your car, and open the individual pots.
+- **Household account:** Use Pay In Now to review and record several contributions that have already reached your account. No money is transferred.
+- **Contracts & Subscriptions:** Track contracts in a separate finance view with trial end, cancellation status and confirmed end.
+- **Settings:** Privacy & Security brings saved data source settings and links to access, integrations and backups together.
+
+### Improved
+
+- **Household account:** Switch between the calculated account balance and the booked monthly balance. See outstanding contributions and planned expenses separately.
+- **Today:** Appointments come before meals in the calm layout. Redundant branded page labels are removed.
+
+### Fixed
+
+- **Household account:** Future incoming payments cannot be confirmed as received in bulk. Bills due show only explicitly assigned amounts.
+- **Contracts & Subscriptions:** No further payments or reminders after the confirmed end date. The contract view no longer shows unrelated ledger reports.
+- **Finances:** A matching bank credit can be assigned rather than booked again. Bank status and statement previews stay with the selected account.
+- **Household account:** Advance contributions count in their intended month, and category totals count each pot only once.
+
+### Under the hood
+
+- **Tests:** Added checks for contributions, reserve categories, the contract lifecycle and the bank view.
+
+## 0.93.0-beta.3
+
+You see at a glance what is in the account and how the month went.
+
+### Improved
+
+- **Finances:** Switch between the account balance and the monthly balance. The cost plan suggests the outstanding contribution for each person.
+
+### Fixed
+
+- **Finances:** Advance contributions and assigned bills appear in their target month. Long book names wrap on phones.
+
 ## 0.93.0-beta.2
 
 Your shared account now has a plan of its own that carries on over the years, and in an emergency you find an open vet with one tap.

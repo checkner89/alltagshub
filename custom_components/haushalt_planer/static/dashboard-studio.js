@@ -1,29 +1,29 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.93.0-beta.2';
-import {tomorrowRows} from './task-help.js?v=0.93.0-beta.2';
-import {formatMoney} from './money.js?v=0.93.0-beta.2';
-import {paintAvatar} from './person-photo.js?v=0.93.0-beta.2';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.93.0-beta.2';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.93.0-beta.2';
-import {cycleCard} from './cycle-ui.js?v=0.93.0-beta.2';
-import {homeName,householdType} from './household-words.js?v=0.93.0-beta.2';
-import {flatWidget} from './flat-cards.js?v=0.93.0-beta.2';
-import {tripWidget} from './trips-card.js?v=0.93.0-beta.2';
-import {dueMarkup,tripDues} from './trip-due.js?v=0.93.0-beta.2';
-import {vitalsWidget} from './vitals-card.js?v=0.93.0-beta.2';
-import {petCard} from './pets-card.js?v=0.93.0-beta.2';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.93.0-beta.2';
-import {todoCard,todoLists} from './todos-ui.js?v=0.93.0-beta.2';
-import {messageCard} from './messages-ui.js?v=0.93.0-beta.2';
-import {connectedCard} from './connected-ui.js?v=0.93.0-beta.2';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.93.0-beta.2';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.93.0-beta.2';
-import {renderDailyBrief} from './ai-ui.js?v=0.93.0-beta.2';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.93.0-beta.7';
+import {tomorrowRows} from './task-help.js?v=0.93.0-beta.7';
+import {formatMoney} from './money.js?v=0.93.0-beta.7';
+import {paintAvatar} from './person-photo.js?v=0.93.0-beta.7';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.93.0-beta.7';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.93.0-beta.7';
+import {cycleCard} from './cycle-ui.js?v=0.93.0-beta.7';
+import {homeName,householdType} from './household-words.js?v=0.93.0-beta.7';
+import {flatWidget} from './flat-cards.js?v=0.93.0-beta.7';
+import {tripWidget} from './trips-card.js?v=0.93.0-beta.7';
+import {dueMarkup,tripDues} from './trip-due.js?v=0.93.0-beta.7';
+import {vitalsWidget} from './vitals-card.js?v=0.93.0-beta.7';
+import {petCard} from './pets-card.js?v=0.93.0-beta.7';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.93.0-beta.7';
+import {todoCard,todoLists} from './todos-ui.js?v=0.93.0-beta.7';
+import {messageCard} from './messages-ui.js?v=0.93.0-beta.7';
+import {connectedCard} from './connected-ui.js?v=0.93.0-beta.7';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.93.0-beta.7';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.93.0-beta.7';
+import {renderDailyBrief} from './ai-ui.js?v=0.93.0-beta.7';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.93.0-beta.2';
-import {navIconSvg} from './design-system.js?v=0.93.0-beta.2';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.93.0-beta.7';
+import {navIconSvg} from './design-system.js?v=0.93.0-beta.7';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -196,7 +196,7 @@ function dashboardScope(p,t,main,h,grid,hero){
   active:()=>p.tab==='dashboard',
   stored:()=>p.dashboardLayout?.studio||{},
   persist:(base,device,items)=>({...base,studio:{...(base.studio||{}),[device]:items}}),
-  defaults:({allowed,device,legacy})=>{const base=[{id:'tasks',size:device==='mobile'?'l':'l'},{id:'calendar',size:'m'}];for(const id of ['meals','shopping','family','hints'])if(allowed.has(id)&&(legacy[id]!==false))base.push({id,size:'m'});return base.filter(x=>allowed.has(x.id))},
+  defaults:({allowed,device,legacy})=>{const base=[{id:'calendar',size:'m'},{id:'tasks',size:'l'}];for(const id of ['meals','shopping','family','hints'])if(allowed.has(id)&&(legacy[id]!==false))base.push({id,size:'m'});return base.filter(x=>allowed.has(x.id))},
   text:{customize:t('Startseite anpassen','Customize Start Page'),edit:t('Startseite bearbeiten','Edit Start Page'),saved:t('Startseite gespeichert.','Dashboard saved.'),region:t('Widgets der Startseite','Start Page Widgets')},
   placeCustomize(button){
    // One entry point: the older start options live in the studio's More panel (AH-026).

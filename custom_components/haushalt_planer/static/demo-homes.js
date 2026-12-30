@@ -1,7 +1,7 @@
 // The three households of the demo: with a child and a dog, a shared flat and somebody living alone.
 // Everything here is made up and stays in the memory of the open page. No request, no storage, no device.
-import {illustration,wallSeason} from './wall-season.js?v=0.93.0-beta.2';
-import {formatMoney} from './money.js?v=0.93.0-beta.2';
+import {illustration,wallSeason} from './wall-season.js?v=0.93.0-beta.7';
+import {formatMoney} from './money.js?v=0.93.0-beta.7';
 
 export const DEMO_HOMES=['family','flat','single'];
 const PEOPLE={family:['Alex','Sam','Mia'],flat:'Alex Sam Robin'.split(' '),single:['Alex']};

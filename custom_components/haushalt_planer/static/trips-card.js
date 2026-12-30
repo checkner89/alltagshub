@@ -1,9 +1,9 @@
 // Trips and packing lists on the start page, the wall display and the child view. The page itself is in trips-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.93.0-beta.2';
-import {displayDate} from './design-system.js?v=0.93.0-beta.2';
-import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.93.0-beta.2';
-import {nextLeg,routeBox} from './trip-map.js?v=0.93.0-beta.2';
-import {itemName} from './trips-words.js?v=0.93.0-beta.2';
+import {el,button,sideCard} from './wall-widgets.js?v=0.93.0-beta.7';
+import {displayDate,navIconSvg} from './design-system.js?v=0.93.0-beta.7';
+import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.93.0-beta.7';
+import {nextLeg,routeBox} from './trip-map.js?v=0.93.0-beta.7';
+import {itemName} from './trips-words.js?v=0.93.0-beta.7';
 
 const DAY=864e5,day=x=>Date.parse(x+'T12:00:00Z');
 export const tripsOn=p=>flatOn(p,'trips');
@@ -31,6 +31,27 @@ const mine=(p,x)=>{const me=p.data.self_person;return beforeLeaving(x).filter(i=
 /** Packing, preparations and leaving are counted apart. */
 export const counted=x=>[['pack','Packen','Packing'],['before','Vorbereitung','Preparation'],['leave','Abfahrt','Leaving']].map(([id,de,en])=>{const all=x.items.filter(i=>i.phase===id);return {id,de,en,done:all.filter(i=>i.done).length,all:all.length}}).filter(y=>y.all);
 export function countLine(p,t,parts){const n=el(p,'small',null,'trip-counts');for(const y of parts)n.append(el(p,'span',t(y.de,y.en)+' '+y.done+' / '+y.all));return n}
+// A departure is visible even on a dashboard without a packing widget.
+export function tripToday(p,t){
+ const main=p.shadowRoot?.querySelector('main'),hero=main?.querySelector('.dashboard-hero');
+ if(!hero||main.classList.contains('child-dashboard')||main.querySelector('[data-studio-editing="true"]'))return;
+ main.querySelector('.departures')?.remove();
+ const trips=(p.data.trips?.rows||[]).filter(x=>x.start===p.data.today&&x.end>=x.start);
+ const person=p.data.self_person;
+ if(person)trips.sort((a,b)=>Number(b.people.includes(person))-Number(a.people.includes(person)));
+ if(!trips.length)return;
+ const list=el(p,'section',null,'departures');label(list,t('Reisebeginn heute','Departures today'));
+ for(const x of trips){
+  const b=button(p,'',()=>{if(p.busy||p.activeDialog)return;p.tripOpen=x.id;p.tab='trips';p.render()},'departure');
+  const copy=el(p,'span',null,'departure-copy'),items=mine(p,x),left=items.filter(i=>!i.done).length;
+  copy.append(el(p,'small',t('Heute geht es los','You leave today')),own(el(p,'strong',x.title)));
+  const details=[x.place&&x.place!==x.title?x.place:'',x.start===x.end?t('Tagesausflug','Day trip'):t('bis ','until ')+displayDate(x.end)];
+  if(items.length)details.push(left===1?t('1 Punkt offen','1 item left'):left?left+' '+t('Punkte offen','items left'):t('Alles erledigt','All done'));
+  copy.append(own(el(p,'span',details.filter(Boolean).join(' · '))));
+  b.append(copy,navIconSvg(p.ownerDocument,'trips'));list.append(b);
+ }
+ hero.after(list);
+}
 export function tripWidget(p,t,size,s,{metric,empty,button:btn}){
  const all=coming(p),x=all[0],go=start=>()=>{if(p.busy||p.activeDialog)return;if(start)p.flatStart=start;p.tab='trips';p.render()};
  if(!x)return [empty(t('Keine Reise geplant','No trip planned')),btn(t('Reise planen','Plan a Trip'),go('add'))];

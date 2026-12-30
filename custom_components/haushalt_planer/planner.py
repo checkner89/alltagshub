@@ -6,6 +6,7 @@ from .kitty import run_due
 from .currency import clean_currency,clean_units
 from .availability import clean_calendar, clock_minutes, find_slot
 from .holidays import REGIONS
+from .shopping import wake_items
 from .rooms import assign_rooms, task_room_fields
 from .push_texts import PUSH_LANGUAGES, push_language, tx
 from .celebrations import DEFAULTS as CELEBRATION_DEFAULTS, clean_celebrations
@@ -2142,6 +2143,7 @@ def ensure(data,today):
         data['weeks'][key]=generate(data,week,start=today); changed=True
     for row in [r for r in data['weeks'].get((week-timedelta(days=7)).isoformat(),[]) if r.get('early_for') and not r['done'] and not r.get('review_pending')]:
         give_back(data,row,today); changed=True
+    if data.get('shopping_waiting') or data.get('shopping'): changed=wake_items(data,today) or changed
     changed=clear_time_away(data,today) or changed
     changed=ensure_once(data,today) or changed
     changed=ensure_after(data,today,settle_progress=False) or changed

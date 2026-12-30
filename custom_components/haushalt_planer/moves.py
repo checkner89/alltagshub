@@ -62,6 +62,7 @@ def move_out(data,payload,now,configure):
     for x in data.get('pantry',[]):
         if x.get('owner')==pid: x.pop('owner')
     data['shopping']=[x for x in data.get('shopping',[]) if x.get('for_person')!=pid or x.get('done')]
+    if data.get('shopping_waiting'): data['shopping_waiting']=[x for x in data['shopping_waiting'] if x.get('for_person')!=pid]
     for x in data['shopping']:
         if x.get('for_person')==pid: x.pop('for_person')
     if data.get('bookings'): data['bookings']['rows']=[x for x in data['bookings']['rows'] if x['person']!=pid or x['end']<=stamp(now)]

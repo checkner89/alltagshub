@@ -15,3 +15,5 @@ export function householdField(own,t,home=''){
 }
 /** Called by the settings after a new choice: the matching areas come along, nothing disappears. */
 export function applyHousehold(prefs){for(const id of HOUSEHOLD_AREAS[prefs.household_type]||[])prefs[id+'_enabled']=true}
+// Whether things can belong to one person: in a flat, with a shared kitty, or once something has an owner.
+export const ownerOn=p=>!p.demoActive&&(p.data?.people||[]).length>1&&(householdType(p)!=='family'||p.data?.preferences?.kitty_enabled===true||(p.data?.pantry||[]).some(x=>x.owner)||(p.data?.shopping||[]).some(x=>x.for_person));

@@ -9982,3 +9982,154 @@ How do I change an amount without touching past months?	Comment modifier un mont
 In the cost plan tap the three dots next to a cost, then Change From a Month On. Before saving you see what changes for whom. Earlier months stay as they were.	Dans le plan des frais, touche les trois points à côté d’un frais, puis Modifier à partir d’un mois. Avant d’enregistrer, tu vois ce qui change et pour qui. Les mois précédents restent inchangés.	Tik in het kostenplan op de drie puntjes naast een kostenpost en dan op Wijzigen vanaf een maand. Voor het opslaan zie je wat er voor wie verandert. Eerdere maanden blijven zoals ze waren.
 How do I find an open vet nearby?	Comment trouver un vétérinaire ouvert à proximité ?	Hoe vind ik een geopende dierenarts in de buurt?
 Open Pets or a trip with a pet and tap Vet Nearby. Choose where to search. Open practices come first, unknown hours are marked as such. Call first, because opening hours can be out of date. An administrator chooses the map service once in the settings under Integrations.	Ouvre Animaux ou un voyage avec un animal et touche Vétérinaire à proximité. Choisis où chercher. Les cabinets ouverts viennent en premier, les horaires inconnus sont signalés. Appelle avant, car les horaires peuvent être dépassés. Un administrateur choisit une fois le service de cartes dans les réglages, sous Intégrations.	Open Huisdieren of een reis met een huisdier en tik op Dierenarts in de buurt. Kies waar er gezocht wordt. Geopende praktijken staan bovenaan, onbekende tijden zijn zo aangegeven. Bel eerst, want openingstijden kunnen verouderd zijn. Een beheerder kiest de kaartdienst één keer in de instellingen onder Integraties.
+Active Contracts	Contrats actifs	Actieve contracten
+All planned contributions have been received.	Toutes les contributions prévues ont été reçues.	Alle geplande bijdragen zijn ontvangen.
+An existing booking can only be used once.	Une écriture existante ne peut être utilisée qu’une fois.	Een bestaande boeking kan slechts één keer worden gebruikt.
+Backups and recovery	Sauvegardes et récupération	Back-ups en herstel
+Bills Due	Factures à échéance	Te betalen rekeningen
+Calculated account balance	Solde calculé du compte	Berekend rekeningsaldo
+Check Bookings	Vérifier les écritures	Boekingen controleren
+Check in settings	Vérifier dans les paramètres	Controleren in instellingen
+Contract end	Fin du contrat	Einde contract
+Contract start	Début du contrat	Start contract
+Contracts & Subscriptions	Contrats et abonnements	Contracten en abonnementen
+Contributions	Contributions	Bijdragen
+Contributions recorded.	Contributions enregistrées.	Bijdragen vastgelegd.
+Dates from the cost plan, regardless of booking status.	Dates du plan des dépenses, indépendamment de l’état des écritures.	Datums uit het kostenplan, ongeacht de boekingsstatus.
+End Confirmed	Fin confirmée	Einde bevestigd
+End of trial	Fin de l’essai	Einde proefperiode
+Ended Contracts	Contrats terminés	Beëindigde contracten
+Have these contributions actually arrived?	Ces contributions ont-elles réellement été reçues ?	Zijn deze bijdragen daadwerkelijk ontvangen?
+Household data is stored in Home Assistant. Optional services can send data. This overview shows saved settings; it does not block network connections.	Les données du foyer sont stockées dans Home Assistant. Les services facultatifs peuvent transmettre des données. Cet aperçu affiche les paramètres enregistrés ; il ne bloque pas les connexions réseau.	Huishoudgegevens worden opgeslagen in Home Assistant. Optionele diensten kunnen gegevens versturen. Dit overzicht toont opgeslagen instellingen en blokkeert geen netwerkverbindingen.
+New Booking	Nouvelle écriture	Nieuwe boeking
+No bills with a fixed date this month.	Aucune facture à date fixe ce mois-ci.	Geen rekeningen met een vaste datum deze maand.
+No contributions have been planned for this month.	Aucune contribution n'est prévue ce mois-ci.	Voor deze maand zijn geen bijdragen gepland.
+Notice Sent	Résiliation envoyée	Opzegging verstuurd
+Notice sent on	Résiliation envoyée le	Opzegging verstuurd op
+Open Cost Plan	Ouvrir le plan des dépenses	Kostenplan openen
+Other Integrations	Autres intégrations	Andere integraties
+Outstanding	Restant	Openstaand
+Outstanding contributions	Contributions restantes	Openstaande bijdragen
+Pay In Now	Verser maintenant	Nu storten
+Privacy & Security	Confidentialité et sécurité	Privacy en beveiliging
+Protect settings	Protéger les paramètres	Instellingen beveiligen
+Record as Received	Enregistrer la réception	Als ontvangen boeken
+Recorded balance from	Solde enregistré le	Vastgelegd saldo van
+Remaining planned expenses	Dépenses prévues restantes	Resterende geplande uitgaven
+Review Contributions	Vérifier les contributions	Bijdragen controleren
+Review connected services and data sources.	Vérifiez les services connectés et les sources de données.	Controleer gekoppelde diensten en gegevensbronnen.
+Review event visibility	Vérifier la visibilité des événements	Zichtbaarheid van afspraken controleren
+Review provider and consent	Vérifier le fournisseur et le consentement	Aanbieder en toestemming controleren
+Review the scope and consequences before deleting.	Vérifiez les données concernées et les conséquences avant de supprimer.	Controleer de omvang en gevolgen voordat je verwijdert.
+Roles and access rights	Rôles et droits d’accès	Rollen en toegangsrechten
+Savings and pots	Épargne et enveloppes	Spaargeld en potjes
+Select at least one contribution received.	Sélectionnez au moins une contribution reçue.	Selecteer minstens één ontvangen bijdrage.
+Select only contributions that have already reached the account. No money is transferred.	Sélectionnez uniquement les contributions déjà reçues sur le compte. Aucun virement n’est effectué.	Selecteer alleen bijdragen die al op de rekening staan. Er wordt geen geld overgemaakt.
+Subscription	Abonnement	Abonnement
+The account balance and assignments still need to be checked.	Le solde du compte et les affectations doivent encore être vérifiés.	Het rekeningsaldo en de toewijzingen moeten nog worden gecontroleerd.
+Trial ends	Fin de l’essai	Proefperiode eindigt
+Upcoming Dates	Prochaines échéances	Komende datums
+Use an existing booking	Utiliser une écriture existante	Een bestaande boeking gebruiken
+per month on average	par mois en moyenne	gemiddeld per maand
+per year (annualized)	par an (annualisé)	per jaar (op jaarbasis)
+A matching contribution is already in the finance book. Select the existing booking or check it in Bank Check.	Une contribution correspondante figure déjà dans le livre de comptes. Sélectionnez l’écriture existante ou vérifiez-la dans le rapprochement bancaire.	Een passende bijdrage staat al in het financieel boek. Selecteer de bestaande boeking of controleer deze bij de bankafstemming.
+Review access, external services and backups	Vérifier les accès, services externes et sauvegardes	Toegang, externe diensten en back-ups controleren
+Starts:	Début :	Begint:
+Ends:	Fin :	Eindigt:
++ Cost	+ Coût	+ Kosten
+Monthly Balance	Solde mensuel	Maandsaldo
+Booked monthly balance	Solde mensuel comptabilisé	Geboekt maandsaldo
+Income minus expenses in the selected month.	Recettes moins dépenses du mois sélectionné.	Inkomsten min uitgaven in de geselecteerde maand.
+Contract Details	Détails du contrat	Contractgegevens
+Enter the confirmed contract end date.	Saisissez la date de fin de contrat confirmée.	Voer de bevestigde einddatum van het contract in.
+Enter the notice date.	Saisissez la date de résiliation.	Voer de opzeggingsdatum in.
+Edit Pot	Modifier l’enveloppe	Potje bewerken
+Pots with the same category are added together.	Les enveloppes de la même catégorie sont additionnées.	Potjes met dezelfde categorie worden opgeteld.
+Savings by Category	Épargne par catégorie	Spaargeld per categorie
+Pot category changed	Catégorie de l’enveloppe modifiée	Categorie van potje gewijzigd
+Dates from the cost plan. Only explicitly assigned bookings count here.	Dates du plan de dépenses. Seules les écritures explicitement affectées sont prises en compte ici.	Datums uit het kostenplan. Alleen expliciet toegewezen boekingen tellen hier mee.
+Assigned	Affecté	Toegewezen
+Select All	Tout sélectionner	Alles selecteren
+Account difference	Écart de solde	Saldoverschil
+Bills paid	Factures payées	Betaalde rekeningen
+By period	Par période	Per periode
+By date	Par date	Op datum
+Find a pot or category	Rechercher une enveloppe ou catégorie	Potje of categorie zoeken
+No matching pot.	Aucune enveloppe trouvée.	Geen potje gevonden.
+Current balance	Solde actuel	Huidig saldo
+Advance payments count towards the selected month.	Les avances comptent pour le mois sélectionné.	Vooruitbetalingen tellen mee voor de gekozen maand.
+Find a contract or provider	Rechercher un contrat ou un fournisseur	Contract of aanbieder zoeken
+Show account balance	Afficher le solde du compte	Rekeningsaldo tonen
+Show monthly balance	Afficher le solde mensuel	Maandsaldo tonen
+Account balance incl. reserves	Solde avec réserves	Saldo inclusief reserves
+Last bank check	Dernier rapprochement	Laatste controle
+Monthly balance incl. planned entries	Solde mensuel avec prévisions	Maandsaldo inclusief planning
+Contributions due	Contributions dues	Verschuldigde bijdragen
+Cost plan from	Plan à partir de	Kostenplan vanaf
+Contributions for	Contributions pour	Bijdragen voor
+Booking date	Date de comptabilisation	Boekingsdatum
+Departures today	Départs du jour	Vertrek vandaag
+Multiple	Plusieurs	Meerdere
+Add Items, One per Line	Ajouter des articles, un par ligne	Artikelen toevoegen, één per regel
+One name is too long. 120 characters at most.	Un nom est trop long. 120 caractères au maximum.	Een naam is te lang. Maximaal 120 tekens.
+Please enter 1 to 100 items.	Saisis entre 1 et 100 articles.	Vul 1 tot 100 artikelen in.
+Everything is on the list already.	Tout est déjà sur la liste.	Alles staat al op de lijst.
+1 item added.	1 article ajouté.	1 artikel toegevoegd.
+items added.	articles ajoutés.	artikelen toegevoegd.
+Comes back every day	Revient chaque jour	Komt elke dag terug
+Comes back every week	Revient chaque semaine	Komt elke week terug
+Comes back every	Revient tous les	Komt terug om de
+Always in the house	Toujours à la maison	Altijd in huis
+View Picture	Voir l’image	Afbeelding bekijken
+Reset Filter	Réinitialiser le filtre	Filter wissen
+Type to filter …	Saisir pour filtrer …	Typ om te filteren …
+Filter the list	Filtrer la liste	Lijst filteren
+No item matches this filter.	Aucun article ne correspond à ce filtre.	Geen artikel past bij dit filter.
+items	articles	artikelen
+Coming Back Later	De retour plus tard	Komt later terug
+Put on the List Now	Mettre sur la liste maintenant	Nu op de lijst zetten
+Classic View	Vue classique	Klassieke weergave
+No products yet. Add the first one above.	Aucun produit pour l’instant. Ajoute le premier ci-dessus.	Nog geen producten. Voeg hierboven het eerste toe.
+No favourites yet. Switch on Favourite in the “Edit” window.	Aucun favori pour l’instant. Active Favori dans la fenêtre « Modifier ».	Nog geen favorieten. Zet in het venster ‘Bewerken’ Favoriet aan.
+No product found.	Aucun produit trouvé.	Geen product gevonden.
+★ Favourites	★ Favoris	★ Favorieten
++ Product	+ Produit	+ Product
+Delete Product?	Supprimer le produit ?	Product verwijderen?
+Keep	Garder	Behouden
+Deleted:	Supprimé :	Verwijderd:
++ Add to List	+ Sur la liste	+ Op de lijst
+Already on the list:	Déjà sur la liste :	Staat al op de lijst:
+The barcode has 8 to 14 digits.	Le code-barres comporte 8 à 14 chiffres.	De barcode heeft 8 tot 14 cijfers.
+Please enter an interval of 1 to 365 days.	Saisis un intervalle de 1 à 365 jours.	Vul een interval van 1 tot 365 dagen in.
+Found:	Trouvé :	Gevonden:
+Not found. Enter the name yourself.	Introuvable. Saisis le nom toi-même.	Niet gevonden. Vul de naam zelf in.
+This number is not among your products.	Ce numéro ne figure pas parmi vos produits.	Dit nummer staat niet bij jullie producten.
+Edit Product	Modifier le produit	Product bewerken
+New Product	Nouveau produit	Nieuw product
+New picture	Nouvelle image	Nieuwe afbeelding
+Picture of the item	Image de l’article	Afbeelding van het artikel
+Item Name	Nom de l’article	Naam van het artikel
+Do Not Send	Ne pas envoyer	Niet versturen
+Send Number	Envoyer le numéro	Nummer versturen
+The number only leaves your home after you say yes. Product data from Open Food Facts (ODbL); please verify.	Le numéro ne quitte la maison qu’après ton accord. Données produit d’Open Food Facts (ODbL), à vérifier.	Het nummer gaat pas naar buiten nadat je ja zegt. Productgegevens van Open Food Facts (ODbL), graag controleren.
+e.g. the one with the blue lid	p. ex. celui au couvercle bleu	bijv. die met het blauwe deksel
+Free text	Texte libre	Vrije tekst
+Price (optional)	Prix (facultatif)	Prijs (optioneel)
+Custom Category	Catégorie personnalisée	Eigen categorie
++ Create Category …	+ Créer une catégorie …	+ Categorie maken …
+Category name	Nom de la catégorie	Naam van de categorie
++ Create Store …	+ Créer un magasin …	+ Winkel maken …
+How Often Do You Need It?	À quelle fréquence en avez-vous besoin ?	Hoe vaak hebben jullie het nodig?
+One-time	Une fois	Eenmalig
+Recurring	Régulier	Regelmatig
+As soon as you remove completed items, it is open on the list again.	Dès que vous retirez les articles achetés, il est de nouveau à acheter sur la liste.	Zodra jullie afgevinkte artikelen verwijderen, staat het weer open op de lijst.
+Comes back to the list by itself after you bought it.	Revient tout seul sur la liste après l’achat.	Komt na de aankoop vanzelf terug op de lijst.
+After you bought it, it leaves with the completed items.	Après l’achat, il part avec les articles achetés.	Na de aankoop verdwijnt het met de afgevinkte artikelen.
+Every Week	Chaque semaine	Elke week
+Every 2 Weeks	Toutes les 2 semaines	Om de 2 weken
+Every Month	Chaque mois	Elke maand
+Save and Cancel return to “Products & Favourites”.	Enregistrer et Annuler ramènent à « Produits et favoris ».	Opslaan en Annuleren brengen je terug naar ‘Producten en favorieten’.
+Save or discard your entry first.	Enregistre ou annule d’abord ta saisie.	Sla je invoer eerst op of verwerp die.
+Compact View	Vue compacte	Compacte weergave
+Compact Shopping List	Liste de courses compacte	Compacte boodschappenlijst
+Small rows, filters and windows instead of long sections. Applies to this device only, right away.	Petites lignes, filtres et fenêtres au lieu de longues sections. Vaut tout de suite, seulement pour cet appareil.	Kleine regels, filters en vensters in plaats van lange secties. Geldt direct en alleen op dit apparaat.

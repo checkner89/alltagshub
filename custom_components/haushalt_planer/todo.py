@@ -7,7 +7,7 @@ from datetime import date
 from .bridge_entity import BridgeEntity
 from .ha_bridge import shopping_todo_items, move_todo_item, split_summary, task_todo_items
 from .household_actions import create_task
-from .shopping import change_shopping
+from .shopping import change_shopping,put_away
 from .planner import toggle_done,complete_checked
 from .pet_entities import follow
 from .trip_entities import PackTodo,used
@@ -52,7 +52,11 @@ class ShoppingTodo(BridgeEntity,TodoListEntity):
 
     async def async_delete_todo_items(self,uids):
         def mutate(data,today):
-            for uid in uids: change_shopping(data,{'action':'shopping_delete','id':uid})
+            for uid in uids:
+                row=next((x for x in data.get('shopping',[]) if x.get('id')==uid),None)
+                # "Remove completed" of Home Assistant works like the one in the app: what repeats comes back.
+                if row and row.get('done') and row.get('repeat'): put_away(data,row,today)
+                else: change_shopping(data,{'action':'shopping_delete','id':uid})
         await self.apply(mutate,'todo')
 
 

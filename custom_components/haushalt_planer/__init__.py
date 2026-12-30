@@ -22,7 +22,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.core import Context,SupportsResponse,callback
 from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
-from . import calendar_privacy as privacy
+from . import calendar_privacy as privacy, store_guard
 from .calendar_read import clean_calendar_ids,clean_days,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
 from . import calendar_planning as cp
 from .bridge_entity import DATA_SIGNAL,shared_identity
@@ -34,6 +34,7 @@ from .collection import clean_collection,collection_tasks,collection_plan,collec
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping,offline_conflict
+from .shopping_card import change_card
 from .dashboard_cards import card_data
 from . import family_circles, work_planning, household_tools, household_ledger
 from . import household_sources as sources
@@ -81,7 +82,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import task_swaps,reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages,kitty,living,moves,trips,places,drive,vitals_service,outbox,store_pictures,trip_invoice,message_media
+from . import task_swaps,reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages,kitty,living,moves,trips,places,drive,vitals_service,outbox,store_pictures,item_pictures,trip_invoice,message_media
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
@@ -250,7 +251,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.93.0-beta.2')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.93.0-beta.7')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_vet); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -512,32 +513,35 @@ async def async_setup(hass,config):
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
     return True
 async def async_setup_entry(hass,entry):
-    store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
+    store=Store(hass,1,DOMAIN,private=True)
+    raw=await store.async_load()
+    data=store_guard.checked(raw,initial,store_guard.household,"household")
+    private_store=Store(hass,1,DOMAIN+'_private',private=True)
+    private_data=store_guard.checked(await private_store.async_load(),dict,store_guard.private,"private")
+    bank_store=Store(hass,1,DOMAIN+'_bank',private=True)
+    bank_data=store_guard.checked(await bank_store.async_load(),eb.initial,eb.valid_store,"bank")
+    calendar_privacy_store=Store(hass,1,DOMAIN+'_calendar_privacy',private=True)
+    calendar_rules=store_guard.checked(await calendar_privacy_store.async_load(),privacy.initial,store_guard.calendars,"calendar privacy")
     if 'settings' not in data:
         data['settings']={**preferences(data),'password_hash':entry.data.get('password_hash','')}
+        if raw is None: data['settings']['facts_enabled']=False
         await store.async_save(data)
     if 'password_hash' in entry.data:
         hass.config_entries.async_update_entry(entry,data={k:v for k,v in entry.data.items() if k!='password_hash'})
     media=await hass.async_add_executor_job(Media,hass.config.path('alltagshub_media'))
     if await hass.async_add_executor_job(media.migrate,data.get('recipes',[])):
         await store.async_save(data)
-    private_store=Store(hass,1,DOMAIN+'_private')
-    private_data=await private_store.async_load() or {}
-    policy_store=Store(hass,1,DOMAIN+'_access')
+    policy_store=Store(hass,1,DOMAIN+'_access',private=True)
     access_data=await policy_store.async_load()
     if access_data is None: access_data=policy.initial_policy()
     if not isinstance(access_data,dict) or access_data.get('schema')!=1 or not isinstance(access_data.get('profiles'),dict) or not isinstance(access_data.get('devices'),dict) or type(access_data.get('revision')) is not int:
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
-    bank_store=Store(hass,1,DOMAIN+'_bank')
-    bank_data=await bank_store.async_load()
-    if not eb.valid_store(bank_data): bank_data=eb.initial()
     mealie_store=Store(hass,1,DOMAIN+'_mealie_sync',private=True)
     spritmonitor_store=Store(hass,1,DOMAIN+'_spritmonitor',private=True)
     vet_store=Store(hass,1,DOMAIN+'_vet_search',private=True); vet_config=vet_search.stored(await vet_store.async_load())
     spritmonitor_config=await spritmonitor_store.async_load() or {}
     mealie_config=await mealie_store.async_load() or {}
     sources_store=Store(hass,1,DOMAIN+'_connections',private=True); sources_config=await sources_store.async_load()
-    calendar_privacy_store=Store(hass,1,DOMAIN+'_calendar_privacy',private=True); calendar_rules=await calendar_privacy_store.async_load()
     care_store=Store(hass,1,DOMAIN+'_care',private=True); care_data=await care_store.async_load()
     if care_data is None: care_data=care.initial()
     # Never replace an unreadable file with an empty one: it may hold someone's medicines.
@@ -569,7 +573,7 @@ async def async_setup_entry(hass,entry):
         _LOGGER.warning('Alltagshub personal layout history invalid; existing history preserved')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules if isinstance(calendar_rules,dict) and isinstance(calendar_rules.get('rules'),list) else privacy.initial(),'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'vet_store':vet_store,'vet_search':vet_config,'vet_asking':set(),'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules,'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'vet_store':vet_store,'vet_search':vet_config,'vet_asking':set(),'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     rt['wall_background_lock']=asyncio.Lock(); rt['care']=care_data; rt['care_store']=care_store; await vitals_service.async_open(hass,rt)
     rt['cycle']=cycle_data; rt['cycle_store']=cycle_store; rt['cycle_lock']=cycle.Lock(); rt['todos']=todo_data; rt['todos_store']=todo_store
     rt['links']=links_data; rt['links_store']=links_store; rt['messages']=messages_data; rt['messages_store']=messages_store
@@ -1168,8 +1172,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.93.0-beta.2',require_admin=False)
-    start_url=URL+'/start.js?v=0.93.0-beta.2'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.93.0-beta.7',require_admin=False)
+    start_url=URL+'/start.js?v=0.93.0-beta.7'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1435,7 +1439,7 @@ async def ws_change(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     payload=msg['payload']; action=payload.get('action')
-    shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
+    shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_card','shopping_wake','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard','pantry_thaw_reminder','pantry_inventory')
     recipe_actions=('recipe_add','recipe_edit','recipe_rate','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_prep_reminder','meal_confirm_leftovers','meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add','meal_breakfast')
@@ -1647,7 +1651,8 @@ async def ws_change(hass,connection,msg):
                 change_pantry(data,payload,preferences(data)['shopping_enabled'],today)
             elif action in shopping_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Einkaufsliste ist deaktiviert.')
-                change_shopping(data,payload,today)
+                if action=='shopping_card': await hass.async_add_executor_job(change_card,data,payload,today)
+                else: change_shopping(data,payload,today)
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None and payload.get('done') is True: row=await hass.async_add_executor_job(take_early,data,today,payload.get('id'))
@@ -2743,6 +2748,9 @@ async def ws_home(hass,connection,msg):
             elif action=='store_pictures':
                 if not preferences(data)['shopping_enabled']: raise PermissionError()
                 result={'items':store_pictures.read(data,p.get('names'))}
+            elif action=='item_pictures':
+                if not preferences(data)['shopping_enabled']: raise PermissionError()
+                result={'items':item_pictures.read(data,p.get('names'))}
             elif action=='year_review':
                 child=profile['role'] in policy.RESTRICTED
                 mine=linked_person(hass,data,connection.user)
@@ -3021,7 +3029,7 @@ async def ws_private(hass,connection,msg):
                     changed=True
                 else:
                     if module=='finance' and p.get('area')=='budget_review' and (not preferences(current)['challenges_enabled'] or not preferences(current)['progress_badges'] or preferences(current)['progress_mode']=='minimal'):raise PermissionError()
-                    if module=='finance' and p.get('area')=='import':
+                    if module=='finance' and p.get('area') in ('import','account'):
                         changed=await hass.async_add_executor_job(private_hub.mutate,store,module,p,user.id,active,now)
                     else:
                         changed=private_hub.mutate(store,module,p,user.id,active,now)
@@ -3398,7 +3406,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.93.0-beta.2')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.93.0-beta.7')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3419,7 +3427,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.93.0-beta.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.93.0-beta.7','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3466,7 +3474,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,language,'Alltagshub/0.93.0-beta.2 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,language,'Alltagshub/0.93.0-beta.7 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()

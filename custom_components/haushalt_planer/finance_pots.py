@@ -137,8 +137,8 @@ class Book:
     """One pass over the bookings: what every pot got and gave, what has been paid for which month, what belongs nowhere yet."""
     def __init__(self,book):
         self.book=book; account=self.account=book["account"]; start=account["start"]; self.plan=Plan(account)
-        self.moves={pot:[] for pot in (*account["pots"],BUFFER)}; self.paid={}; self.settled={}; self.prepaid={}
-        self.free=[]; self.broken=[]; self.after=0; self.last=self.latest(); self.since=0
+        self.moves={pot:[] for pot in (*account["pots"],BUFFER)}; self.paid={}; self.settled={}; self.settled_by_cost={}; self.prepaid={}
+        self.held={}; self.free=[]; self.broken=[]; self.after=0; self.last=self.latest(); self.since=0
         for entry in book["entries"].values():
             if entry["status"]!="booked": continue
             link=account["links"].get(entry["id"]); inside=included(entry,start)
@@ -154,6 +154,11 @@ class Book:
                     if inside: self.prepaid[part["pot"]]=self.prepaid.get(part["pot"],0)+(cents if number(part["month"])>=self.plan.first else 0)
                 elif part["kind"]=="payment":
                     key=(part["pot"],part["month"]); self.settled[key]=self.settled.get(key,0)+part["amount"]
+                    if part["cost"]:
+                        key=(part["cost"],part["pot"],part["month"])
+                        self.settled_by_cost[key]=self.settled_by_cost.get(key,0)+part["amount"]
+                if inside and part["month"] and number(part["month"])>=self.plan.first:
+                    self.held.setdefault(part["pot"],[]).append({**part,"entry":entry["id"],"date":entry["date"],"amount":cents,"note":entry["note"] or entry["category"]})
                 if not inside: self.moves[part["pot"]].append({"date":entry["date"],"amount":cents,"entry":entry["id"],"note":entry["note"] or entry["category"],**{k:part[k] for k in ("kind","person","month","cost") if part[k]}})
             if rest and not inside: self.free.append((entry,sign*rest))
         for move in account["moves"].values():
@@ -219,9 +224,23 @@ class Book:
         before=rows.get(months[0]-1); opening=self.opening(pot)
         def carry(kind,row,fallback): return row[kind]["balance"] if row and row[kind] else fallback
         fresh=opening if not before and wanted else None; plan=None if fresh is None else opening-self.prepaid.get(pot,0)
+        # A separate statement by contribution month. Reconstruct the carry before
+        # included payments, then show each allocation once, keeping the bank ledger intact.
+        held=self.held.get(pot,[])
+        running=opening-sum(x["amount"] for x in held)
+        grouped={}
+        for move in [*held,*self.moves[pot]]:
+            when=number(move.get("month") or move["date"][:7])
+            if when<months[0]: running+=move["amount"]
+            elif when<=months[-1]: grouped.setdefault(max(when,first),[]).append(move)
+        carry_in=running
+        for index in wanted:
+            movements=grouped.get(index,[])
+            running+=sum(x["amount"] for x in movements)
+            rows[index]["allocated"]=self.line(movements,running) if index<=now or movements else None
         end=rows.get(months[-1]); return {"months":[rows[m] for m in wanted],"since":self.account["start"]["date"] if not before and wanted else "",
-            "before":{"target":carry("target",before,plan),"actual":carry("actual",before,fresh),"forecast":carry("forecast",before,fresh)},
-            "after":{"target":carry("target",end,None),"actual":carry("actual",end,None),"forecast":carry("forecast",end,None)}}
+            "before":{"allocated":carry_in,"target":carry("target",before,plan),"actual":carry("actual",before,fresh),"forecast":carry("forecast",before,fresh)},
+            "after":{"allocated":running if months[-1]<=now else None,"target":carry("target",end,None),"actual":carry("actual",end,None),"forecast":carry("forecast",end,None)}}
 
     def next_due(self,pot,today):
         """The next bill of a pot and whether the money will be there by then."""
@@ -324,13 +343,80 @@ def overview(account,state,today,year):
     now=number(today[:7])
     return {"year":year,"costs":costs,"totals":totals,"people":[{"id":p,**row,"total":sum(row["months"]),"paid_total":sum(row["paid"]),"now":row["months"][now%12] if now//12==year else 0} for p,row in people.items()]}
 
+def reserve_groups(account,pots):
+    """Group each actual pot balance exactly once, including a nonempty archived pot."""
+    hints={}
+    for cost in account["costs"].values():
+        if not cost.get("category"): continue
+        category=cost["category"]
+        for version in cost["versions"]:
+            for pot in version["pots"]:
+                hints.setdefault(pot,{})[category.casefold()]=category
+    groups={}
+    for pot in pots:
+        if pot["archived"] and not pot["balance"]: continue
+        options=hints.get(pot["id"],{})
+        category=pot.get("category") or (next(iter(options.values())) if len(options)==1 else "")
+        group=groups.setdefault(category.casefold(),{"category":category,"balance":0,"pots":[]})
+        group["balance"]+=pot["balance"]
+        group["pots"].append({"id":pot["id"],"name":pot["name"],"balance":pot["balance"]})
+    return sorted(groups.values(),key=lambda g:(not bool(g["category"]),g["category"].casefold()))
+
+def summary(book,month):
+    state=Book(book)
+    first=state.account["start"]["plan_from"]
+    last=name_of((number(state.account["start"]["date"][:7])//12+AHEAD//12)*12+11)
+    target=min(last,max(month,first))
+    selected=month_overview(state,month+"-01")
+    start=number(target)
+    next_month=next((name_of(i) for i in (start,start+1) if name_of(i)<=last and
+                     any(state.open_pots(who,i) for who in state.account["people"])),"")
+    return {"bank":state.last["balance"]+state.since,"date":state.last["date"],"target":target,"first":first,
+            "due":selected["due"],"paid":selected["paid"],"expenses":selected["expenses"],"next":next_month}
+
+
+def month_overview(state,today):
+    """The current month's plan, not a balance or a second set of bookings."""
+    index=number(today[:7]); due,paid=state.people_month(index)
+    people=[{"id":person,"due":due.get(person,0),"paid":paid.get(person,0),
+             "open":sum(state.open_pots(person,index).values())}
+            for person in state.account["people"] if due.get(person) or paid.get(person)]
+    spending=state.plan.spending(index)
+    # Settled money is counted exactly once per pot and target month.
+    open_by_pot={}
+    for _,pot,_,amount in spending:
+        open_by_pot[pot]=open_by_pot.get(pot,0)+amount
+    remaining=sum(max(0,n-state.settled.get((pot,today[:7]),0)) for pot,n in open_by_pot.items())
+    # A payment attributed to a different cost in the same pot is not evidence
+    # that this bill was paid. Allocate explicitly assigned receipts earliest-first.
+    # Unassigned payments still affect the pot forecast, but not individual bill rows.
+    dates={}; assigned=dict(state.settled_by_cost)
+    for cost,pot,when,n in sorted(spending,key=lambda r:(r[2] or "9999",r[0],r[1])):
+        if not when: continue
+        key=(cost,pot,today[:7])
+        matched=min(n,assigned.get(key,0)); assigned[key]=assigned.get(key,0)-matched
+        row=dates.setdefault((cost,when),{"id":cost,"date":when,"amount":0,"assigned":0})
+        row["amount"]+=n; row["assigned"]+=matched
+    upcoming=[{**row,"remaining":row["amount"]-row["assigned"]} for row in dates.values()]
+    net=sum(signed(e) for e in state.book["entries"].values()
+            if e["status"]=="booked" and e["date"][:7]==today[:7] and not state.account["links"].get(e["id"],{}).get("outside"))
+    expenses=sum(n for (_,month),n in state.settled.items() if month==today[:7])
+    return {"month":today[:7],"expenses":expenses,"booked_net":net,"people":people,"due":sum(x["due"] for x in people),
+            "paid":sum(x["paid"] for x in people),"open":sum(x["open"] for x in people),
+            "planned_out":sum(n for *_,n in spending),"remaining_out":remaining,
+            "upcoming":sorted(upcoming,key=lambda x:(x["date"],x["id"]))}
+
 def view(book,user,payload,now,income=None):
     """Everything the three pages show. No other part of the household ever gets to see any of it."""
     account=book.get("account"); today=now.date().isoformat()
     wanted=day(payload["day"]) if payload.get("day") else ""
     on_day=[{k:e[k] for k in ("id","date","amount","direction","note","category")} for e in book["entries"].values() if e["status"]=="booked" and e["date"]==wanted][:200]
     if not account: return {"ready":False,"today":today,"on_day":on_day,"entries":len(book["entries"])}
-    state=Book(book); start=account["start"]; year=integer(payload.get("year",now.year),number(start["date"][:7])//12,number(start["date"][:7])//12+AHEAD//12)
+    start=account["start"]
+    selected=name_of(number(payload.get("month",today[:7])))
+    selected=max(start["date"][:7],selected)
+    integer(number(selected)//12,number(start["date"][:7])//12,number(start["date"][:7])//12+AHEAD//12)
+    state=Book(book); year=integer(payload.get("year",now.year),number(start["date"][:7])//12,number(start["date"][:7])//12+AHEAD//12)
     pots=[]
     for pot in account["pots"].values():
         due,short=state.next_due(pot["id"],today); pots.append({**pot,"balance":state.balance(pot["id"]),"due":due,"short":short,"used":bool(state.moves[pot["id"]])})
@@ -341,7 +427,7 @@ def view(book,user,payload,now,income=None):
     linked=[{"entry":entry(book["entries"][i]),"parts":link.get("parts",[]),"outside":bool(link.get("outside")),"held":included(book["entries"][i],start)} for i,link in account["links"].items() if i in book["entries"]]
     linked.sort(key=lambda x:(x["entry"]["date"],x["entry"]["id"]),reverse=True)
     result={"ready":True,"today":today,"start":deepcopy(start),"closed_until":account["closed_until"],"me":me,"plan":overview(account,state,today,year),
-            "people":[{**{k:v for k,v in p.items() if k!="user"},"mine":p["user"]==user,"taken":bool(p["user"])} for p in account["people"].values()],"pots":pots,
+            "month_overview":month_overview(state,selected+"-01"),"reserve_groups":reserve_groups(account,pots),"people":[{**{k:v for k,v in p.items() if k!="user"},"mine":p["user"]==user,"taken":bool(p["user"])} for p in account["people"].values()],"pots":pots,
             "check":{**state.check(),"free":[entry(e,r) for e,r in free[:100]],"free_count":len(free),"broken":[entry(book["entries"][i]) for i in state.broken][:100],"statements":deepcopy(sorted(account["statements"],key=lambda s:s["date"],reverse=True))[:60]},"on_day":on_day,
             "linked":linked[:100],"linked_count":len(linked),"planned":[entry(e) for e in sorted(book["entries"].values(),key=lambda e:e["date"]) if e["status"]=="planned"][:200],
             "moves":deepcopy(sorted(account["moves"].values(),key=lambda m:(m["date"],m["id"]),reverse=True))[:100],"buffer":{**deepcopy(account["buffer"]),"rows":sorted(deepcopy(list(account["buffer"]["rows"].values())),key=lambda r:r["date"],reverse=True)[:100]},
@@ -504,9 +590,11 @@ def change_pot(account,p,user,now,silent=False):
     rows=account["pots"]; rid=identifier(p.get("id")); name=text(p.get("name"),80,True); old=rows.get(rid)
     if any(x["id"]!=rid and x["name"].casefold()==name.casefold() and not x["archived"] for x in rows.values()): raise Problem("name")
     if old:
-        if old["name"]==name and "category" not in p: return False
+        category=text(p.get("category",old.get("category","")),80)
+        if old["name"]==name and old.get("category","")==category: return False
         if old["name"]!=name: note_down(account,now,user,"pot",name,old=old["name"],new=name)
-        old["name"]=name; old["category"]=text(p.get("category",old["category"]),80)
+        if old.get("category","")!=category: note_down(account,now,user,"pot_category",name,old=old.get("category",""),new=category)
+        old["name"]=name; old["category"]=category
         return True
     if not fresh(rows,rid,"pots"): return False
     opening=cents(p.get("opening",0),-SUM,SUM,"opening")
@@ -629,6 +717,50 @@ def apply(book,p,user,now):
         if not cost or p.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         if any(x["cost"]==cost["id"] for l in account["links"].values() for x in l["parts"]): raise Problem("cost_has_history")
         reason=reason_for(account,[cost["versions"][0]["from"]],p,today[:7]); note_down(account,now,user,"cost_delete",cost["name"],reason,old=cost["versions"][-1]); del account["costs"][cost["id"]]
+        return True
+    if action=="book_contributions":
+        # The existing revision/copy transaction covers the entire group. This never transfers money.
+        # Only the owner may bulk-confirm other people's contributions; use the existing single form otherwise.
+        if book["owner"]!=user: raise PermissionError("Owner required")
+        if p.get("confirmation")!="RECEIVED": raise ValueError("Confirmation required")
+        rows=p.get("rows")
+        if not isinstance(rows,list) or not 1<=len(rows)<=LIMITS["people"]: raise ValueError("Invalid contribution group")
+        month=name_of(number(p.get("month")))
+        people=set(); used=set()
+        for row in rows:
+            if not isinstance(row,dict): raise ValueError("Invalid contribution")
+            person=row.get("person")
+            if person not in account["people"] or person in people: raise Problem("people")
+            people.add(person)
+            amount=cents(row.get("amount"),1,MONEY)
+            state=Book(book); left=sum(state.open_pots(person,number(month)).values())
+            if not left: raise Problem("already_paid")
+            if amount>left: raise Problem("too_much")
+            if row.get("entry"):
+                rid=identifier(row["entry"])
+                old=book["entries"].get(rid)
+                if rid in used or not old or old["direction"]!="income" or old["status"]!="booked" or old["amount"]!=amount or rid in account["links"]:
+                    raise Problem("booking_gone")
+                if old["date"]>today: raise Problem("future")
+                # Only a genuinely unassigned transaction in the account's free
+                # list can be used by this bulk workflow. Earlier opening-balance
+                # transactions need the explicit single-booking assignment flow.
+                if not any(e["id"]==rid and rest==amount for e,rest in state.free):
+                    raise Problem("booking_gone")
+                used.add(rid)
+                change_link(book,{"person":person,"month":month,"auto":True,"reason":p.get("reason","")},user,now,old)
+            else:
+                rid=identifier(row.get("id")); when=day(row.get("date"))
+                if rid in book["entries"] or rid in used: raise Problem("changed")
+                if when<account["start"]["date"]: raise Problem("before_start")
+                if when>today: raise Problem("future")
+                # A plausible already imported credit must be explicitly assigned, not duplicated.
+                if any(e["direction"]=="income" and e["date"]<=today and rest==amount and abs((date.fromisoformat(e["date"])-date.fromisoformat(when)).days)<=5 for e,rest in state.free):
+                    raise Problem("match_exists")
+                used.add(rid)
+                apply(book,{"action":"book","id":rid,"direction":"income","amount":amount,"date":when,
+                            "category":text(p.get("category") or "Household contribution",80,True),
+                            "person":person,"month":month,"auto":True,"reason":p.get("reason","")},user,now)
         return True
     if action=="book":
         rid=identifier(p.get("id"))

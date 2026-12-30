@@ -1,6 +1,6 @@
 // The devices of "Users & devices": which ones there are, when each was last used, and how an old one goes.
 // Two devices may have the same name. Every button names exactly one of them by its id.
-import {displayDate,displayAgo} from './design-system.js?v=0.93.0-beta.2';
+import {displayDate,displayAgo} from './design-system.js?v=0.93.0-beta.7';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=(p,at)=>{const d=new Date(at);return at&&!isNaN(d)?new Intl.DateTimeFormat('en-CA',{timeZone:p.hass?.config?.time_zone||undefined}).format(d):''};
 function lastUse(p,t,d){

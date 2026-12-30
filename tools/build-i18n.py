@@ -41,6 +41,7 @@ WORDS={
 }
 # Polish needs three count forms (1 / 2-4 / 5+). Used when a number directly precedes the phrase.
 PLURALS={'pl':{
+ 'items added.':['produkt dodany.','produkty dodane.','produktów dodanych.'],
  'open items':['pozycja do kupienia','pozycje do kupienia','pozycji do kupienia'],
  'shopping items':['pozycja zakupów','pozycje zakupów','pozycji zakupów'],
  'checklist items':['punkt listy','punkty listy','punktów listy'],

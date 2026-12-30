@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.93.0-beta.2';
-import {wallSetupShow} from './wall-setup.js?v=0.93.0-beta.2';
+import {describeModules} from './areas.js?v=0.93.0-beta.7';
+import {wallSetupShow} from './wall-setup.js?v=0.93.0-beta.7';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -18,6 +18,7 @@ const GROUPS=[
  ['wall','general','Wanddisplay','Wall Display','Anzeige für das Tablet im Flur oder in der Küche','Display for the tablet in the hallway or kitchen'],
  ['backup','general','Datensicherung','Backup & Restore','Daten herunterladen und wiederherstellen','Download and restore your data'],
  ['import','general','Daten übernehmen','Import Data','Umzug, Einkaufslisten und Rezepte aus anderen Apps','Moving, shopping lists and recipes from other apps'],
+ ['privacy','general','Datenschutz & Sicherheit','Privacy & Security','Datenzugriff, externe Dienste und Sicherungen prüfen','Review access, external services and backups'],
  ['security','general','Passwort & Sicherheit','Password & Security','Einstellungen mit einem Passwort schützen','Protect the settings with a password'],
  ['help','general','Einrichtung & Demo','Setup & Demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
  ['support','general','Kontakt & Unterstützung','Contact & Support','Fragen stellen, Fehler melden, freiwillig unterstützen','Ask a question, report a bug, support it if you like'],
@@ -39,6 +40,7 @@ const ENTRIES=[
  ['@meals','','Frühstück fest einplanen','Always Plan Breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
  ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle Units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
+ ['shopping','.shopping-view-choice','Kompakte Einkaufsliste','Compact Shopping List','ansicht klein zeilen filter mehrere artikel bilder einkaufen view small rows items pictures',"shopping_enabled"],
  ['shopping','','Supermarkt hinzufügen','Add a Supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
  ['shopping','.store-pictures','Bilder für eure Supermärkte','Pictures for Your Supermarkets','logo laden markt geschäft bild foto eigenes schild store shop image',"shopping_enabled"],
  ['progress','[data-progress-mode]','Modus der Erfolgswelt','Progress Mode','spiel gamification motivation family game','challenges_enabled'],
@@ -163,6 +165,34 @@ function search(p,t,anchor){
  });
  box.append(label,list,empty);anchor.after(box);filter();
 }
+/** A single route to existing controls, with only statuses known from the saved preferences.
+ * Other Home Assistant integrations and providers remain independent; this is not a network kill switch. */
+function privacyCenter(p,t){
+ const root=p.shadowRoot,anchor=root.querySelector('[data-settings-group="security"]');
+ if(!anchor||root.querySelector('[data-settings-group="privacy"]'))return;
+ const doc=p.ownerDocument,el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
+ const group=el('details',null,'settings-group');group.dataset.settingsGroup='privacy';group.open=(p.settingOpen||[]).includes('privacy');
+ const head=el('summary'),title=el('span',t('Datenschutz & Sicherheit','Privacy & Security')),body=el('div',null,'settings-content');
+ head.append(title);group.append(head,body);
+ body.append(el('p',t('Haushaltsdaten liegen in Home Assistant. Optionale Dienste können Daten übertragen. Diese Übersicht zeigt gespeicherte Einstellungen, sie sperrt keine Netzwerkverbindungen.','Household data is stored in Home Assistant. Optional services can send data. This overview shows saved settings; it does not block network connections.'),'muted'));
+ const prefs=p.data?.preferences||{};
+ const item=(name,desc,page,key,field='')=>{
+  const line=el('div',null,'care-row'),copy=el('div',null,'care-copy'),btn=el('button',t('Öffnen','Open'),'secondary');
+  copy.append(el('strong',name),el('small',desc));btn.type='button';btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)open(p,page,key,field)});line.append(copy,btn);body.append(line);
+ };
+ const status=key=>prefs[key]===true?t('Aktiviert','Enabled'):prefs[key]===false?t('Ausgeschaltet','Disabled'):t('In Einstellungen prüfen','Check in settings');
+ item(t('Produktdaten beim Scannen','Product Data When Scanning'),status('facts_enabled'),'general','sources','[data-pref="facts_enabled"]');
+ item(t('Rückrufe und Lebensmittelwarnungen','Recalls and Food Warnings'),status('recalls_enabled'),'general','sources','[data-pref="recalls_enabled"]');
+ item(t('Kassenbon mit KI lesen','Read Receipts with AI'),status('receipt_ai'),'general','sources','[data-pref="receipt_ai"]');
+ item(t('KI-Assistent','AI Assistant'),t('Anbieter und Freigabe prüfen','Review provider and consent'),'ai','ai');
+ item(t('Weitere Integrationen','Other Integrations'),t('Prüfe verbundene Dienste und Datenquellen.','Review connected services and data sources.'),'ai','integration');
+ item(t('Benutzer & Geräte','Users & Devices'),t('Rollen und Zugriffsrechte','Roles and access rights'),'general','access');
+ item(t('Kalender aus Home Assistant','Home Assistant Calendars'),t('Sichtbarkeit von Terminen prüfen','Review event visibility'),'ai','calendar-link','[data-calendar-privacy]');
+ item(t('Datensicherung','Backup & Restore'),t('Sicherungen und Wiederherstellung','Backups and recovery'),'general','backup');
+ item(t('Passwort & Sicherheit','Password & Security'),t('Einstellungen schützen','Protect settings'),'general','security');
+ item(t('Daten löschen','Delete Data'),t('Vor dem Löschen Umfang und Folgen prüfen.','Review the scope and consequences before deleting.'),'general','danger');
+ anchor.before(group);
+}
 function arrange(p,t){
  const root=p.shadowRoot;
  const doc=p.ownerDocument;
@@ -197,7 +227,7 @@ export function installSettingsGuide(Panel,locale){
   const out=render.apply(this,args);
   if(this.tab!=='settings'||this.wizard||!this.draft||!this.hass?.user?.is_admin)return out;
   const root=this.shadowRoot,nav=root?.querySelector('.r5-settings-nav')||root?.querySelector('.settings-tabs');
-  if(nav){arrange(this,t);if(!root.querySelector('.settings-search'))search(this,t,nav)}
+  if(nav){privacyCenter(this,t);arrange(this,t);if(!root.querySelector('.settings-search'))search(this,t,nav)}
   return out;
  };
 }

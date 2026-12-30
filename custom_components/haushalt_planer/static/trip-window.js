@@ -1,22 +1,22 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {displayDate} from './design-system.js?v=0.93.0-beta.2';
-import {fields,fold,hint} from './page-kit.js?v=0.93.0-beta.2';
-import {label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.93.0-beta.2';
-import {face,speech} from './flat-parts.js?v=0.93.0-beta.2';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
-import {contactFields,stayFields} from './trip-stay.js?v=0.93.0-beta.2';
-import {micInField} from './dictation.js?v=0.93.0-beta.2';
-import {GROUPS,HOME,ITEMS,KINDS,PHASES,TRANSPORT,WEATHER,itemName} from './trips-words.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {displayDate} from './design-system.js?v=0.93.0-beta.7';
+import {fields,fold,hint} from './page-kit.js?v=0.93.0-beta.7';
+import {label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.93.0-beta.7';
+import {face,speech} from './flat-parts.js?v=0.93.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.7';
+import {contactFields,stayFields} from './trip-stay.js?v=0.93.0-beta.7';
+import {micInField} from './dictation.js?v=0.93.0-beta.7';
+import {GROUPS,HOME,ITEMS,KINDS,PHASES,TRANSPORT,WEATHER,itemName} from './trips-words.js?v=0.93.0-beta.7';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
-export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){
+export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null,cls='',closed=null}){
  if(p.activeDialog||p.busy||!p.isConnected)return;
- const dialog=el(p,'dialog',null,'app-dialog trip-window'),form=el(p,'form'),before=p.shadowRoot.activeElement,mark=before?.dataset?.tripOpen,r={dirty:false,error:'',note:'',open:new Set(),map:{}};form.noValidate=true;
+ const dialog=el(p,'dialog',null,'app-dialog trip-window'+(cls?' '+cls:'')),form=el(p,'form'),before=p.shadowRoot.activeElement,mark=before?.dataset?.tripOpen,r={dirty:false,error:'',note:'',open:new Set(),map:{}};form.noValidate=true;
  let done=false,busy=false;
  const finish=()=>{if(done)return;done=true;p.activeDialog=null;try{dialog.close()}catch{}dialog.remove();if(p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}
-  (before?.isConnected?before:mark?p.shadowRoot.querySelector('[data-trip-open="'+mark+'"]'):null)?.focus({preventScroll:true})};
+  (before?.isConnected?before:mark?p.shadowRoot.querySelector('[data-trip-open="'+mark+'"]'):null)?.focus({preventScroll:true});closed?.()};
  // The fields write into the draft of this window, and only this window is drawn again.
  const inside={ownerDocument:p.ownerDocument,shadowRoot:dialog,render:()=>draw(),get hass(){return p.hass},get data(){return p.data},request:(...x)=>p.request(...x),isConnected:true},k=fields(inside,r,draft,'trip-window');
  const w={r,draft,c:{p:inside,t,r:Object.assign(r,{form:draft})},draw:()=>draw(),finish,fail:text=>{r.error=text;r.note='';draw();dialog.querySelector('.error')?.scrollIntoView?.({block:'nearest'})},

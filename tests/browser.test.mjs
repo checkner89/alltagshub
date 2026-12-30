@@ -7,7 +7,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|settings-merge|page-return|recipe-yield|fuel-chart|shopping-stats|money|demo-homes|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|trip-due|access-devices|tick-effects|wall-keyboard|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|account-ui|account-forms|vet-search|vet-settings|account-parts|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|settings-merge|page-return|recipe-yield|fuel-chart|shopping-stats|money|demo-homes|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|trip-due|access-devices|tick-effects|wall-keyboard|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|account-ui|account-forms|vet-search|vet-settings|account-parts|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|shopping-view|shopping-compact|shopping-windows|item-pictures|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -219,8 +219,8 @@ try{
    assert.match(await second.getAttribute('aria-label'),lang==='de'?/Aufgaben/:/Tasks/);
    // Keyboard reordering on the grip.
    const before=await ids();
-   await page.locator('.studio-widget[data-studio-key="calendar"] [data-studio-grip]').focus();await page.keyboard.press('ArrowUp');
-   const after=await ids();assert.equal(after.indexOf('calendar'),before.indexOf('calendar')-1);
+   await page.locator('.studio-widget[data-studio-key="calendar"] [data-studio-grip]').focus();await page.keyboard.press('ArrowDown');
+   const after=await ids();assert.equal(before[0],'calendar','the day comes first');assert.equal(after.indexOf('calendar'),1);
    await page.waitForFunction(()=>/osition \d/.test(window.panel.shadowRoot.querySelector('[data-studio-live]')?.textContent||''));
    // Audit 0.70: navigation must preserve the open layout draft.
    await page.evaluate(()=>window.panel.shadowRoot.querySelector('nav [data-action="shopping"]').click());
@@ -3629,6 +3629,131 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   await page.evaluate(()=>{window.panel=window.host.innerPanel});
  }
 
+ // A week of shopping with several stores, one more list, products and a cart. Everything is invented.
+ const compactHousehold=lang=>{const t=(de,en)=>lang==='de'?de:en,item=(id,name,quantity,category,supermarket,more={})=>({id,name,quantity,category,custom_category:'',note:'',done:false,list_id:'',supermarket,...more});return {
+  shopping:[item('i1',t('Bananen','Bananas'),'6','produce','Kaufland'),item('i2',t('Kaffeebohnen','Coffee beans'),'1 kg','pantry','Kaufland',{repeat:'recurring',repeat_days:21}),item('i3',t('Tomaten','Tomatoes'),'500 g','produce','Lidl'),item('i4',t('Milch','Milk'),'2 l','dairy','Lidl',{repeat:'staple'}),item('i5',t('Eier','Eggs'),'10','dairy','Lidl'),item('i6',t('Glühbirnen','Light bulbs'),t('3 Stk.','3 pcs'),'other','',{note:t('E27, warmweiß','E27, warm white')}),
+   item('i7',t('Sonnencreme','Sun cream'),'1','household','dm',{done:true}),item('i8',t('Aufbewahrungsboxen','Storage boxes'),'1','other','',{done:true,note:t('die mit Deckel','the ones with a lid')}),item('i9',t('Chips','Crisps'),'3','other','',{list_id:'l2'})],
+  shopping_lists:[{id:'l2',name:t('Geburtstagsfeier','Birthday Party'),order:['produce','bakery','dairy','meat','pantry','frozen','drinks','household','pets','other']}],
+  shopping_waiting:[{...item('w1',t('Spülmaschinentabs','Dishwasher tabs'),'1','household','dm',{repeat:'recurring',repeat_days:30}),due:'2026-12-14'}],
+  shopping_products:[{...item('p1',t('Kaffeebohnen','Coffee beans'),'1 kg','pantry','Kaufland'),barcode:'',favorite:true,price_cents:1299,source:''},{...item('p2',t('Milch','Milk'),'1 l','dairy','Lidl'),barcode:'3017620422003',favorite:true,price_cents:119,source:''},{...item('p3',t('Spülmittel','Washing-up liquid'),'500 ml','household','dm'),barcode:'',favorite:false,price_cents:0,source:''}],
+  shopping_stores:[],store_pictures:{},item_pictures:{},shopping_spend:[],shopping_budget:{monthly_cents:40000,spent_cents:18650}
+ }};
+ // The server of these tests: it remembers what the page sends and answers like the real one.
+ const compactPage=async(page,lang,data={})=>{
+  await openHost077(page,lang,{data:{...compactHousehold(lang),...data}});
+  await page.evaluate(()=>{const p=window.panel,ask=p.hass.callWS;window.asked=[];
+   p.data.access.actions.push('shopping_card','shopping_wake','shopping_add_many','shopping_clear','product_add','product_edit','product_delete','product_shop','list_add','store_add');
+   const photo=p.ownerDocument.createElement('canvas');photo.width=photo.height=64;const c=photo.getContext('2d');c.fillStyle='#c96f3b';c.fillRect(0,0,64,64);c.fillStyle='#f3dcc0';c.beginPath();c.arc(32,32,18,0,7);c.fill();window.photo=photo.toDataURL('image/jpeg').split(',')[1];
+   p.hass.callWS=async v=>{const x=v.payload||{};
+    if(v.type.endsWith('/home')&&x.action==='item_pictures')return {items:Object.fromEntries(x.names.map(n=>[n,{tag:p.data.item_pictures[n],image:window.photo}]))};
+    if(v.type.endsWith('/product_lookup')||x.barcode&&x.consent){window.asked.push(v);return {found:true,name:'Example Spread',quantity:'400 g',barcode:x.barcode,source:'Open Food Facts'}}
+    if(v.type.endsWith('/change')&&['shopping_card','shopping_add_many','shopping_wake'].includes(x.action)){
+     window.calls.push(v);const next=structuredClone(p.data);
+     if(x.action==='shopping_add_many')next.shopping.push(...x.items.map((i,n)=>({id:'n'+n,done:false,note:'',custom_category:'',...i})));
+     if(x.action==='shopping_card'){const row=[...next.shopping,...next.shopping_products].find(i=>i.id===x.id);if(row)Object.assign(row,x);if(x.image)next.item_pictures={...next.item_pictures,[x.name.toLowerCase()]:'t1'}}
+     if(x.action==='shopping_wake'){const row=next.shopping_waiting.find(i=>i.id===x.id);next.shopping_waiting=[];next.shopping.push(row)}
+     return next}
+    return ask(v)};
+   p.tab='shopping';p.render()});
+ };
+ const compactOn=async(page,t)=>{await page.locator('main .page-more>summary').click();await page.getByRole('button',{name:t('Kompakte Ansicht','Compact View'),exact:true}).click();await page.locator('main.cs').waitFor()};
+ for(const lang of ['de','en'])for(const [device,width,height] of [['mobile',390,844],['desktop',1400,1000]])await test(lang+' '+device+' 0.93 compact shopping list with filters, several items at once and small windows',async()=>{
+  const page=await browser.newPage({viewport:{width,height}}),t=(de,en)=>lang==='de'?de:en;page.setDefaultTimeout(5000);
+  const capture=async(name,over='')=>{if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:fileURLToPath(new URL(lang+'-'+name+'.png',folder)),animations:'disabled'})}if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/cs-'+lang+'-'+device+'-'+name+over+'.png'})};
+  const sent=()=>page.evaluate(()=>structuredClone(window.calls.at(-1)?.payload||null)),names=()=>page.locator('main .shopping-group-stack .shopping-row:not(.done):visible strong').allInnerTexts().then(x=>x.map(y=>y.trim()));
+  try{
+   await compactPage(page,lang,{item_pictures:{[t('eier','eggs')]:'t0'}});const main=page.locator('main'),coffee=t('Kaffeebohnen','Coffee beans');
+   // The usual page is what everybody has until somebody switches.
+   assert.equal(await main.locator('.cs-filter').count(),0);assert.ok(await main.locator('.shopping-workspace-side').count());
+   await main.locator('.cs-later').waitFor();
+   await compactOn(page,t);await noOverflow(page,'compact shopping');
+   await page.waitForFunction(()=>{const f=n=>{for(const e of n.querySelectorAll('*'))if(e.shadowRoot){if(e.shadowRoot.querySelector('.cs-pic img'))return true;if(f(e.shadowRoot))return true}return false};return f(document)});
+   await capture('compact-shopping-'+device);
+   // Every item is one line, and all tap areas are large enough.
+   const heights=await main.locator('.shopping-group-stack .shopping-row').evaluateAll(x=>x.map(n=>n.getBoundingClientRect().height));assert.ok(heights.every(h=>h>=44&&h<=56),String(heights));
+   assert.deepEqual(await main.locator(':is(.cs-bar,.cs-top,.cs-filter,.pageintro) :is(button,summary,select,.cs-pick):visible').evaluateAll(x=>x.filter(n=>n.getBoundingClientRect().height<43.5&&!n.closest('.cs-pick')).map(n=>n.outerHTML.slice(0,90))),[]);
+   assert.equal(await main.locator('.shopping-category-group .market-head').count(),3);
+   // Filter by text, category and store. The words stay in the field when the page is drawn again.
+   const filter=main.getByPlaceholder(t('Tippen zum Filtern …','Type to filter …'));await filter.fill(t('mil','mil'));assert.deepEqual(await names(),[t('Milch','Milk')]);
+   await page.evaluate(()=>window.panel.renderInPlace());assert.equal(await filter.inputValue(),'mil');assert.equal(await filter.evaluate(n=>n.getRootNode().activeElement===n),true,'the field keeps its focus');
+   await filter.fill('zzz');await main.getByText(t('Kein Artikel passt zu diesem Filter.','No item matches this filter.')).waitFor();await main.getByRole('button',{name:t('Filter zurücksetzen','Reset Filter')}).click();assert.equal((await names()).length,6);
+   await main.locator('.cs-choose>summary').filter({hasText:t('Kategorien','Categories')}).click();await main.locator('.cs-option').filter({hasText:t('Obst','Fruit')}).click();assert.equal((await names()).length,2);await page.keyboard.press('Escape');assert.equal(await main.locator('.cs-pop[open]').count(),0);
+   await main.locator('.cs-choose>summary').filter({hasText:t('Läden','Stores')}).click();await noOverflow(page,'store filter');await main.locator('.cs-option').filter({hasText:'Lidl'}).click();assert.deepEqual(await names(),[t('Tomaten','Tomatoes')]);await page.keyboard.press('Escape');
+   await main.getByRole('button',{name:t('Filter zurücksetzen','Reset Filter')}).click();
+   // Several at once: one item per line, with or without a quantity.
+   await main.getByText(t('Mehrere','Multiple'),{exact:true}).click();const lines=main.locator('[data-cs=lines]');await lines.fill(t('Milch 2 l\n\n3x Joghurt\n- Brot','Milk 2 l\n\n3x Yogurt\n- Bread'));
+   await main.locator('.cs-pick select[data-shopping-field=supermarket]').selectOption('Lidl');assert.match(await main.locator('.cs-pick[data-chosen]').innerText(),/Lidl/);await capture('compact-shopping-many-'+device);
+   await main.locator('[data-cs-many]').click();await main.getByText(t('3 Artikel hinzugefügt.','3 items added.')).waitFor();
+   const many=await sent();assert.equal(many.action,'shopping_add_many');assert.deepEqual(many.items.map(x=>[x.name,x.quantity,x.supermarket]),[[t('Milch','Milk'),'2 l','Lidl'],[t('Joghurt','Yogurt'),'3','Lidl'],[t('Brot','Bread'),'','Lidl']]);assert.equal(await lines.inputValue(),'');
+   await main.getByText(t('Mehrere','Multiple'),{exact:true}).click();assert.equal(await lines.isVisible(),false);
+   // The quantity stands on its own button.
+   await main.locator('.cs-amount>summary').click();await noOverflow(page,'quantity');await main.locator('.cs-amount [data-shopping-field=quantity]').fill('2 l');assert.equal((await main.locator('.cs-amount>summary').innerText()).trim(),'2 l');await main.locator('.cs-amount [data-shopping-field=quantity]').fill('');await page.keyboard.press('Escape');
+   // The numbers of the list.
+   await main.getByRole('button',{name:t('Zahlen zu dieser Liste','Numbers for This List')}).click();await page.locator('dialog.cs-numbers').waitFor();assert.ok(await page.locator('dialog.cs-numbers .kitchen-stats-row').count()>=4);await page.keyboard.press('Escape');await page.locator('dialog.cs-numbers').waitFor({state:'detached'});
+   // One window for everything about an item.
+   const row=main.locator('.shopping-row').filter({hasText:coffee});await row.locator('.focused-row-actions>summary').click();await main.locator('[data-action=shopping-edit][data-id=i2]').click();
+   const card=page.locator('dialog.cs-card');await card.waitFor();await capture('compact-shopping-edit-'+device);
+   assert.equal(await card.evaluate(d=>d.scrollWidth<=d.clientWidth+1),true);
+   await card.locator('[data-kit=amount]').fill('2');await card.getByRole('button',{name:'dm',exact:false}).first().click();await card.getByRole('button',{name:t('Immer im Haus','Staple')}).click();
+   await card.locator('input[type=file]').setInputFiles({name:'coffee.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(()=>window.photo),'base64')});await card.locator('.cs-photo img').waitFor();
+   await card.getByRole('button',{name:t('Speichern','Save')}).click();await card.waitFor({state:'detached'});
+   const edit=await sent();assert.equal(edit.action,'shopping_card');assert.deepEqual([edit.kind,edit.id,edit.name,edit.quantity,edit.supermarket,edit.repeat,edit.repeat_days],['item','i2',coffee,'2 kg','dm','staple',undefined]);assert.ok(edit.image.length>100&&/^[A-Za-z0-9+/=]+$/.test(edit.image));
+   // The small picture opens large and does not tick the item.
+   const before=await page.evaluate(()=>window.calls.length);await main.locator('.shopping-row').filter({hasText:coffee}).locator('.cs-pic').click();await page.locator('dialog.cs-picture img').waitFor();assert.equal(await page.evaluate(()=>window.calls.length),before);await page.keyboard.press('Escape');
+   // Products: look for one, put it on the list, change it, and nothing goes out before a yes.
+   await main.getByRole('button',{name:t('Produkte & Favoriten','Products & Favourites')}).click();const products=page.locator('dialog.cs-products');await products.waitFor();await capture('compact-shopping-products-'+device);
+   await products.locator('input[type=search]').fill('3017620422003');assert.equal(await products.locator('.cs-product').count(),1);await products.locator('input[type=search]').fill('');
+   await products.locator('[data-product=p2]').getByRole('button',{name:t('Bearbeiten','Edit')}).click();await card.waitFor();
+   await card.getByRole('button',{name:t('Bei Open Food Facts suchen','Look Up Open Food Facts')}).click();await card.locator('.cs-consent').waitFor();assert.equal(await page.evaluate(()=>window.asked.length),0,'nothing is asked before a yes');
+   await card.getByRole('button',{name:t('Nummer senden','Send Number')}).click();await card.getByText('Example Spread').first().waitFor();assert.deepEqual(await page.evaluate(()=>[window.asked.length,window.asked[0].payload?.barcode||window.asked[0].barcode]),[1,'3017620422003']);
+   await card.getByRole('button',{name:t('Abbrechen','Cancel')}).click();if(await page.getByRole('button',{name:t('Verwerfen','Discard')}).count())await page.getByRole('button',{name:t('Verwerfen','Discard')}).click();
+   await products.waitFor();await products.locator('.dialog-actions').getByRole('button',{name:t('Schließen','Close')}).click();await products.waitFor({state:'detached'});
+   // Later items come back at once if somebody needs them now.
+   await main.locator('.cs-later-row summary').click();await main.getByRole('button',{name:t('Jetzt auf die Liste','Put on the List Now')}).click();await main.locator('.shopping-group-stack .shopping-row').filter({hasText:t('Spülmaschinentabs','Dishwasher tabs')}).waitFor();assert.equal(await main.locator('.cs-later').count(),0);
+   // A trip shows the list only. After it everything is back in its place, even when the page was drawn again meanwhile.
+   await main.locator('[data-shopping-focus]').click();await page.locator('main.experience-shopping-focus').waitFor();
+   assert.deepEqual(await main.locator(':is(.cs-bar,.cs-top,.cs-filter,.cs-later,.cs-manage,.cs-back,.cs-favs):visible').evaluateAll(x=>x.map(n=>n.className)),[]);await capture('compact-shopping-trip-'+device);await noOverflow(page,'compact trip');assert.equal(await main.locator('.pageintro:visible').count(),0);
+   await page.evaluate(()=>window.panel.renderInPlace());await main.locator('.shopping-mode-bar [data-shopping-focus]').click();
+   await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('main.experience-shopping-focus'));assert.equal(await main.locator('.cs-top>.shopping-quick:visible').count(),1);assert.equal(await main.locator('.cs-filter:visible').count(),1);
+   // Back to the usual page, and the device remembers it.
+   await main.getByRole('button',{name:t('Klassische Ansicht','Classic View')}).last().click();await main.locator('.shopping-workspace-side').first().waitFor();assert.equal(await main.locator('.cs-filter').count(),0);assert.ok(await main.locator('.shopping-workspace-side').count());
+   assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('alltagshub:shopping-view'))),false);
+  }finally{await page.close()}
+ });
+
+ for(const [surface,scheme,width,height] of [['panels','dark',390,844],['sheet','light',390,844],['sheet','dark',1400,1000],['panels','light',820,1180]])await test('0.93 compact shopping list holds long names, '+surface+' '+scheme+' '+width,async()=>{
+  const page=await browser.newPage({viewport:{width,height},colorScheme:scheme}),t=de=>de;page.setDefaultTimeout(5000);
+  try{
+   const long='Donaudampfschifffahrtsgesellschaftskapitänsmützenreinigungsmittel ohne Duftstoffe',shop='Hofladen und Käserei am Alten Marktplatz',base=compactHousehold('de');
+   await compactPage(page,'de',{shopping:[...base.shopping,{...base.shopping[0],id:'x1',name:long,quantity:'12 Packungen à 250 ml',note:'Bitte nur die mit dem grünen Deckel, sonst lieber gar nicht',supermarket:shop},{...base.shopping[0],id:'x2',name:long,custom_category:'Allergiefreundliche Haushaltsreiniger',supermarket:shop,done:true}],shopping_lists:[{...base.shopping_lists[0],name:'Geburtstagsfeier von Oma Hildegard im Gemeindehaus'}]});
+   await page.evaluate(([s,dark])=>{window.host.hass={...window.host.hass,themes:{darkMode:dark}};window.panel.setAttribute('data-surface',s)},[surface,scheme==='dark']);
+   await compactOn(page,t);await page.waitForTimeout(150);await noOverflow(page,'long names');
+   for(const name of ['.cs-amount>summary','.cs-rest>summary']){await page.locator('main '+name).click();await noOverflow(page,name);await page.keyboard.press('Escape')}
+   const text=page.locator('main .shopping-group-stack .shopping-row:not(.done)').filter({hasText:long}).locator('.shopping-item-text');
+   assert.equal(await text.evaluate(n=>{const a=n.querySelector('strong').getBoundingClientRect(),b=n.querySelector('.shopping-item-quantity').getBoundingClientRect();return a.right<=b.left+1||a.bottom<=b.top+1}),true,'name and quantity do not overlap');
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/cs-long-'+surface+'-'+scheme+'-'+width+'.png',fullPage:true});
+   await page.locator('main .shopping-row').filter({hasText:long}).first().locator('.focused-row-actions>summary').click();await page.locator('main [data-action=shopping-edit][data-id=x1]').click();await page.locator('dialog.cs-card').waitFor();
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/cs-longcard-'+surface+'-'+scheme+'-'+width+'.png'});
+   assert.equal(await page.locator('dialog.cs-card').evaluate(d=>{const w=d.getBoundingClientRect().right;return [...d.querySelectorAll('*')].filter(n=>n.getBoundingClientRect().right>w+1&&n.getBoundingClientRect().width>0).map(n=>n.className||n.localName).join()}),'');
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.93 compact shopping list for a list of Home Assistant and in the settings',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:900}}),t=(de,en)=>lang==='de'?de:en;page.setDefaultTimeout(5000);
+  try{
+   await compactPage(page,lang);await compactOn(page,t);
+   await page.evaluate(()=>{const p=window.panel;p.shoppingEntities=()=>[{entity_id:'todo.market',state:'2',attributes:{friendly_name:'Market',supported_features:15}}];p.shoppingSource='todo.market';p.shoppingNativeLoaded=true;p.shoppingNative=[{id:'a',name:'Apples',quantity:'',done:false},{id:'b',name:'Pears',quantity:'',done:false}];p.render()});
+   await page.locator('main.cs').waitFor();assert.equal(await page.locator('main .cs-top').count(),0);assert.equal(await page.locator('main .cs-field').count()>=1,true);
+   await page.getByPlaceholder(t('Tippen zum Filtern …','Type to filter …')).fill('pea');assert.deepEqual((await page.locator('main .shopping-row:visible').allInnerTexts()).map(x=>/Pears/.test(x)),[true]);
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/cs-'+lang+'-ha.png',fullPage:true});
+   await page.evaluate(()=>{window.panel.shoppingSource='local'});await page.evaluate(()=>window.panel.openSettings('edit-general'));
+   const box=page.locator('[data-shopping-view-switch]');await box.waitFor({state:'attached'});assert.equal(await box.isChecked(),true);await openAreas(page);const area=page.locator('details').filter({has:box}).last();if(await area.count())await area.evaluate(n=>{for(let x=n;x;x=x.parentElement)if(x.localName==='details')x.open=true});await box.scrollIntoViewIfNeeded().catch(()=>{});if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/cs-'+lang+'-settings.png'});
+   await page.locator('.shopping-view-choice label').click();assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('alltagshub:shopping-view'))),false);
+   // The search in the settings knows the switch and opens the place where it stands.
+   await page.evaluate(async()=>{const p=window.panel;p.shadowRoot.querySelectorAll('main details[open]').forEach(d=>d.open=false);(await import('/settings-guide.js')).openSetting(p,'general','shopping','.shopping-view-choice')});await page.locator('.shopping-view-choice label').waitFor();
+  }finally{await page.close()}
+ });
+
  for(const lang of ['de','en'])for(const [device,width,height] of [['mobile',390,844],['desktop',1280,900]])await test(lang+' '+device+' 0.92 a household gives its supermarkets their own pictures',async()=>{
   const page=await browser.newPage({viewport:{width,height}}),t=(de,en)=>lang==='de'?de:en;page.setDefaultTimeout(5000);
   const capture=async(page,name,lang)=>{if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:fileURLToPath(new URL(lang+'-'+name+'.png',folder)),animations:'disabled'})}};
@@ -4160,7 +4285,9 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   try{
    await openHost077(page,lang,{finance:{rows:[{id:'e1',amount:1234,direction:'expense',status:'booked',date:'2026-11-10',category:'Food',note:''}],total:1,categories:[{name:'Food',amount:1234}],history:[{month:'2026-11',income:0,expense:1234}],contracts:[{id:'c1',title:'Internet',amount:2999,interval:'monthly',next_date:'2026-12-01',cancellation_date:'2027-03-31',provider:'Net',reference:'',note:''}]}});
    await finance077(page);
-   assert.match(await page.locator('.private-row').filter({hasText:'Internet'}).textContent(),lang==='de'?/Spätestens kündigen am 31\. ?(März|Mär)/:/Cancel by 31 Mar/);
+   await page.locator('[data-action="private-fin-contracts"]').first().click();
+   assert.match(await page.locator('[data-contract-row]').filter({hasText:'Internet'}).textContent(),lang==='de'?/Spätestens kündigen am 31\. ?(März|Mär)/:/Cancel by 31 Mar/);
+   await page.locator('[data-action="private-fin-overview"]').first().click();
    const filters=page.locator('.finance-filter-disclosure');assert.equal(await filters.count(),1);assert.equal(await filters.getAttribute('open'),null);await filters.locator('summary').click();assert.ok(await filters.locator('[data-private-filter="query"]').isVisible());await filters.locator('summary').click();assert.equal(await page.locator('.finance-booked-balance').count(),1);assert.equal(await page.locator('.look-sum').count(),1);await noOverflow(page);
    for(const [kind,title] of [['budgets',lang==='de'?'Budget hinzufügen':'Add Budget'],['contracts',lang==='de'?'Vertrag hinzufügen':'Add Contract']]){
     await reveal(page.locator('[data-action="private-new-'+kind+'"]'));await page.locator('[data-action="private-new-'+kind+'"]').click();
@@ -4169,6 +4296,8 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
     if(kind==='contracts')assert.match(await page.locator('.private-form').textContent(),lang==='de'?/Spätestens kündigen am/:/Cancel by/);
     await page.locator('[data-action="private-cancel"]').click();
    }
+   // A contract is entered in the view of the contracts, and that is where the page stays afterwards.
+   assert.equal(await page.locator('[data-contract-row]').count(),1);await page.locator('[data-action="private-fin-overview"]').first().click();
    assert.ok(await page.locator('.private-chart').count()>0,'charts return once there is data');
    assert.deepEqual(page.pageErrors077||[],[]);
   }finally{await page.close()}
@@ -6306,7 +6435,7 @@ for(const lang of ['de','en'])await test(lang+' 0.91 finances and family show th
  try{
   await openHost077(page,lang,{data:lookData,finance:lookFinance});await page.evaluate(()=>localStorage.setItem('alltagshub:look:v1','new'));
   await page.evaluate(()=>window.panel.render());await page.evaluate(de=>{const p=window.panel,today=p.data.today,row=(id,name,done)=>({id,task_id:id,name,date:today,done,minutes:10,person:'p',person_name:'Alex',checklist:[],checklist_done:[]});p.data.rows=[row('a',de?'Frühstück wegräumen':'Clear breakfast',true),row('b',de?'Wäsche aufhängen':'Hang up laundry',true),row('c',de?'Müll rausbringen':'Take out the rubbish',false),row('d',de?'Hausaufgaben ansehen':'Look at homework',false)];p.render()},de);await page.locator('.look-home').waitFor();await page.waitForTimeout(200);await shoot(page,lang+'-look-today');
-  await route(page,'finance');const band=page.locator('.look-band');await band.waitFor();assert.match(await band.innerText(),de?/bleiben bis Monatsende/:/left until the end of the month/);assert.match(await band.innerText(),/1[.,]350/);
+  await route(page,'finance');const band=page.locator('.look-band');await band.waitFor();assert.match(await band.innerText(),de?/Monatssaldo inkl\. Planung/:/Monthly balance incl\. planned entries/);assert.match(await band.innerText(),/1[.,]350/);
   const fold=page.locator('.look-fold').first();assert.equal(await fold.evaluate(n=>n.open),false);await fold.locator(':scope>summary').click();assert.equal(await fold.evaluate(n=>n.open),true);
   await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('.look-fold').first().evaluate(n=>n.open),true,'an opened row stays open');
   await page.locator('.look-fold').first().locator(':scope>summary').click();await page.evaluate(()=>window.scrollTo(0,0));await shoot(page,lang+'-look-finance');
@@ -9217,7 +9346,7 @@ await test('0.93 long languages: keys keep their letter, the save button keeps i
   try{
    const {sam,pot}=await accountBook(api,t);await openAccount(page,lang,api);const view=page.locator('.account-view');
    const evenButtons=async()=>assert.deepEqual(await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.account-view .care-footer')].flatMap(f=>{const all=[...f.children].map(b=>b.getBoundingClientRect()).filter(r=>r.width);return all.flatMap((r,i)=>{const n=all[i+1];return r.height<44||n&&(Math.abs(n.top-r.top)<4?n.left-r.right<7.5||Math.abs(n.height-r.height)>.5:n.top-r.bottom<7.5)?[f.textContent]:[]})})),[],'buttons keep a gap and one height');
-   const keep=async name=>{if(device!=='desktop'||process.env.ALLTAGSHUB_CAPTURE!=='1')return;await page.setViewportSize({width,height:name==='pot'?1180:900});await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(300);await shoot(page,lang+'-account-'+name);await page.setViewportSize({width,height})};await view.locator('[data-acc-people]').waitFor();await noOverflow(page);if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+lang+'-'+device+'-plan.png',fullPage:true});await evenButtons();await keep('plan');
+   const keep=async name=>{if(device!=='desktop'||process.env.ALLTAGSHUB_CAPTURE!=='1')return;await page.setViewportSize({width,height:name==='pot'?1180:900});await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(300);await shoot(page,lang+'-account-'+name);await page.setViewportSize({width,height})};await view.locator('[data-acc-reserve-groups]').waitFor();assert.match(await view.innerText(),/1[.,]110[.,]50/,'the month and the balance come first');await noOverflow(page);await evenButtons();assert.ok(await page.evaluate(()=>{const h=[...window.panel.shadowRoot.querySelectorAll('.pageintro h2')].find(n=>n.offsetParent),r=document.createRange();r.selectNodeContents(h);return r.getClientRects().length===1}),'the title is not broken inside a word');await view.locator('[data-flat-part=plan]').click();await view.locator('[data-acc-people]').waitFor();await noOverflow(page);if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+lang+'-'+device+'-plan.png',fullPage:true});await evenButtons();await keep('plan');
    assert.equal(await view.locator('[data-acc-pay]').count(),1);assert.equal(await view.locator('[data-acc-cost-row]').count(),5);
    await view.locator('[data-flat-part=pots]').click();await view.locator('[data-acc-pots]').waitFor();await noOverflow(page);if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+lang+'-'+device+'-pots.png',fullPage:true});await evenButtons();await keep('pots');
    await view.locator('[data-acc-open="'+pot.car+'"]').click();await view.locator('[data-acc-month="2026-07"]').waitFor();const july=view.locator('[data-acc-month="2026-07"]');await july.locator('summary').click();assert.match(await july.innerText(),/240[.,]00/);await noOverflow(page);if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+lang+'-'+device+'-pot.png',fullPage:true});await evenButtons();await keep('pot');
@@ -9239,7 +9368,7 @@ await test('0.93 long languages: keys keep their letter, the save button keeps i
    await next();await view.locator('.error').waitFor();await field('opening-p0').fill('200');await field('opening-p1').fill('-50,25');await shot(4);await noOverflow(page);await next();
    // 1234.50 on the account, 149.75 in the pots: a difference has to be accepted knowingly.
    assert.match(await view.innerText(),/1[.,]084[.,]75/);await shot(5);await next();await view.locator('.error').waitFor();assert.equal((await api.detail()).account.ready,false);
-   await field('difference').click();await next();await view.locator('[data-acc-people]').waitFor();const got=(await api.detail()).account;assert.equal(got.ready,true);assert.equal(got.pots.length,2);assert.equal(got.check.unclear,108475);assert.equal(got.me,got.people.find(x=>x.name==='Alex').id);assert.equal(got.plan.costs.length,2);
+   await field('difference').click();await next();await view.locator('[data-acc-reserve-groups]').waitFor();const got=(await api.detail()).account;assert.equal(got.ready,true);assert.equal(got.pots.length,2);assert.equal(got.check.unclear,108475);assert.equal(got.me,got.people.find(x=>x.name==='Alex').id);assert.equal(got.plan.costs.length,2);
    assert.deepEqual(page.pageErrors077,[]);
   }finally{api.stop();await page.close()}
  });
@@ -9277,7 +9406,7 @@ await test('0.93 long languages: keys keep their letter, the save button keeps i
    await accountBook(api,t);await openAccount(page,lang,api,{enter:false});await noOverflow(page);
    // Deleting an assigned booking in the normal ledger says why it is not possible.
    const linked=(await api.detail()).account.linked[0].entry.id,answer=await page.evaluate(async id=>{const h=window.panel;await h.privateWrite({area:'entry',action:'delete',book_id:h.privateRecord.id,id,revision:h.privateRecord.revision,confirmation:'DELETE'},false);return h.privateError},linked);assert.match(answer,/Haushaltskonto|Household Account/);
-   await page.locator('[data-action="finance-account"]').click();await page.locator('[data-acc-people]').waitFor();
+   await page.locator('[data-action="finance-account"]').click();await page.locator('[data-acc-reserve-groups]').waitFor();
    // Losing the book closes the page at once.
    await page.evaluate(()=>{const h=window.panel;h.privateItems=[];h.privateRecord=null;h.render()});assert.equal(await page.locator('.account-view').count(),0);assert.equal(await page.evaluate(()=>window.panel.accountBook),'');
    // Neither the household data nor the wall knows a single amount of it.

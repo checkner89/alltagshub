@@ -1,9 +1,9 @@
 // Shared pieces of the household account: reading and saving, amounts with a sign, months, and lines of text that the
 // translator can follow. All sums come from the server. Nothing of it leaves the finance page.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {displayDate,displayDay,displayMonth,monthName} from './design-system.js?v=0.93.0-beta.2';
-import {label,money,own} from './flat-cards.js?v=0.93.0-beta.2';
-import {readMoney} from './flat-parts.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {displayDate,displayDay,displayMonth,monthName} from './design-system.js?v=0.93.0-beta.7';
+import {label,money,own} from './flat-cards.js?v=0.93.0-beta.7';
+import {readMoney} from './flat-parts.js?v=0.93.0-beta.7';
 
 export const BUFFER='buffer';
 export const uid=()=>Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -32,6 +32,7 @@ export const costName=(c,id)=>c.r.data.plan.costs.find(x=>x.id===id)?.name||'';
 export const potOptions=(c,buffer=true)=>[...c.r.data.pots.filter(x=>!x.archived).map(x=>[x.id,x.name]),...(buffer?[[BUFFER,c.t('Puffer','Buffer')]]:[])];
 
 const SAY={
+ match_exists:['Eine passende Einzahlung ist bereits im Finanzbuch. Wähle die vorhandene Buchung oder prüfe sie im Abgleich.','A matching contribution is already in the finance book. Select the existing booking or check it in Bank Check.'],
  reload:['Inzwischen hat jemand etwas geändert. Der neue Stand ist geladen. Bitte prüfe deine Eingabe und speichere noch einmal.','Somebody changed something in the meantime. The new state is loaded. Please check your entry and save again.'],
  amount:['Bitte einen Betrag eintragen, zum Beispiel 24,50.','Please enter an amount, for example 24.50.'],
  opening:['Bitte einen Anfangsbestand eintragen, auch wenn er 0 ist.','Please enter an opening balance, even if it is 0.'],
@@ -80,9 +81,9 @@ export function sayProblem(t,e){
 export async function load(c,more={}){
  const {p,r,t}=c,seq=r.seq=(r.seq||0)+1;r.loading=true;
  try{
-  const got=await p.request('private',{module:'finance',action:'detail',id:r.book,account:{...(r.year?{year:r.year}:{}),...(r.pot?{pot:r.pot,span:r.last?'last':'year'}:{}),...more}});
+  const got=await p.request('private',{module:'finance',action:'detail',id:r.book,account:{...(r.period?{month:r.period}:{}),...(r.year?{year:r.year}:{}),...(r.pot?{pot:r.pot,span:r.last?'last':'year'}:{}),...more}});
   if(seq!==r.seq)return null;r.loading=false;r.failed='';if(more.preview||more.day||more.open)return got.account;
-  r.data=got.account;r.revision=got.revision;r.owner=got.can_manage===true;r.name=got.name;r.contracts=got.contracts||[];r.templates=(got.templates||[]).filter(x=>x.direction==='expense'&&x.frequency!=='once');if(got.account.plan)r.year=got.account.plan.year;p.render();return got.account;
+  r.data=got.account;r.revision=got.revision;r.owner=got.can_manage===true;r.name=got.name;r.contracts=(got.contracts||[]).filter(x=>x.contract_status!=='ended'&&!(x.contract_status==='confirmed'&&x.end_date&&x.end_date<=got.account.today));r.templates=(got.templates||[]).filter(x=>x.direction==='expense'&&x.frequency!=='once');if(got.account.plan)r.year=got.account.plan.year;p.render();return got.account;
  }catch(e){if(seq!==r.seq)return null;r.loading=false;if(more.preview||more.day||more.open)throw e;r.failed=sayProblem(t,e);p.render();return null}
 }
 /** One change. The form stays open with its problem, everything else is read again. */

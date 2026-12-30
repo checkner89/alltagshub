@@ -1,6 +1,6 @@
 // Private finance enhancements; all writes use the existing scoped finance API.
-import {priced} from './money.js?v=0.93.0-beta.2';
-import {displayMonth,displayDate} from './design-system.js?v=0.93.0-beta.2';
+import {priced} from './money.js?v=0.93.0-beta.7';
+import {displayMonth,displayDate} from './design-system.js?v=0.93.0-beta.7';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function installFinanceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,originalView=Panel.prototype.privateFinanceView,form=Panel.prototype.privateForm,act=Panel.prototype.privateAct,save=Panel.prototype.privateSave,rows=Panel.prototype.privateRows,render=Panel.prototype.render;
@@ -9,14 +9,25 @@ export function installFinanceUI(Panel,locale){
   if(this.privateFocusFirst&&this.privateDraft){const field=root.querySelector('.private-form [data-private-field]');if(field){this.privateFocusFirst=false;root.querySelector('.private-form')?.scrollIntoView?.({block:'start'});field.focus({preventScroll:true})}}
   else if(this.privateFocusReturn&&!this.privateDraft){const [a,k]=this.privateFocusReturn;const target=[...root.querySelectorAll('[data-action]')].find(x=>x.dataset.action===a&&(x.dataset.id||'')===(k||''))||[...root.querySelectorAll('[data-action]')].find(x=>x.dataset.action===a);if(target){this.privateFocusReturn=null;target.focus({preventScroll:true});target.scrollIntoView?.({block:'center'})}}
  };
- const freq=[['once',t('Einmalig','Once')],['monthly',t('Monatlich','Monthly')],['quarterly',t('Vierteljährlich','Quarterly')],['yearly',t('Jährlich','Yearly')]];
+ const freq=[['once',t('Einmalig','Once')],['monthly',t('Monatlich','Monthly')],['quarterly',t('Vierteljährlich','Quarterly')],['halfyearly',t('Halbjährlich','Every six months')],['yearly',t('Jährlich','Yearly')]];
  const freqName=v=>freq.find(x=>x[0]===v)?.[1]||v;
  const originalLoad=Panel.prototype.load;if(typeof originalLoad==='function')Panel.prototype.load=async function(...args){const win=this.ownerDocument?.defaultView,result=new URLSearchParams(win?.location?.search||'').get('bank');if(result&&!this.bankReturnHandled){this.bankReturnHandled=true;try{const url=new URL(win.location.href);url.searchParams.delete('bank');win.history.replaceState(win.history.state,'',url.pathname+url.search+url.hash)}catch{}this.tab='finance';this.notice=result==='linked'?t('Bankkonto verbunden. Mit „Jetzt abrufen“ holst du die Buchungen.','Bank account linked. Use “Fetch Now” to get the bookings.'):result==='cancelled'?t('Bankverbindung abgebrochen.','Bank link cancelled.'):t('Bankverbindung nicht möglich. Bitte erneut versuchen.','Bank link failed. Please try again.')}return originalLoad.apply(this,args)};
  // 0.62.0: bank statements (CSV, CAMT) and the optional Enable Banking link.
- const bankState=p=>p.bankUi||(p.bankUi={book:'',status:null,loading:false,preview:null,doc:'',name:'',banks:null,error:''});
- const loadBank=async(p,book)=>{const s=bankState(p);if(s.loading)return;s.loading=true;s.book=book;try{s.status=await p.request('bank',{action:'status',book_id:book});s.error=''}catch(e){s.status={configured:false,admin:false,links:[],unavailable:true}}finally{s.loading=false;if(p.tab==='finance'&&p.privateRecord?.id===book)p.render()}};
+ const bankState=(p,book=p.privateRecord?.id||'')=>{
+  const scope=String(p.hass?.user?.id||'')+'|'+book;
+  if(!p.bankUi||p.bankUi.scope!==scope)p.bankUi={scope,book,status:null,loading:false,preview:null,doc:'',name:'',banks:null,error:''};
+  return p.bankUi;
+ };
+ // Bank data and uploaded statements must not survive a profile or book switch.
+ const clearPrivate=Panel.prototype.privateClear;
+ if(typeof clearPrivate==='function')Panel.prototype.privateClear=function(...args){this.bankUi=null;this.financeContractBook='';return clearPrivate.apply(this,args)};
+ const loadBank=async(p,book)=>{
+  if(p.privateRecord?.id!==book||p.tab!=='finance')return;const s=bankState(p,book);if(s.loading)return;s.loading=true;
+  try{s.status=await p.request('bank',{action:'status',book_id:book});s.error=''}catch(e){s.status={configured:false,admin:false,links:[],unavailable:true}}
+  finally{s.loading=false;if(p.bankUi===s&&p.tab==='finance'&&p.privateRecord?.id===book&&s.scope===String(p.hass?.user?.id||'')+'|'+book)p.render()}
+ };
  function bankSection(p,r){
-  if(!r?.id)return '';const s=bankState(p);if(s.book!==r.id){Object.assign(s,{book:r.id,status:null,preview:null,doc:'',name:'',banks:null,error:''})}
+  if(!r?.id)return '';const s=bankState(p,r.id);
   if(!s.status&&!s.loading)queueMicrotask(()=>loadBank(p,r.id));
   const st=s.status||{},money=n=>esc(p.privateMoney(n||0)),button=(a,l,id='',cls='')=>p.privateButton(a,l,id,cls);
   let html='<section class="bank-import" data-page-section="finance-bank"><div class="head"><h2>'+t('Kontoauszug & Bank','Statements & Bank')+'</h2>'+(r.can_manage?button('private-bank-file',t('Kontoauszug importieren','Import Statement')):'')+'</div>';
@@ -50,7 +61,7 @@ export function installFinanceUI(Panel,locale){
  async function bankAct(p,a,k,r){
   const s=bankState(p);if(!r||p.busy)return;s.error='';
   const fail=e=>{s.error=String(e?.message||e||'').includes('not reachable')?t('Bankdienst nicht erreichbar. Später erneut versuchen.','Bank service not reachable. Try again later.'):String(e?.message||'').startsWith('No transaction')||String(e?.message||'').startsWith('No transactions')?t('In der Datei wurden keine Buchungen erkannt. Unterstützt: CSV-Export und CAMT (XML).','No bookings found in the file. Supported: CSV export and CAMT (XML).'):t('Das hat nicht geklappt. Prüfe die Eingaben.','That did not work. Check the inputs.');p.render()};
-  if(a==='private-bank-file'){const input=(p.ownerDocument||document).createElement('input');input.type='file';input.accept='.csv,.txt,.xml,.sta,text/csv,application/xml,text/xml';input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;if(file.size>2*1024*1024){s.error=t('Datei zu groß (max. 2 MB).','File too large (max. 2 MB).');p.render();return}const bytes=await file.arrayBuffer();let doc;try{doc=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{doc=new TextDecoder('windows-1252').decode(bytes)}try{p.busy=true;s.preview=await p.request('private',{module:'finance',action:'bank_preview',book_id:r.id,document:doc});s.doc=doc;s.name=file.name}catch(e){s.preview=null;fail(e)}finally{p.busy=false;p.render()}});input.click();return}
+  if(a==='private-bank-file'){const input=(p.ownerDocument||document).createElement('input');input.type='file';input.accept='.csv,.txt,.xml,.sta,text/csv,application/xml,text/xml';input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file||bankState(p)!==s)return;if(file.size>2*1024*1024){s.error=t('Datei zu groß (max. 2 MB).','File too large (max. 2 MB).');p.render();return}const bytes=await file.arrayBuffer();let doc;try{doc=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{doc=new TextDecoder('windows-1252').decode(bytes)}if(bankState(p)!==s||p.tab!=='finance')return;try{p.busy=true;s.preview=await p.request('private',{module:'finance',action:'bank_preview',book_id:r.id,document:doc});s.doc=doc;s.name=file.name}catch(e){s.preview=null;fail(e)}finally{p.busy=false;p.render()}});input.click();return}
   if(a==='private-bank-discard'){s.preview=null;s.doc='';p.render();return}
   if(a==='private-bank-import'&&s.doc){const doc=s.doc;s.preview=null;s.doc='';await p.privateWrite({area:'import',action:'commit',book_id:r.id,revision:r.revision,document:doc,confirmation:'IMPORT_BANK'});return}
   try{
@@ -62,7 +73,40 @@ export function installFinanceUI(Panel,locale){
    if(a==='private-bank-unlink'&&await p.confirmDialog(t('Bankkonto von diesem Finanzbuch trennen?','Unlink bank account from this finance book?'))){await p.request('bank',{action:'unlink',book_id:r.id,uid:k});s.status=null}
   }catch(e){fail(e)}finally{p.busy=false;p.render()}
  }
+ const contractStatus={active:t('Aktiv','Active'),notice_sent:t('Kündigung gemeldet','Notice Sent'),confirmed:t('Ende bestätigt','End Confirmed'),ended:t('Beendet','Ended')};
+ const contractActive=(x,today)=>x.contract_status!=='ended'&&!(x.contract_status==='confirmed'&&x.end_date&&x.end_date<today);
+ const financeReports=Panel.prototype.privateFinanceReports;
+ if(typeof financeReports==='function')Panel.prototype.privateFinanceReports=function(r){return this.financeContractBook===String(this.hass?.user?.id||'')+'|'+r.id?'':financeReports.call(this,r)};
+ const contractPayment=x=>x.contract_status==='ended'||x.contract_status==='confirmed'&&x.end_date&&x.next_date>x.end_date?'':x.next_date;
+ const contractCanAdvance=x=>{
+  if(x.contract_status!=='confirmed'||!x.end_date)return true;
+  if(!contractPayment(x))return false;
+  const [y,m,d]=x.next_date.split('-').map(Number),step={monthly:1,quarterly:3,halfyearly:6,yearly:12}[x.interval];
+  if(!step||!y||!m||!d)return false;
+  const last=new Date(Date.UTC(y,m-1+step+1,0)).getUTCDate();
+  const next=new Date(Date.UTC(y,m-1+step,Math.min(x.anchor_day||d,last))).toISOString().slice(0,10);
+  return next<=x.end_date;
+ };
+ function contractSection(p,r){
+  const today=p.data.today,items=r.contracts||[],active=items.filter(x=>contractActive(x,today)),ended=items.filter(x=>!contractActive(x,today));
+  const yearly=active.reduce((a,x)=>a+x.amount*({monthly:12,quarterly:4,halfyearly:2,yearly:1}[x.interval]||0),0);
+  const upcoming=active.flatMap(x=>[...((x.contract_status||'active')==='active'?[['cancel',x.cancellation_date],['trial',x.trial_until]]:[]),['payment',contractPayment(x)],...(x.contract_status==='confirmed'?[['end',x.end_date]]:[])].filter(([,d])=>d).map(([kind,date])=>({x,kind,date}))).sort((a,b)=>a.date.localeCompare(b.date));
+  const names={cancel:t('Spätestens kündigen am','Cancel by'),trial:t('Testphase endet','Trial ends'),payment:t('Nächste Zahlung','Next payment'),end:t('Vertragsende','Contract end')};
+  const btn=(a,l,id='',cls='')=>p.privateButton(a,l,id,cls),money=n=>esc(p.privateMoney(n));
+  let html='<section data-page-section="finance-contracts"><div class="head"><h2>'+t('Verträge & Abos','Contracts & Subscriptions')+'</h2>'+btn('private-new-contracts',t('Vertrag hinzufügen','Add Contract'),'','active')+'</div>';
+  if(active.length)html+='<p><strong>'+money(Math.round(yearly/12))+'</strong> '+t('pro Monat im Durchschnitt','per month on average')+' · '+money(yearly)+' '+t('pro Jahr (hochgerechnet)','per year (annualized)')+'</p>';
+  if(upcoming.length)html+='<h3>'+t('Nächste Fristen','Upcoming Dates')+'</h3>'+upcoming.slice(0,5).map(({x,kind,date})=>'<div class="private-row"><div class="private-row-main"><strong>'+esc(x.title)+'</strong><small>'+esc(names[kind])+'</small></div><span class="'+(date<today?'acc-bad':'')+'">'+esc(displayDate(date))+'</span>'+btn('private-edit-contracts',t('Bearbeiten','Edit'),x.id)+'</div>').join('');
+  if(items.length)html+='<label>'+t('Vertrag oder Anbieter suchen','Find a contract or provider')+'<input type="search" data-contract-search autocomplete="off"></label>';
+  html+='<h3>'+t('Laufende Verträge','Active Contracts')+'</h3>'+p.privateRows(active,'contracts');
+  if(ended.length)html+='<details><summary>'+t('Beendete Verträge','Ended Contracts')+' · '+ended.length+'</summary>'+p.privateRows(ended,'contracts')+'</details>';
+  return html+'</section>';
+ }
  Panel.prototype.privateFinanceView=function(r){
+  const contractBook=String(this.hass?.user?.id||'')+'|'+r.id;
+  const contracts=this.financeContractBook===contractBook;
+  const tab=(action,label,on)=>this.privateButton(action,label,'',on?'active':'').replace('<button ','<button aria-pressed="'+String(on)+'" ');
+  const contractNav='<div class="segmented" role="group" aria-label="'+esc(t('Ansicht','View'))+'">'+tab('private-fin-overview',t('Übersicht','Overview'),!contracts)+tab('private-fin-contracts',t('Verträge & Abos','Contracts & Subscriptions'),contracts)+'</div>';
+  if(contracts)return contractNav+contractSection(this,r);
   const button=(a,l,id='',cls='')=>this.privateButton(a,l,id,cls),money=n=>esc(this.privateMoney(n||0)),year=r.annual;
   let extra='<section data-page-section="finance-recurring"><div class="head"><h2>'+t('Regelmäßige Einnahmen & Ausgaben','Recurring Income & Expenses')+'</h2>'+this.privateButton('private-fin-new',t('Hinzufügen','Add'),'','',t('Regelmäßige Buchung hinzufügen','Add Recurring Booking'))+'</div>';
   for(const x of r.templates||[]){extra+='<article class="private-row"><div class="private-row-main"><strong>'+esc(x.title)+'</strong><small>'+esc(x.category+' · '+freqName(x.frequency)+' · '+x.next_date+(x.automatic?' · '+t('Automatisch','Automatic'):''))+'</small></div><div class="private-row-actions"><strong>'+money(x.amount)+'</strong>'+button('private-fin-apply',t('Für heute vormerken','Plan for Today'),x.id)+((!x.automatic||r.can_manage)?button('private-fin-edit',t('Bearbeiten','Edit'),x.id)+button('private-fin-delete',t('Löschen','Delete'),x.id,'danger-button'):'')+'</div></article>'}
@@ -112,17 +156,27 @@ export function installFinanceUI(Panel,locale){
   if(pro?.expense_analysis?.length){extra+='<section data-page-section="finance-category-trends"><h2>'+t('Ausgaben im Monatsvergleich','Monthly Expense Comparison')+'</h2><p class="muted">'+t('Gebuchte Ausgaben nach Kategorie im Vergleich zum Vormonat.','Booked expenses by category compared with the previous month.')+'</p>';
    for(const x of pro.expense_analysis)extra+='<article class="private-row"><div class="private-row-main"><strong>'+esc(x.category)+'</strong><small>'+t('Vormonat','Previous Month')+' '+money(x.previous)+' · '+t('Ausgewählter Monat','Selected month')+' '+money(x.current)+'</small></div><strong>'+money(x.change)+'</strong></article>';
    extra+='</section>'}
-  return base+bankSection(this,r)+extra;
+  // The full contract list has its own view; the overview retains a quick route and existing add action.
+  base=base.replace(/<section data-page-section="finance-contracts">[\s\S]*?<\/section>/,'<section data-page-section="finance-contracts"><div class="head"><h2>'+t('Verträge & Abos','Contracts & Subscriptions')+'</h2>'+button('private-fin-contracts',t('Öffnen','Open'))+'</div>'+button('private-new-contracts',t('Vertrag hinzufügen','Add Contract'))+'</section>');
+  return contractNav+base+bankSection(this,r)+extra;
  };
  Panel.prototype.privateRows=function(items,kind){
   if(kind!=='contracts')return rows.call(this,items,kind);
-  return items.map(x=>'<article class="private-row"><div class="private-row-main"><strong>'+esc(x.title)+'</strong><small>'+esc([x.provider,x.next_date,freqName(x.interval)].filter(Boolean).join(' · '))+'</small>'+(x.reference?'<small>'+esc(t('Vertragsreferenz: ','Contract reference: ')+x.reference)+'</small>':'')+(x.cancellation_date?'<small>'+esc(t('Spätestens kündigen am ','Cancel by ')+displayDate(x.cancellation_date))+'</small>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div><div class="private-row-actions"><strong>'+esc(this.privateMoney(x.amount))+'</strong>'+this.privateButton('private-fin-contract-next',t('Fälligkeit weitersetzen','Advance Due Date'),x.id)+this.privateButton('private-edit-contracts',t('Bearbeiten','Edit'),x.id)+this.privateButton('private-delete-contracts',t('Löschen','Delete'),x.id,'danger-button')+'</div></article>').join('')||'<p class="empty">'+t('Noch keine Verträge.','No contracts yet.')+'</p>';
+  return items.map(x=>{
+   const active=contractActive(x,this.data.today);
+   const detail=[x.reference?esc(t('Vertragsreferenz: ','Contract reference: ')+x.reference):'',x.start_date?esc(t('Beginn: ','Starts: ')+displayDate(x.start_date)):'',x.end_date?esc(t('Ende: ','Ends: ')+displayDate(x.end_date)):'',x.note?esc(x.note):''].filter(Boolean).map(z=>'<p>'+z+'</p>').join('');
+   return '<article class="private-row" data-contract-row><div class="private-row-main"><strong>'+esc(x.title)+'</strong><small>'+esc([x.provider,x.contract_category,x.contract_type==='subscription'?t('Abo','Subscription'):t('Vertrag','Contract'),freqName(x.interval),contractStatus[active?(x.contract_status||'active'):'ended']].filter(Boolean).join(' · '))+'</small>'+(active&&contractPayment(x)?'<small>'+esc(t('Nächste Zahlung','Next payment')+': '+displayDate(contractPayment(x)))+'</small>':'')+(x.cancellation_date&&active?'<small>'+esc(t('Spätestens kündigen am ','Cancel by ')+displayDate(x.cancellation_date))+'</small>':'')+(detail?'<details><summary>'+t('Details','Details')+'</summary>'+detail+'</details>':'')+'</div><div class="private-row-actions"><strong>'+esc(this.privateMoney(x.amount))+'</strong>'+this.privateButton('private-edit-contracts',t('Bearbeiten','Edit'),x.id)+'<details><summary>'+t('Weitere Aktionen','More Actions')+'</summary>'+(active&&contractCanAdvance(x)?this.privateButton('private-fin-contract-next',t('Fälligkeit weitersetzen','Advance Due Date'),x.id):'')+this.privateButton('private-delete-contracts',t('Löschen','Delete'),x.id,'danger-button')+'</details></div></article>'
+  }).join('')||'<p class="empty">'+t('Noch keine Verträge.','No contracts yet.')+'</p>';
  };
  Panel.prototype.privateForm=function(){
   const d=this.privateDraft,r=this.privateRecord;
   if(this.tab!=='finance'||!d)return form.call(this);
   const f=(k,l,type='text',extra='')=>this.privateField(k,l,type,extra),s=(k,l,o)=>this.privateSelect(k,l,o);
-  if(d.area==='plan'&&d.collection==='contracts'){const extra=f('provider',t('Anbieter','Provider'),'text','maxlength="120"')+f('reference',t('Vertragsreferenz','Contract reference'),'text','maxlength="160"')+f('cancellation_date',t('Spätestens kündigen am (optional)','Cancel by (optional)'),'date');return form.call(this).replace('<div class="private-actions">',extra+'<div class="private-actions">')}
+  if(d.area==='plan'&&d.collection==='contracts'){
+   const common='<div class="fields">'+f('provider',t('Anbieter','Provider'),'text','maxlength="120"')+s('contract_type',t('Art','Type'),[['contract',t('Vertrag','Contract')],['subscription',t('Abo','Subscription')]])+s('contract_status',t('Status','Status'),Object.entries(contractStatus))+f('cancellation_date',t('Spätestens kündigen am (optional)','Cancel by (optional)'),'date')+'</div>';
+   const extra='<details'+(d.contract_status&&d.contract_status!=='active'?' open':'')+'><summary>'+t('Vertragsdetails','Contract Details')+'</summary><div class="fields">'+f('contract_category',t('Kategorie','Category'),'text','maxlength="80"')+f('reference',t('Vertragsreferenz','Contract reference'),'text','maxlength="160"')+f('start_date',t('Vertragsbeginn','Contract start'),'date')+f('end_date',t('Vertragsende','Contract end'),'date')+f('trial_until',t('Ende der Testphase','End of trial'),'date')+f('notice_date',t('Kündigung gemeldet am','Notice sent on'),'date')+'</div></details>';
+   return form.call(this).replace('<div class="private-actions">',common+extra+'<div class="private-actions">')
+  }
   if(d.area==='split'){
    const people=Object.keys(r.finance_pro?.balances||{}),who=id=>this.data?.users?.find?.(x=>x.id===id)?.name||id;
    const opts=people.map(id=>[id,who(id)]);
@@ -136,9 +190,11 @@ export function installFinanceUI(Panel,locale){
  Panel.prototype.privateAct=async function(a,k){
   if(this.tab!=='finance'||!this.privateEnabled()||this.demoActive)return act.call(this,a,k);
   const r=this.privateRecord;if(a!=='private-cancel'&&a!=='private-save')this.privateLastAction=[a,k||''];
+  if(a==='private-fin-contracts'||a==='private-fin-overview'){if(!r||this.privateDraft||this.busy)return;this.financeContractBook=a==='private-fin-contracts'?String(this.hass?.user?.id||'')+'|'+r.id:'';this.render();return}
+  if(a==='private-new-contracts'&&!this.privateDraft&&r){this.financeContractBook=String(this.hass?.user?.id||'')+'|'+r.id;this.privateOpenDraft('plan',{heading:t('Vertrag hinzufügen','Add Contract'),collection:'contracts',title:'',amount:'',interval:'monthly',next_date:this.data.today,provider:'',reference:'',cancellation_date:'',contract_type:'contract',contract_category:'',contract_status:'active',start_date:'',end_date:'',trial_until:'',notice_date:'',note:''});return}
   if(a.startsWith('private-bank-')){await bankAct(this,a,k,r);return}
   if(a.startsWith('private-rule-')){await ruleAct(this,a,k,r);return}
-  if(a==='private-edit-contracts'&&!this.privateDraft&&r){const row=r.contracts?.find(x=>x.id===k);if(!row)return;this.privateOpenDraft('plan',{edit:true,heading:t('Vertrag bearbeiten','Edit Contract'),id:row.id,collection:'contracts',title:row.title,amount:(row.amount/100).toFixed(2),interval:row.interval,next_date:row.next_date,originalDate:row.next_date,anchor_day:row.anchor_day,provider:row.provider||'',reference:row.reference||'',cancellation_date:row.cancellation_date||'',note:row.note||''});return}
+  if(a==='private-edit-contracts'&&!this.privateDraft&&r){const row=r.contracts?.find(x=>x.id===k);if(!row)return;this.privateOpenDraft('plan',{edit:true,heading:t('Vertrag bearbeiten','Edit Contract'),id:row.id,collection:'contracts',title:row.title,amount:(row.amount/100).toFixed(2),interval:row.interval,next_date:row.next_date,originalDate:row.next_date,anchor_day:row.anchor_day,provider:row.provider||'',reference:row.reference||'',cancellation_date:row.cancellation_date||'',contract_type:row.contract_type||'contract',contract_status:row.contract_status||'active',contract_category:row.contract_category||'',start_date:row.start_date||'',end_date:row.end_date||'',notice_date:row.notice_date||'',trial_until:row.trial_until||'',note:row.note||''});return}
   if(!a.startsWith('private-fin-'))return act.call(this,a,k);
   if(!r||this.busy)return;
   if(this.privateDraft){this.privateError=t('Bitte zuerst den Entwurf speichern oder verwerfen.','Save or discard the draft first.');this.render();return}
@@ -167,8 +223,11 @@ export function installFinanceUI(Panel,locale){
   if(this.tab==='finance'&&d?.area==='split'&&r){try{const shares={};for(const el of this.shadowRoot.querySelectorAll('[data-split-person]')){const v=el.value.trim();if(v==='')continue;if(!/^\d+(?:[.,]\d{1,2})?$/.test(v))throw Error(t('Gib eine Zahl mit höchstens zwei Nachkommastellen ein.','Enter a number with up to two decimal places.'));const [whole,fraction='']=v.replace(',','.').split('.'),n=Number(whole)*100+Number(fraction.padEnd(2,'0'));if(!Number.isSafeInteger(n))throw Error(t('Betrag zu groß.','Amount too large.'));if(d.mode!=='equal'||n>0)shares[el.dataset.splitPerson]=d.mode==='equal'?1:n}await this.privateWrite({area:'split',action:'set',book_id:r.id,revision:d.revision,id:d.id,payer:d.payer,mode:d.mode,shares})}catch(e){this.privateError=e.message;this.render()}return}
   if(this.tab!=='finance'||!d||!r||!(d.area==='template'||d.area==='plan'&&d.collection==='contracts'))return save.call(this);
   if(this.privateCheckFields?.(d))return;
+  if(d.collection==='contracts'&&(['confirmed','ended'].includes(d.contract_status)&&!d.end_date||d.contract_status==='notice_sent'&&!d.notice_date)){
+   this.privateError=['confirmed','ended'].includes(d.contract_status)?t('Bitte das bestätigte Vertragsende eintragen.','Enter the confirmed contract end date.'):t('Bitte das Kündigungsdatum eintragen.','Enter the notice date.');this.render();return;
+  }
   try{const base={area:d.area,action:d.edit?'edit':'add',id:d.id,revision:d.revision,book_id:r.id,title:d.title,amount:this.privateCents(d.amount),note:d.note||''};if(d.area==='template'){const auto=d.automatic==='yes';if(auto&&d.frequency==='once')throw Error(t('Automatik erfordert eine Wiederholung.','Automatic booking requires recurrence.'));await this.privateWrite({...base,category:d.category,direction:d.direction,frequency:d.frequency,next_date:d.next_date,anchor_day:d.originalDate===d.next_date&&d.anchor_day?d.anchor_day:Number(d.next_date.slice(-2)),automatic:auto})}
-  else await this.privateWrite({...base,collection:'contracts',interval:d.interval,next_date:d.next_date,provider:d.provider||'',reference:d.reference||'',cancellation_date:d.cancellation_date||'',anchor_day:d.originalDate===d.next_date&&d.anchor_day?d.anchor_day:Number(d.next_date.slice(-2))})}
+  else await this.privateWrite({...base,collection:'contracts',interval:d.interval,next_date:d.next_date,provider:d.provider||'',reference:d.reference||'',cancellation_date:d.cancellation_date||'',contract_type:d.contract_type||'contract',contract_status:d.contract_status||'active',contract_category:d.contract_category||'',start_date:d.start_date||'',end_date:d.end_date||'',trial_until:d.trial_until||'',notice_date:d.notice_date||'',anchor_day:d.originalDate===d.next_date&&d.anchor_day?d.anchor_day:Number(d.next_date.slice(-2))})}
   catch(e){this.privateError=e.message||String(e);this.render()}
  };
 }

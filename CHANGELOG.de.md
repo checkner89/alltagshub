@@ -2,6 +2,90 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.93.0-beta.7
+
+Die Einkaufsliste bekommt eine zweite, kompakte Ansicht: viele Artikel auf einen Blick, mehrere auf einmal hinzufügen und ein Fenster, in dem du alles zu einem Artikel änderst. Die gewohnte Seite bleibt, bis du umschaltest.
+
+### Neu
+
+- **Einkaufsliste:** Die kompakte Ansicht zeigt je Artikel eine kleine Zeile, sortiert nach Supermarkt, mit Auswahlfeld für die Liste und Fenstern statt langer Abschnitte. Du schaltest sie auf der Einkaufsseite unter ⋯ oder in den Einstellungen ein, nur für dein Gerät (#241).
+- **Einkaufsliste:** Mit „Mehrere“ schreibst oder fügst du einen Artikel je Zeile ein. Alltagshub liest die Menge und übernimmt Kategorie und Supermarkt aus euren Produkten (#241).
+- **Einkaufsliste:** Filtere in der kompakten Ansicht nach Text, Kategorie und Laden (#241).
+- **Einkaufsliste:** Ein Fenster „Bearbeiten“ für Artikel und Produkte enthält Name, Bild, Notiz, Menge, Kategorie, Supermarkt, Preis, Barcode und Favorit (#241).
+- **Einkaufsliste:** Gib einem Artikel ein Bild, zum Beispiel damit der richtige im Wagen landet. Ein kleines Symbol in der Zeile öffnet es (#241).
+- **Einkaufsliste:** Wähle, wie oft ihr etwas braucht. Einmaliges verschwindet nach dem Einkauf, was immer im Haus sein soll, steht gleich wieder offen, Regelmäßiges kommt nach den eingestellten Tagen zurück (#241).
+
+### Behoben
+
+- **Haushaltskonto:** Auf dem Handy bricht die Überschrift nicht mehr mitten im Wort um, und die Beträge unter „Rücklagen nach Kategorie“ stehen rechts bündig.
+
+### Technisches
+
+- **Daten:** Bilder und die neue Einstellung zur Wiederkehr sind Teil von Sicherung und Umzug. Ältere Versionen übergehen sie, der Weg zurück bleibt möglich.
+- **Tests:** Neue Prüfungen für die kompakte Ansicht in beiden Sprachen, auf Handy und Computer, und für wiederkehrende Artikel.
+
+## 0.93.0-beta.6
+
+Am Abreisetag öffnest du die Reise mit einem Tipp auf ihren Namen. Im Finanzbuch findest du einen Vertrag jetzt auch über den Anbieter.
+
+### Neu
+
+- **Verträge:** Suche nach Name oder Anbieter und plane Zahlungen alle sechs Monate.
+
+### Verbessert
+
+- **Heute:** Eine schlichte Zeile mit Koffer zeigt Abreisen unter der Begrüßung. Deine eigenen Reisen stehen zuerst.
+- **Finanzen:** Kontostand, Stichtag und Beitragsmonat lassen sich leichter unterscheiden.
+
+### Behoben
+
+- **Reisen:** Wechselst du das Fenster, bleibt ein gerade angefragter Zugangscode verdeckt.
+- **Sprachen:** Fehlende Übersetzungen der neuen Ansichten sind ergänzt.
+
+### Technisches
+
+- **Daten:** Der Start bricht vor dem Speichern ab, wenn Haushalt, private Bücher und Profile, Bankdaten oder Kalenderregeln beschädigt sind. Lege vor dem Update eine Sicherung an.
+- **Einkaufsliste:** Die externe Produktsuche ist bei neuen Installationen zuerst ausgeschaltet. Bestehende Einstellungen bleiben.
+
+## 0.93.0-beta.4
+
+Das Haushaltskonto bekommt eine ruhigere Monatsübersicht, mehrere Einzahlungen lassen sich zusammen bestätigen und Rücklagen stehen nach Kategorie zusammen. Verträge und Abos haben im Finanzbuch eine eigene Ansicht.
+
+### Neu
+
+- **Haushaltskonto:** Sieh die echten Rücklagen je Kategorie, zum Beispiel alle Töpfe fürs Auto, und öffne die einzelnen Töpfe.
+- **Haushaltskonto:** Mit „Jetzt einzahlen“ prüfst und erfasst du mehrere Beiträge, die schon auf dem Konto sind. Es wird kein Geld überwiesen.
+- **Verträge & Abos:** Behalte Verträge in einer eigenen Ansicht im Blick, mit Ende der Testphase, Stand der Kündigung und bestätigtem Ende.
+- **Einstellungen:** Datenschutz & Sicherheit bündelt die Einstellungen zu Datenquellen und die Wege zu Zugriff, Integrationen und Sicherungen.
+
+### Verbessert
+
+- **Haushaltskonto:** Wechsle zwischen errechnetem Kontostand und gebuchter Monatsbilanz. Offene Beiträge und geplante Ausgaben stehen getrennt.
+- **Heute:** Im ruhigen Aufbau stehen Termine vor dem Essen. Überflüssige Seitenkennzeichnungen sind weg.
+
+### Behoben
+
+- **Haushaltskonto:** Künftige Eingänge lassen sich nicht gesammelt als erhalten bestätigen. Fällige Kosten zeigen nur ausdrücklich zugeordnete Beträge.
+- **Verträge & Abos:** Nach dem bestätigten Ende gibt es keine Zahlungen und Erinnerungen mehr. Die Vertragsansicht zeigt keine fremden Auswertungen.
+- **Finanzen:** Ein passender Eingang vom Konto lässt sich zuordnen, statt ihn doppelt zu buchen. Bankstatus und Vorschau eines Auszugs bleiben beim gewählten Konto.
+- **Haushaltskonto:** Vorauszahlungen zählen im gemeinten Monat, und Summen je Kategorie zählen jeden Topf nur einmal.
+
+### Technisches
+
+- **Tests:** Prüfungen für Beiträge, Rücklagen je Kategorie, den Verlauf von Verträgen und die Bankansicht ergänzt.
+
+## 0.93.0-beta.3
+
+Du siehst auf einen Blick, was auf dem Konto ist und wie der Monat gelaufen ist.
+
+### Verbessert
+
+- **Finanzen:** Wechsle zwischen Kontostand und Monatssaldo. Der Kostenplan schlägt für jede Person den offenen Beitrag vor.
+
+### Behoben
+
+- **Finanzen:** Vorauszahlungen und zugeordnete Rechnungen stehen in ihrem Zielmonat. Lange Namen von Büchern brechen auf dem Handy um.
+
 ## 0.93.0-beta.2
 
 Euer gemeinsames Konto bekommt einen eigenen Plan, der über die Jahre weiterläuft, und im Notfall findest du mit einem Tipp einen offenen Tierarzt.

@@ -1,11 +1,11 @@
 // The board of the household: house rules, Wi-Fi, contacts and whatever everybody has to look up now and then,
 // and the meters with their readings. The Wi-Fi password only comes from the server when somebody asks for it.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
-import {displayDate} from './design-system.js?v=0.93.0-beta.2';
-import {foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.2';
-import {label,own} from './flat-cards.js?v=0.93.0-beta.2';
-import {ask,copyButton,emptyBox,flatPage,link,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.2';
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.7';
+import {displayDate} from './design-system.js?v=0.93.0-beta.7';
+import {foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.7';
+import {label,own} from './flat-cards.js?v=0.93.0-beta.7';
+import {ask,copyButton,emptyBox,flatPage,link,menu,removeButton} from './flat-parts.js?v=0.93.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.7';
 
 const KINDS=[['rules','Hausregel','House rule','Zum Beispiel: Ruhe ab 22 Uhr','For example: quiet after 10 pm'],['wifi','WLAN','Wi-Fi','Zum Beispiel: Gäste-WLAN','For example: guest Wi-Fi'],['contact','Kontakt','Contact','Zum Beispiel: Hausverwaltung','For example: property management'],['info','Gut zu wissen','Good to Know','Zum Beispiel: So geht der Müllraum auf','For example: how to open the bin room']];
 const METERS=[['power','Strom','Power','kWh'],['gas','Gas','Gas','m³'],['water','Kaltwasser','Cold water','m³'],['hot_water','Warmwasser','Hot water','m³'],['heat','Heizung','Heating','kWh'],['other','Anderer Zähler','Another Meter','']];

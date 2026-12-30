@@ -572,3 +572,13 @@ The look everybody sees since 0.91.0. There is no switch in the app. The previou
 - **The order follows the content:** without tasks and appointments an open shopping list moves up. An arrangement of your own is never touched.
 - **A question instead of an empty page:** if the page cannot know whose tasks to show, it asks for the profile, and it only offers buttons the person is allowed to use.
 - **A missing entry is named at the field.** The button for the next step stays active and leads there.
+
+### Compact shopping list (from 0.93.0)
+
+`shopping-compact.js` moves what the classic page already has closer together. It is a choice of the device, the classic page stays the default, and both work on the same list with the same rules.
+
+- One row per item, one line where the name fits. Name first, then small icons for picture and return, amount on the right, actions at the end. Notes and names of the household wrap, they are never cut.
+- Details open in small menus and windows, never in place. A menu that holds a choice shows the choice in its button.
+- One window for items and products. Fields stand in quiet groups, **Cancel** and **Save** stay visible at the bottom.
+- The filter only hides rows. It says so when nothing matches and offers **Reset Filter**.
+- In shopping mode tools, filter and windows are gone, the same as on the classic page.

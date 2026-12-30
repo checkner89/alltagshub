@@ -9982,3 +9982,154 @@ How do I change an amount without touching past months?	Jak zmienić kwotę bez 
 In the cost plan tap the three dots next to a cost, then Change From a Month On. Before saving you see what changes for whom. Earlier months stay as they were.	W planie kosztów dotknij trzech kropek przy koszcie, a potem Zmień od wybranego miesiąca. Przed zapisaniem widzisz, co i dla kogo się zmieni. Wcześniejsze miesiące pozostają bez zmian.	Tryk i udgiftsplanen på de tre prikker ved en udgift og så på Ret fra en måned. Før du gemmer, ser du, hvad der ændrer sig for hvem. Tidligere måneder forbliver, som de var.	En el plan de gastos toca los tres puntos junto a un gasto y luego Cambiar desde un mes. Antes de guardar ves qué cambia y para quién. Los meses anteriores quedan como estaban.	Nel piano spese tocca i tre puntini accanto a una spesa, poi Modifica da un mese. Prima di salvare vedi cosa cambia e per chi. I mesi precedenti restano com’erano.	Tryck på de tre punkterna vid en kostnad i kostnadsplanen och sedan på Ändra från en månad. Innan du sparar ser du vad som ändras för vem. Tidigare månader förblir som de var.
 How do I find an open vet nearby?	Jak znaleźć otwartą przychodnię weterynaryjną w pobliżu?	Hvordan finder jeg en åben dyrlæge i nærheden?	¿Cómo encuentro un veterinario abierto cerca?	Come trovo un veterinario aperto nelle vicinanze?	Hur hittar jag en öppen veterinär i närheten?
 Open Pets or a trip with a pet and tap Vet Nearby. Choose where to search. Open practices come first, unknown hours are marked as such. Call first, because opening hours can be out of date. An administrator chooses the map service once in the settings under Integrations.	Otwórz Zwierzęta albo podróż ze zwierzęciem i dotknij Weterynarz w pobliżu. Wybierz miejsce wyszukiwania. Otwarte przychodnie są na górze, nieznane godziny są oznaczone. Najpierw zadzwoń, bo godziny otwarcia mogą być nieaktualne. Administrator raz wybiera usługę map w ustawieniach w sekcji Integracje.	Åbn Kæledyr eller en rejse med et kæledyr, og tryk på Dyrlæge i nærheden. Vælg, hvor der skal søges. Åbne klinikker står øverst, ukendte tider er markeret. Ring først, for åbningstider kan være forældede. En administrator vælger korttjenesten én gang i indstillingerne under Integrationer.	Abre Mascotas o un viaje con mascota y toca Veterinario cerca. Elige dónde buscar. Las clínicas abiertas aparecen primero y los horarios desconocidos se indican. Llama antes, porque los horarios pueden estar desfasados. Un administrador elige una vez el servicio de mapas en los ajustes, en Integraciones.	Apri Animali o un viaggio con un animale e tocca Veterinario vicino. Scegli dove cercare. Gli ambulatori aperti sono in alto, gli orari sconosciuti sono indicati. Chiama prima, perché gli orari possono non essere aggiornati. Un amministratore sceglie una volta il servizio di mappe nelle impostazioni, in Integrazioni.	Öppna Husdjur eller en resa med husdjur och tryck på Veterinär i närheten. Välj var sökningen ska ske. Öppna kliniker står överst och okända tider är märkta. Ring först, eftersom öppettider kan vara inaktuella. En administratör väljer karttjänsten en gång i inställningarna under Integrationer.
+Active Contracts	Aktywne umowy	Aktive kontrakter	Contratos activos	Contratti attivi	Aktiva avtal
+All planned contributions have been received.	Wszystkie planowane składki wpłynęły.	Alle planlagte bidrag er modtaget.	Se han recibido todas las aportaciones previstas.	Tutti i contributi previsti sono stati ricevuti.	Alla planerade bidrag har kommit in.
+An existing booking can only be used once.	Istniejącego zapisu można użyć tylko raz.	En eksisterende postering kan kun bruges én gang.	Un movimiento existente solo se puede usar una vez.	Una registrazione esistente può essere usata una sola volta.	En befintlig bokföringspost kan bara användas en gång.
+Backups and recovery	Kopie zapasowe i odzyskiwanie	Sikkerhedskopier og gendannelse	Copias de seguridad y recuperación	Backup e ripristino	Säkerhetskopior och återställning
+Bills Due	Rachunki do zapłaty	Forfaldne regninger	Facturas pendientes	Bollette in scadenza	Räkningar att betala
+Calculated account balance	Obliczone saldo konta	Beregnet kontosaldo	Saldo calculado de la cuenta	Saldo del conto calcolato	Beräknat kontosaldo
+Check Bookings	Sprawdź zapisy	Kontrollér posteringer	Revisar movimientos	Controlla registrazioni	Kontrollera bokföringsposter
+Check in settings	Sprawdź ustawienia	Kontrollér i indstillingerne	Revisar en ajustes	Controlla nelle impostazioni	Kontrollera i inställningarna
+Contract end	Koniec umowy	Kontraktens udløb	Fin del contrato	Fine contratto	Avtalets slut
+Contract start	Początek umowy	Kontraktens start	Inicio del contrato	Inizio contratto	Avtalets start
+Contracts & Subscriptions	Umowy i subskrypcje	Kontrakter og abonnementer	Contratos y suscripciones	Contratti e abbonamenti	Avtal och abonnemang
+Contributions	Składki	Bidrag	Aportaciones	Contributi	Bidrag
+Contributions recorded.	Składki zapisane.	Bidrag registreret.	Aportaciones registradas.	Contributi registrati.	Bidrag registrerade.
+Dates from the cost plan, regardless of booking status.	Daty z planu kosztów, niezależnie od statusu zapisów.	Datoer fra omkostningsplanen, uanset posteringernes status.	Fechas del plan de gastos, independientemente del estado de los movimientos.	Date del piano dei costi, indipendentemente dallo stato delle registrazioni.	Datum från kostnadsplanen, oavsett bokföringsstatus.
+End Confirmed	Koniec potwierdzony	Udløb bekræftet	Fin confirmado	Fine confermata	Slut bekräftat
+End of trial	Koniec okresu próbnego	Prøveperiodens slutning	Fin de la prueba	Fine del periodo di prova	Provperiodens slut
+Ended Contracts	Zakończone umowy	Afsluttede kontrakter	Contratos finalizados	Contratti terminati	Avslutade avtal
+Have these contributions actually arrived?	Czy te składki faktycznie wpłynęły?	Er disse bidrag faktisk modtaget?	¿Se han recibido realmente estas aportaciones?	Questi contributi sono stati effettivamente ricevuti?	Har dessa bidrag verkligen kommit in?
+Household data is stored in Home Assistant. Optional services can send data. This overview shows saved settings; it does not block network connections.	Dane gospodarstwa są przechowywane w Home Assistant. Opcjonalne usługi mogą przesyłać dane. Ten widok pokazuje zapisane ustawienia, nie blokuje połączeń sieciowych.	Husstandens data gemmes i Home Assistant. Valgfrie tjenester kan sende data. Oversigten viser gemte indstillinger og blokerer ikke netværksforbindelser.	Los datos del hogar se guardan en Home Assistant. Los servicios opcionales pueden enviar datos. Esta vista muestra los ajustes guardados; no bloquea conexiones de red.	I dati domestici sono salvati in Home Assistant. I servizi facoltativi possono inviare dati. Questa panoramica mostra le impostazioni salvate e non blocca le connessioni di rete.	Hushållets data lagras i Home Assistant. Valfria tjänster kan skicka data. Översikten visar sparade inställningar och blockerar inte nätverksanslutningar.
+New Booking	Nowy zapis	Ny postering	Nuevo movimiento	Nuova registrazione	Ny bokföringspost
+No bills with a fixed date this month.	Brak rachunków o ustalonej dacie w tym miesiącu.	Ingen regninger med fast dato denne måned.	No hay facturas con fecha fija este mes.	Nessuna bolletta con data fissa questo mese.	Inga räkningar med fast datum denna månad.
+No contributions have been planned for this month.	Nie zaplanowano składek na ten miesiąc.	Der er ikke planlagt bidrag denne måned.	No se han previsto aportaciones para este mes.	Non sono previsti contributi per questo mese.	Inga bidrag är planerade för denna månad.
+Notice Sent	Wypowiedzenie wysłane	Opsigelse sendt	Baja enviada	Disdetta inviata	Uppsägning skickad
+Notice sent on	Wypowiedzenie wysłano	Opsigelse sendt den	Baja enviada el	Disdetta inviata il	Uppsägning skickad den
+Open Cost Plan	Otwórz plan kosztów	Åbn omkostningsplanen	Abrir plan de gastos	Apri piano dei costi	Öppna kostnadsplan
+Other Integrations	Inne integracje	Andre integrationer	Otras integraciones	Altre integrazioni	Andra integrationer
+Outstanding	Pozostało	Udestående	Pendiente	Residuo	Utestående
+Outstanding contributions	Pozostałe składki	Udestående bidrag	Aportaciones pendientes	Contributi residui	Utestående bidrag
+Pay In Now	Wpłać teraz	Indbetal nu	Aportar ahora	Versa ora	Betala in nu
+Privacy & Security	Prywatność i bezpieczeństwo	Privatliv og sikkerhed	Privacidad y seguridad	Privacy e sicurezza	Integritet och säkerhet
+Protect settings	Chroń ustawienia	Beskyt indstillinger	Proteger ajustes	Proteggi le impostazioni	Skydda inställningar
+Record as Received	Zapisz jako otrzymane	Registrér som modtaget	Registrar como recibido	Registra come ricevuti	Bokför som mottagna
+Recorded balance from	Zapisane saldo z dnia	Registreret saldo fra	Saldo registrado del	Saldo registrato del	Registrerat saldo från
+Remaining planned expenses	Pozostałe planowane wydatki	Resterende planlagte udgifter	Gastos previstos pendientes	Spese previste residue	Återstående planerade utgifter
+Review Contributions	Sprawdź składki	Gennemgå bidrag	Revisar aportaciones	Controlla contributi	Granska bidrag
+Review connected services and data sources.	Sprawdź połączone usługi i źródła danych.	Gennemgå tilsluttede tjenester og datakilder.	Revisa los servicios conectados y las fuentes de datos.	Controlla i servizi collegati e le fonti dei dati.	Granska anslutna tjänster och datakällor.
+Review event visibility	Sprawdź widoczność wydarzeń	Gennemgå synlighed af begivenheder	Revisar visibilidad de eventos	Controlla visibilità degli eventi	Granska händelsers synlighet
+Review provider and consent	Sprawdź dostawcę i zgodę	Gennemgå udbyder og samtykke	Revisar proveedor y consentimiento	Controlla fornitore e consenso	Granska leverantör och samtycke
+Review the scope and consequences before deleting.	Sprawdź zakres i skutki przed usunięciem.	Gennemgå omfang og konsekvenser, før du sletter.	Revisa el alcance y las consecuencias antes de eliminar.	Controlla l’ambito e le conseguenze prima di eliminare.	Granska omfattning och konsekvenser före radering.
+Roles and access rights	Role i uprawnienia	Roller og adgangsrettigheder	Roles y permisos de acceso	Ruoli e diritti di accesso	Roller och åtkomsträttigheter
+Savings and pots	Oszczędności i pule	Opsparing og puljer	Ahorros y bolsas	Risparmi e fondi	Sparande och potter
+Select at least one contribution received.	Wybierz co najmniej jedną otrzymaną składkę.	Vælg mindst ét modtaget bidrag.	Selecciona al menos una aportación recibida.	Seleziona almeno un contributo ricevuto.	Välj minst ett mottaget bidrag.
+Select only contributions that have already reached the account. No money is transferred.	Wybierz tylko składki, które już wpłynęły na konto. Pieniądze nie są przelewane.	Vælg kun bidrag, der allerede er gået ind på kontoen. Der overføres ingen penge.	Selecciona solo las aportaciones que ya han llegado a la cuenta. No se transfiere dinero.	Seleziona solo i contributi già arrivati sul conto. Non viene trasferito denaro.	Välj bara bidrag som redan har kommit in på kontot. Inga pengar överförs.
+Subscription	Subskrypcja	Abonnement	Suscripción	Abbonamento	Abonnemang
+The account balance and assignments still need to be checked.	Saldo konta i przypisania wymagają sprawdzenia.	Kontosaldoen og tildelingerne skal stadig kontrolleres.	Aún hay que revisar el saldo y las asignaciones.	Il saldo del conto e le assegnazioni devono ancora essere controllati.	Kontosaldot och fördelningarna behöver fortfarande kontrolleras.
+Trial ends	Koniec próby	Prøveperioden slutter	Finaliza la prueba	Termina la prova	Provperioden slutar
+Upcoming Dates	Nadchodzące terminy	Kommende datoer	Próximas fechas	Prossime scadenze	Kommande datum
+Use an existing booking	Użyj istniejącego zapisu	Brug en eksisterende postering	Usar un movimiento existente	Usa una registrazione esistente	Använd en befintlig bokföringspost
+per month on average	średnio miesięcznie	i gennemsnit pr. måned	al mes de media	al mese in media	per månad i genomsnitt
+per year (annualized)	rocznie (w przeliczeniu)	pr. år (omregnet)	al año (anualizado)	all’anno (annualizzato)	per år (omräknat)
+A matching contribution is already in the finance book. Select the existing booking or check it in Bank Check.	Pasująca składka jest już w księdze finansowej. Wybierz istniejący zapis lub sprawdź uzgodnienie bankowe.	Et tilsvarende bidrag findes allerede i regnskabet. Vælg den eksisterende postering eller kontrollér den i bankafstemningen.	Ya existe una aportación coincidente en el libro financiero. Selecciona el movimiento existente o revísalo en la conciliación bancaria.	Un contributo corrispondente è già nel registro finanziario. Seleziona la registrazione esistente o controllala nella riconciliazione bancaria.	Ett motsvarande bidrag finns redan i ekonomiboken. Välj den befintliga posten eller kontrollera den i bankavstämningen.
+Review access, external services and backups	Sprawdź dostęp, usługi zewnętrzne i kopie zapasowe	Gennemgå adgang, eksterne tjenester og sikkerhedskopier	Revisar acceso, servicios externos y copias de seguridad	Controlla accesso, servizi esterni e backup	Granska åtkomst, externa tjänster och säkerhetskopior
+Starts:	Początek:	Starter:	Comienza:	Inizia:	Börjar:
+Ends:	Koniec:	Slutter:	Termina:	Termina:	Slutar:
++ Cost	+ Koszt	+ Omkostning	+ Gasto	+ Costo	+ Kostnad
+Monthly Balance	Bilans miesięczny	Månedsbalance	Balance mensual	Saldo mensile	Månadsbalans
+Booked monthly balance	Zaksięgowany bilans miesięczny	Bogført månedsbalance	Balance mensual contabilizado	Saldo mensile registrato	Bokförd månadsbalans
+Income minus expenses in the selected month.	Przychody minus wydatki w wybranym miesiącu.	Indtægter minus udgifter i den valgte måned.	Ingresos menos gastos del mes seleccionado.	Entrate meno uscite nel mese selezionato.	Inkomster minus utgifter under vald månad.
+Contract Details	Szczegóły umowy	Kontraktdetaljer	Detalles del contrato	Dettagli del contratto	Avtalsdetaljer
+Enter the confirmed contract end date.	Wprowadź potwierdzoną datę zakończenia umowy.	Indtast den bekræftede slutdato for kontrakten.	Introduce la fecha de fin del contrato confirmada.	Inserisci la data di fine contratto confermata.	Ange det bekräftade slutdatumet för avtalet.
+Enter the notice date.	Wprowadź datę wypowiedzenia.	Indtast opsigelsesdatoen.	Introduce la fecha de aviso de baja.	Inserisci la data della disdetta.	Ange uppsägningsdatumet.
+Edit Pot	Edytuj pulę	Redigér pulje	Editar bolsa	Modifica fondo	Redigera pott
+Pots with the same category are added together.	Pule z tej samej kategorii są sumowane.	Puljer i samme kategori lægges sammen.	Las bolsas de la misma categoría se suman.	I fondi della stessa categoria vengono sommati.	Potter i samma kategori räknas ihop.
+Savings by Category	Oszczędności według kategorii	Opsparing efter kategori	Ahorros por categoría	Risparmi per categoria	Sparande per kategori
+Pot category changed	Kategoria puli zmieniona	Puljens kategori ændret	Categoría de la bolsa modificada	Categoria del fondo modificata	Pottens kategori ändrad
+Dates from the cost plan. Only explicitly assigned bookings count here.	Terminy z planu kosztów. Uwzględniane są tylko jawnie przypisane księgowania.	Datoer fra omkostningsplanen. Kun eksplicit tildelte posteringer tæller her.	Fechas del plan de gastos. Solo cuentan los movimientos asignados expresamente.	Date del piano di spesa. Contano solo le registrazioni assegnate esplicitamente.	Datum från kostnadsplanen. Bara uttryckligen tilldelade bokföringsposter räknas här.
+Assigned	Przypisano	Tildelt	Asignado	Assegnato	Tilldelad
+Select All	Zaznacz wszystko	Vælg alle	Seleccionar todo	Seleziona tutto	Välj alla
+Account difference	Różnica salda	Saldoforskel	Diferencia de saldo	Differenza di saldo	Saldoskillnad
+Bills paid	Opłacone rachunki	Betalte regninger	Facturas pagadas	Fatture pagate	Betalda räkningar
+By period	Według okresu	Efter periode	Por período	Per periodo	Per period
+By date	Według daty	Efter dato	Por fecha	Per data	Efter datum
+Find a pot or category	Znajdź skarbonkę lub kategorię	Find pulje eller kategori	Buscar fondo o categoría	Cerca fondo o categoria	Sök pott eller kategori
+No matching pot.	Nie znaleziono skarbonki.	Ingen pulje fundet.	No se encontró ningún fondo.	Nessun fondo trovato.	Ingen pott hittades.
+Current balance	Bieżące saldo	Aktuel saldo	Saldo actual	Saldo attuale	Aktuellt saldo
+Advance payments count towards the selected month.	Przedpłaty dotyczą wybranego miesiąca.	Forudbetalinger tæller med i den valgte måned.	Los anticipos cuentan para el mes seleccionado.	Gli anticipi valgono per il mese selezionato.	Förskott räknas till vald månad.
+Find a contract or provider	Znajdź umowę lub dostawcę	Find aftale eller udbyder	Buscar contrato o proveedor	Cerca contratto o fornitore	Sök avtal eller leverantör
+Show account balance	Pokaż saldo konta	Vis kontosaldo	Mostrar saldo de la cuenta	Mostra saldo del conto	Visa kontosaldo
+Show monthly balance	Pokaż saldo miesiąca	Vis månedssaldo	Mostrar saldo mensual	Mostra saldo mensile	Visa månadssaldo
+Account balance incl. reserves	Saldo z rezerwami	Saldo inkl. reserver	Saldo con reservas	Saldo incluse riserve	Saldo inkl. reserver
+Last bank check	Ostatnie uzgodnienie	Sidste afstemning	Última conciliación	Ultima verifica	Senaste avstämning
+Monthly balance incl. planned entries	Saldo miesiąca z planem	Månedssaldo inkl. planlagte poster	Saldo mensual con previsiones	Saldo mensile con movimenti previsti	Månadssaldo inkl. planerade poster
+Contributions due	Należne wpłaty	Forfaldne bidrag	Aportaciones pendientes	Contributi dovuti	Förfallna bidrag
+Cost plan from	Plan kosztów od	Omkostningsplan fra	Plan de gastos desde	Piano spese da	Kostnadsplan från
+Contributions for	Wpłaty za	Bidrag for	Aportaciones para	Contributi per	Inbetalningar för
+Booking date	Data księgowania	Bogføringsdato	Fecha contable	Data di registrazione	Bokföringsdatum
+Departures today	Dzisiejsze wyjazdy	Afgange i dag	Salidas de hoy	Partenze di oggi	Avresor idag
+Multiple	Kilka	Flere	Varios	Più articoli	Flera
+Add Items, One per Line	Dodaj produkty, po jednym w wierszu	Tilføj varer, én pr. linje	Añadir artículos, uno por línea	Aggiungi articoli, uno per riga	Lägg till varor, en per rad
+One name is too long. 120 characters at most.	Jedna nazwa jest za długa. Najwyżej 120 znaków.	Et navn er for langt. Højst 120 tegn.	Un nombre es demasiado largo. 120 caracteres como máximo.	Un nome è troppo lungo. Al massimo 120 caratteri.	Ett namn är för långt. Högst 120 tecken.
+Please enter 1 to 100 items.	Wpisz od 1 do 100 produktów.	Skriv 1 til 100 varer.	Escribe entre 1 y 100 artículos.	Inserisci da 1 a 100 articoli.	Ange 1 till 100 varor.
+Everything is on the list already.	Wszystko jest już na liście.	Alt står allerede på listen.	Todo está ya en la lista.	È già tutto sulla lista.	Allt står redan på listan.
+1 item added.	Dodano 1 produkt.	1 vare tilføjet.	1 artículo añadido.	1 articolo aggiunto.	1 vara tillagd.
+items added.	produktów dodano.	varer tilføjet.	artículos añadidos.	articoli aggiunti.	varor tillagda.
+Comes back every day	Wraca codziennie	Kommer igen hver dag	Vuelve cada día	Torna ogni giorno	Kommer tillbaka varje dag
+Comes back every week	Wraca co tydzień	Kommer igen hver uge	Vuelve cada semana	Torna ogni settimana	Kommer tillbaka varje vecka
+Comes back every	Wraca co	Kommer igen hver	Vuelve cada	Torna ogni	Kommer tillbaka var
+Always in the house	Zawsze w domu	Altid i huset	Siempre en casa	Sempre in casa	Alltid hemma
+View Picture	Pokaż zdjęcie	Vis billede	Ver imagen	Mostra immagine	Visa bild
+Reset Filter	Wyczyść filtr	Nulstil filter	Restablecer filtro	Reimposta filtro	Återställ filter
+Type to filter …	Wpisz, aby filtrować …	Skriv for at filtrere …	Escribe para filtrar …	Scrivi per filtrare …	Skriv för att filtrera …
+Filter the list	Filtruj listę	Filtrer listen	Filtrar la lista	Filtra la lista	Filtrera listan
+No item matches this filter.	Żaden produkt nie pasuje do tego filtra.	Ingen vare passer til dette filter.	Ningún artículo coincide con este filtro.	Nessun articolo corrisponde a questo filtro.	Ingen vara matchar filtret.
+items	produktów	varer	artículos	articoli	varor
+Coming Back Later	Wróci później	Kommer igen senere	Vuelve más adelante	Torna più avanti	Kommer tillbaka senare
+Put on the List Now	Dodaj teraz do listy	Sæt på listen nu	Poner ahora en la lista	Metti subito sulla lista	Sätt på listan nu
+Classic View	Widok klasyczny	Klassisk visning	Vista clásica	Vista classica	Klassisk vy
+No products yet. Add the first one above.	Nie ma jeszcze produktów. Dodaj pierwszy powyżej.	Ingen produkter endnu. Tilføj det første ovenfor.	Todavía no hay productos. Añade el primero arriba.	Ancora nessun prodotto. Aggiungi il primo qui sopra.	Inga produkter än. Lägg till den första ovan.
+No favourites yet. Switch on Favourite in the “Edit” window.	Nie ma jeszcze ulubionych. Włącz Ulubione w oknie „Edytuj”.	Ingen favoritter endnu. Slå Favorit til i vinduet “Rediger”.	Todavía no hay favoritos. Activa Favorito en la ventana «Editar».	Ancora nessun preferito. Attiva Preferito nella finestra «Modifica».	Inga favoriter än. Slå på Favorit i fönstret ”Redigera”.
+No product found.	Nie znaleziono produktu.	Intet produkt fundet.	No se ha encontrado ningún producto.	Nessun prodotto trovato.	Ingen produkt hittades.
+★ Favourites	★ Ulubione	★ Favoritter	★ Favoritos	★ Preferiti	★ Favoriter
++ Product	+ Produkt	+ Produkt	+ Producto	+ Prodotto	+ Produkt
+Delete Product?	Usunąć produkt?	Slet produkt?	¿Eliminar el producto?	Eliminare il prodotto?	Ta bort produkten?
+Keep	Zachowaj	Behold	Conservar	Mantieni	Behåll
+Deleted:	Usunięto:	Slettet:	Eliminado:	Eliminato:	Borttaget:
++ Add to List	+ Na listę	+ På listen	+ A la lista	+ Sulla lista	+ På listan
+Already on the list:	Już na liście:	Står allerede på listen:	Ya está en la lista:	Già sulla lista:	Står redan på listan:
+The barcode has 8 to 14 digits.	Kod kreskowy ma od 8 do 14 cyfr.	Stregkoden har 8 til 14 cifre.	El código de barras tiene de 8 a 14 dígitos.	Il codice a barre ha da 8 a 14 cifre.	Streckkoden har 8 till 14 siffror.
+Please enter an interval of 1 to 365 days.	Wpisz odstęp od 1 do 365 dni.	Skriv et interval på 1 til 365 dage.	Escribe un intervalo de 1 a 365 días.	Inserisci un intervallo da 1 a 365 giorni.	Ange ett intervall på 1 till 365 dagar.
+Found:	Znaleziono:	Fundet:	Encontrado:	Trovato:	Hittad:
+Not found. Enter the name yourself.	Nie znaleziono. Wpisz nazwę samodzielnie.	Ikke fundet. Skriv selv navnet.	No se ha encontrado. Escribe el nombre tú mismo.	Non trovato. Scrivi tu il nome.	Hittades inte. Skriv namnet själv.
+This number is not among your products.	Tego numeru nie ma wśród waszych produktów.	Nummeret er ikke blandt jeres produkter.	Este número no está entre vuestros productos.	Questo numero non è tra i vostri prodotti.	Numret finns inte bland era produkter.
+Edit Product	Edytuj produkt	Rediger produkt	Editar producto	Modifica prodotto	Redigera produkt
+New Product	Nowy produkt	Nyt produkt	Nuevo producto	Nuovo prodotto	Ny produkt
+New picture	Nowe zdjęcie	Nyt billede	Nueva imagen	Nuova immagine	Ny bild
+Picture of the item	Zdjęcie produktu	Billede af varen	Imagen del artículo	Immagine dell’articolo	Bild på varan
+Item Name	Nazwa produktu	Varens navn	Nombre del artículo	Nome dell’articolo	Varans namn
+Do Not Send	Nie wysyłaj	Send ikke	No enviar	Non inviare	Skicka inte
+Send Number	Wyślij numer	Send nummer	Enviar número	Invia numero	Skicka nummer
+The number only leaves your home after you say yes. Product data from Open Food Facts (ODbL); please verify.	Numer opuszcza dom dopiero po twojej zgodzie. Dane produktu z Open Food Facts (ODbL), sprawdź je.	Nummeret forlader først hjemmet, når du siger ja. Produktdata fra Open Food Facts (ODbL), tjek dem gerne.	El número solo sale de casa cuando dices que sí. Datos de Open Food Facts (ODbL); compruébalos.	Il numero esce di casa solo dopo il tuo sì. Dati di Open Food Facts (ODbL), da verificare.	Numret lämnar hemmet först när du säger ja. Produktdata från Open Food Facts (ODbL), kontrollera dem.
+e.g. the one with the blue lid	np. ten z niebieską nakrętką	f.eks. den med det blå låg	p. ej. el de la tapa azul	p. es. quello con il tappo blu	t.ex. den med blått lock
+Free text	Dowolny tekst	Fri tekst	Texto libre	Testo libero	Fri text
+Price (optional)	Cena (opcjonalnie)	Pris (valgfrit)	Precio (opcional)	Prezzo (facoltativo)	Pris (valfritt)
+Custom Category	Własna kategoria	Egen kategori	Categoría propia	Categoria personalizzata	Egen kategori
++ Create Category …	+ Utwórz kategorię …	+ Opret kategori …	+ Crear categoría …	+ Crea categoria …	+ Skapa kategori …
+Category name	Nazwa kategorii	Kategoriens navn	Nombre de la categoría	Nome della categoria	Kategorins namn
++ Create Store …	+ Dodaj sklep …	+ Opret butik …	+ Crear tienda …	+ Crea negozio …	+ Skapa butik …
+How Often Do You Need It?	Jak często tego potrzebujecie?	Hvor tit har I brug for det?	¿Con qué frecuencia lo necesitáis?	Quanto spesso vi serve?	Hur ofta behöver ni det?
+One-time	Jednorazowo	Én gang	Una vez	Una volta	En gång
+Recurring	Regularnie	Regelmæssigt	Periódico	Periodico	Återkommande
+As soon as you remove completed items, it is open on the list again.	Gdy usuniecie kupione produkty, znów będzie na liście do kupienia.	Så snart I fjerner købte varer, står den åben på listen igen.	En cuanto quitéis lo comprado, vuelve a estar pendiente en la lista.	Appena togliete gli articoli presi, torna da comprare sulla lista.	Så snart ni tar bort köpta varor står den öppen på listan igen.
+Comes back to the list by itself after you bought it.	Po zakupie sam wraca na listę.	Kommer af sig selv tilbage på listen efter købet.	Vuelve solo a la lista después de comprarlo.	Dopo l’acquisto torna da solo sulla lista.	Kommer tillbaka på listan av sig själv efter köpet.
+After you bought it, it leaves with the completed items.	Po zakupie znika razem z kupionymi produktami.	Efter købet forsvinder den sammen med de købte varer.	Después de comprarlo desaparece con lo comprado.	Dopo l’acquisto sparisce con gli articoli presi.	Efter köpet försvinner den med de köpta varorna.
+Every Week	Co tydzień	Hver uge	Cada semana	Ogni settimana	Varje vecka
+Every 2 Weeks	Co 2 tygodnie	Hver 2. uge	Cada 2 semanas	Ogni 2 settimane	Varannan vecka
+Every Month	Co miesiąc	Hver måned	Cada mes	Ogni mese	Varje månad
+Save and Cancel return to “Products & Favourites”.	Zapisz i Anuluj prowadzą z powrotem do „Produkty i ulubione”.	Gem og Annuller fører tilbage til “Produkter og favoritter”.	Guardar y Cancelar vuelven a «Productos y favoritos».	Salva e Annulla riportano a «Prodotti e preferiti».	Spara och Avbryt leder tillbaka till ”Produkter och favoriter”.
+Save or discard your entry first.	Najpierw zapisz lub odrzuć wpis.	Gem eller kassér først din indtastning.	Guarda o descarta primero lo que has escrito.	Prima salva o scarta quello che hai inserito.	Spara eller släng det du skrivit först.
+Compact View	Widok kompaktowy	Kompakt visning	Vista compacta	Vista compatta	Kompakt vy
+Compact Shopping List	Kompaktowa lista zakupów	Kompakt indkøbsliste	Lista de la compra compacta	Lista della spesa compatta	Kompakt inköpslista
+Small rows, filters and windows instead of long sections. Applies to this device only, right away.	Małe wiersze, filtry i okna zamiast długich sekcji. Działa od razu i tylko na tym urządzeniu.	Små rækker, filtre og vinduer i stedet for lange afsnit. Gælder straks og kun på denne enhed.	Filas pequeñas, filtros y ventanas en vez de secciones largas. Vale al momento y solo en este dispositivo.	Righe piccole, filtri e finestre invece di sezioni lunghe. Vale subito e solo su questo dispositivo.	Små rader, filter och fönster i stället för långa avsnitt. Gäller direkt och bara på den här enheten.

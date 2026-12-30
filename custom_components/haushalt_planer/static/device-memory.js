@@ -1,7 +1,7 @@
 // Some browsers throw away what a page remembered, Safari after about a week without a visit. The look of this
 // device is therefore also kept in the account of the signed-in person in Home Assistant and comes back by itself.
 // Only display choices are kept: no household data, no sign-in, no key of a paired device.
-const OWN=['device','calendars','family-calendars','first-steps','insights','kids','mobile','reminder-popups','setup-later','sidebar','star','today-cards','tour','year-review'],SHARED=['alltagshub:look:v1','alltagshub:timetable-view'];
+const OWN=['device','calendars','family-calendars','first-steps','insights','kids','mobile','reminder-popups','setup-later','shopping-view','sidebar','star','today-cards','tour','year-review'],SHARED=['alltagshub:look:v1','alltagshub:timetable-view'];
 const EVERY=5000,LIMIT=20000,WAIT=1500;
 const marker=user=>'alltagshub:saved:v1:'+user;
 /** Is this one of the entries that belong to this person on this device? */

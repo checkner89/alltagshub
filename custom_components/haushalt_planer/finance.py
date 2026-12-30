@@ -119,9 +119,26 @@ def change_plan(data,payload,user):
             if any(x["id"]!=rid and x["month"]==month and x["category"].casefold()==row["category"].casefold() for x in rows.values()): raise ValueError("Duplicate budget")
         elif collection=="contracts":
             interval=payload.get("interval")
-            if interval not in ("monthly","quarterly","yearly"): raise ValueError("Invalid interval")
+            if interval not in ("monthly","quarterly","halfyearly","yearly"): raise ValueError("Invalid interval")
             next_date=day(payload.get("next_date"))
             row.update(interval=interval,next_date=next_date,note=text(payload.get("note",""),1000),provider=text(payload.get("provider",""),120),reference=text(payload.get("reference",""),160),cancellation_date=day(payload["cancellation_date"]) if payload.get("cancellation_date") else "",anchor_day=integer(payload.get("anchor_day",int(next_date[-2:])),1,31))
+            # Optional additive fields, compatible with finance books from earlier versions.
+            kind=payload.get("contract_type",(old or {}).get("contract_type","contract"))
+            status=payload.get("contract_status",(old or {}).get("contract_status","active"))
+            if kind not in ("contract","subscription") or status not in ("active","notice_sent","confirmed","ended"):
+                raise ValueError("Invalid contract type or status")
+            details={}
+            for key in ("start_date","end_date","trial_until","notice_date"):
+                value=payload.get(key,(old or {}).get(key,""))
+                details[key]=day(value) if value else ""
+            if details["start_date"] and any(details[key] and details[key]<details["start_date"] for key in ("end_date","trial_until","notice_date")):
+                raise ValueError("Invalid contract dates")
+            if status in ("confirmed","ended") and not details["end_date"]:
+                raise ValueError("Confirm the contract end date")
+            if status=="notice_sent" and not details["notice_date"]:
+                raise ValueError("Enter the notice date")
+            # Existing records remain unchanged until edited. No automatic termination or bank action.
+            row.update(contract_type=kind,contract_status=status,contract_category=text(payload.get("contract_category",(old or {}).get("contract_category","")),80),**details)
         else:
             row.update(saved=integer(payload.get("saved",0),0,10**11),target_date=day(payload["target_date"]) if payload.get("target_date") else "")
         if old==row: return False

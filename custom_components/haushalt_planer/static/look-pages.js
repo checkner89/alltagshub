@@ -1,11 +1,13 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {homeType} from './household-words.js?v=0.93.0-beta.2';
-import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.93.0-beta.2';
-import {devicePresentation} from './device-ui.js?v=0.93.0-beta.2';
-import {rowMenu} from './menu-ui.js?v=0.93.0-beta.2';
-import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.93.0-beta.2';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.93.0-beta.2';
+import {homeType} from './household-words.js?v=0.93.0-beta.7';
+import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.93.0-beta.7';
+import {devicePresentation} from './device-ui.js?v=0.93.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.7';
+import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.93.0-beta.7';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.93.0-beta.7';
+import {displayDate,displayMonth} from './design-system.js?v=0.93.0-beta.7';
+import {money} from './flat-cards.js?v=0.93.0-beta.7';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -109,16 +111,52 @@ function finance(p,t,main){
  if(!spaces||!overview||!head)return;
  p.setAttribute('data-look-page','finance');
  const band=el(p,'section','look-band'),row=el(p,'div','look-band-row'),book=spaces.querySelector('[data-private-select]')?.closest('label'),month=overview.querySelector('[data-private-filter="month"]'),add=spaces.querySelector('[data-action="private-new-entry"]');
- if(book)row.append(book);
+ if(book){
+  const select=book.querySelector('select'),caption=el(p,'span','look-book-name',select.selectedOptions[0]?.textContent||p.privateRecord?.name);
+  caption.setAttribute('aria-hidden','true');book.append(caption);row.append(book);
+ }
  if(month){
   const box=el(p,'div','look-month'),step=(by,label,sign)=>{const b=el(p,'button','look-step',sign);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',()=>{const [y,m]=(month.value||p.privateRecord?.month||'').split('-').map(Number);if(!y)return;const d=new Date(Date.UTC(y,m-1+by,1));month.value=d.toISOString().slice(0,7);month.dispatchEvent(new Event('change',{bubbles:true}))});return b};
   month.setAttribute('aria-label',t('Monat','Month'));const old=month.closest('label');box.append(step(-1,t('Voriger Monat','Previous Month'),'‹'),month,step(1,t('Nächster Monat','Next Month'),'›'));old?.remove();row.append(box);
  }
- const planned=overview.querySelector('.finance-planned-balance'),amount=planned?.querySelector('strong'),current=String(p.privateRecord?.month||'')===String(p.data?.today||'').slice(0,7);
- const main2=el(p,'div','look-band-main'),sum=el(p,'div','look-sum');
- if(amount){sum.append(amount,el(p,'span','',current?t('bleiben bis Monatsende','left until the end of the month'):t('Saldo mit Geplantem','Balance incl. planned')));planned.remove()}
- main2.append(sum);if(add)main2.append(add);band.append(row,main2);
- const numbers=overview.querySelector('.private-metrics');if(numbers)band.append(numbers);for(const small of overview.querySelectorAll(':scope>small'))if(small.textContent.trim())band.append(small);
+ const planned=overview.querySelector('.finance-planned-balance'),amount=planned?.querySelector('strong'),account=p.privateRecord?.account_summary;
+ const main2=el(p,'div','look-band-main'),sum=el(p,'div','look-sum'),numbers=overview.querySelector('.private-metrics');
+ const ledger=account&&p.ledgerBook===p.privateRecord.id;
+ band.append(row);
+ if(account){
+  const toggle=el(p,'button','look-toggle',ledger?t('Kontostand anzeigen','Show account balance'):t('Monatssaldo anzeigen','Show monthly balance'));
+  toggle.type='button';toggle.addEventListener('click',()=>{p.ledgerBook=ledger?'':p.privateRecord.id;p.render();p.shadowRoot.querySelector('.look-toggle')?.focus({preventScroll:true})});
+  if(!ledger){
+   sum.append(el(p,'span','bank-context',t('Kontostand inkl. Rücklagen','Account balance incl. reserves')),el(p,'strong','',money(p,account.bank)),el(p,'small','bank-source',t('Letzter Abgleich','Last bank check')+' · '+displayDate(account.date)));
+  }
+  sum.append(toggle);
+ }
+ if(!account||ledger){
+  if(amount){sum.prepend(amount,el(p,'span','',t('Monatssaldo inkl. Planung','Monthly balance incl. planned entries')));planned.remove()}
+ }
+ main2.append(sum);if(add)main2.append(add);band.append(main2);
+ if(account&&!ledger){
+  const metrics=el(p,'div','private-metrics');
+  for(const [name,value] of [[t('Beiträge laut Plan','Contributions due'),account.due],[t('Eingezahlt','Paid in'),account.paid],[t('Rechnungen bezahlt','Bills paid'),account.expenses]]){
+   const tile=el(p,'div','private-metric');tile.append(el(p,'small','',name),el(p,'strong','',money(p,value)));metrics.append(tile);
+  }
+  if(p.privateRecord.month<account.first)band.append(el(p,'strong','look-period',t('Kostenplan ab ','Cost plan from ')+displayMonth(account.first)));
+  else band.append(el(p,'strong','look-period',t('Für ','For ')+displayMonth(p.privateRecord.month)),metrics);
+  const links=el(p,'div','account-links');
+  for(const [part,title] of [['pots',t('Unterkonten','Savings pots')],['plan',t('Kostenplan','Cost plan')],['check',t('Abgleich','Bank check')]]){
+   const b=el(p,'button','',title);b.type='button';b.dataset.action='finance-shortcut';b.dataset.accountPart=part;links.append(b);
+  }
+  if(account.next){
+   const quick=el(p,'button','look-pay',t('Einzahlungen für ','Contributions for ')+displayMonth(account.next));
+   quick.type='button';quick.dataset.action='finance-contributions';quick.dataset.contributionMonth=account.next;band.append(quick);
+  }
+  band.append(links);
+  const title=part('finance-ledger')?.querySelector('h2');
+  if(title)title.append(el(p,'small','', ' · '+t('Buchungsdatum','Booking date')));
+ }else{
+  if(numbers)band.append(numbers);
+  for(const small of overview.querySelectorAll(':scope>small'))if(small.textContent.trim())band.append(small);
+ }
  overview.replaceChildren(band);overview.classList.add('look-overview');head.after(overview);
  // Where the money goes, then the latest bookings, then everything else as one row each.
  const charts=[...main.querySelectorAll(':scope>.private-chart')],category=charts[0],r=p.privateRecord||{},budgets=part('finance-budgets');
@@ -258,7 +296,17 @@ ${H}.look-month${W}{display:flex;align-items:center;flex:none}
 ${H}.look-month input${W}{width:132px!important;text-align:center;padding-inline:2px!important;font-size:15px!important}
 ${H}.look-month input${W}{position:relative}
 ${H}.look-month input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
-${H}.look-band-row select${W}{padding-inline-end:22px!important;background-position:right 2px center!important}
+${H}.look-band-row label${W}{position:relative;min-height:44px;overflow:hidden}
+${H}.look-band-row select${W}{position:absolute!important;inset:0;min-width:0!important;max-width:100%!important;width:100%!important;height:100%!important;opacity:0;cursor:pointer}
+${H}.look-band-row label:focus-within${W}{outline:2px solid currentColor}
+${H}.look-book-name${W}{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:16px!important;font-weight:700;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+${H}.look-book-name::after{content:'⌄';flex:none}
+${H}.look-period${W}{display:block;margin-top:16px}
+${H}.look-pay${W}{margin-top:12px}
+${H}.look-toggle${W}{justify-self:start;min-height:44px;background:transparent!important;color:var(--ink)!important;text-decoration:underline;padding-inline:0!important}
+@media(max-width:700px){${H}.look-band-row${W}{flex-direction:column;align-items:stretch;gap:0}
+${H}.look-band-row label${W}{flex:none!important}
+${H}.look-month${W}{justify-content:space-between}}
 ${H}.look-month .look-step${W}{width:36px;min-height:44px;padding:0!important;border:0!important;background:none!important;color:var(--ink)!important;font-size:24px!important;line-height:1}
 ${H}.look-band-main${W}{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 ${H}.look-sum${W}{display:grid;gap:6px;font-size:15px;color:var(--ink)}

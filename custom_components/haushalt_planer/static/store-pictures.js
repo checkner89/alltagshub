@@ -1,6 +1,6 @@
 // A household's own pictures for its supermarkets. Alltagshub brings none along and loads none from the internet.
 // The household data only says which stores have one. The pictures are read once, on their own.
-import {storeBadgeHTML,storeKey,pictureShelf} from './store-badges.js?v=0.93.0-beta.2';
+import {storeBadgeHTML,storeKey,pictureShelf} from './store-badges.js?v=0.93.0-beta.7';
 
 const PLAIN=/^[A-Za-z0-9+/=]+$/;
 export const picturesAllowed=p=>!!p.hass?.user?.is_admin&&!p.demoActive&&!p.wizard&&!p.data?.access?.restricted&&p.data?.preferences?.shopping_enabled!==false;

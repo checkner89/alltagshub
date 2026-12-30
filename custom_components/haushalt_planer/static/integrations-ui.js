@@ -1,8 +1,8 @@
-import {openSetting} from './settings-guide.js?v=0.93.0-beta.2';
-import {spritmonitorStatus} from './vehicles-ui.js?v=0.93.0-beta.2';
-import {serverStatus} from './home-server-ui.js?v=0.93.0-beta.2';
-import {aiReady} from './ai-ui.js?v=0.93.0-beta.2';
-import {chosenCalendars} from './calendar-ui.js?v=0.93.0-beta.2';
+import {openSetting} from './settings-guide.js?v=0.93.0-beta.7';
+import {spritmonitorStatus} from './vehicles-ui.js?v=0.93.0-beta.7';
+import {serverStatus} from './home-server-ui.js?v=0.93.0-beta.7';
+import {aiReady} from './ai-ui.js?v=0.93.0-beta.7';
+import {chosenCalendars} from './calendar-ui.js?v=0.93.0-beta.7';
 // The page Integrations: one row for every service, with its state at the edge. The groups themselves come from the
 // panels and keep their fields and permissions. Rows of services that are set up elsewhere lead there.
 const ICONS={
@@ -31,7 +31,7 @@ function vetSearch(p,done){
 }
 function vetForm(p,t,group){
  const host=group?.querySelector('[data-vet-search]:empty');if(!host)return;
- const open=()=>{if(host.dataset.loading||!group.open)return;host.dataset.loading='1';import('./vet-settings.js?v=0.93.0-beta.2').then(m=>m.vetSettings(p,t,host,x=>{vetSearch(p);vets.get(p).provider=x.provider;p.shadowRoot?.querySelector('[data-integration-state="vet-search"]')?.replaceWith(pill(p,t,'vet-search'))})).catch(()=>{delete host.dataset.loading;host.textContent=t('Das konnte nicht geladen werden. Bitte noch einmal öffnen.','This could not be loaded. Please open it again.')})};
+ const open=()=>{if(host.dataset.loading||!group.open)return;host.dataset.loading='1';import('./vet-settings.js?v=0.93.0-beta.7').then(m=>m.vetSettings(p,t,host,x=>{vetSearch(p);vets.get(p).provider=x.provider;p.shadowRoot?.querySelector('[data-integration-state="vet-search"]')?.replaceWith(pill(p,t,'vet-search'))})).catch(()=>{delete host.dataset.loading;host.textContent=t('Das konnte nicht geladen werden. Bitte noch einmal öffnen.','This could not be loaded. Please open it again.')})};
  group.addEventListener('toggle',open);open();
 }
 /** The state of one service: [on, German, English]. Nothing for services without a state of their own. */

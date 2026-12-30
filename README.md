@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.93.0--beta.2-115e55" alt="Version 0.93.0-beta.2">
+<img src="https://img.shields.io/badge/Version-0.93.0--beta.7-115e55" alt="Version 0.93.0-beta.7">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -76,7 +76,7 @@ Plan the week with fixed places for lunch and dinner, also with different dishes
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Hold a barcode in front of the camera and the product is on the list or in the pantry with name, amount and category. Take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
+One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. Prefer more items at a glance? Switch on the compact view with small rows, filters and several items at once. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Hold a barcode in front of the camera and the product is on the list or in the pantry with name, amount and category. Take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
 
 ### Receipts and Prices
 

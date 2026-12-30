@@ -3,9 +3,9 @@ from copy import deepcopy
 from datetime import timedelta
 from uuid import uuid4
 
-ACTIONS=frozenset(('shopping_delete','shopping_clear','shopping_edit','pantry_delete','pantry_edit','pantry_consume','pantry_discard',
+ACTIONS=frozenset(('shopping_delete','shopping_clear','shopping_edit','shopping_card','pantry_delete','pantry_edit','pantry_consume','pantry_discard',
     'meal_delete','meal_edit','reminder_delete','reminder_done','skip','move','swap','reassign'))
-LISTS=('shopping','pantry','meals','household_reminders')
+LISTS=('shopping','shopping_waiting','shopping_products','pantry','meals','household_reminders')
 LIFETIME=timedelta(minutes=10)
 LIMIT=500
 CHANGED='Inzwischen hat jemand etwas daran geändert. Rückgängig geht hier nicht mehr.'

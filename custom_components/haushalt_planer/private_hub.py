@@ -8,7 +8,7 @@ from .family import change_family
 from .baby import change_baby, TIMER_TYPES, TASK_TYPES
 from . import bank_import, finance_pots
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress, change_rule
-from .finance_templates import change_templates, annual_report, advance_contract
+from .finance_templates import change_templates, annual_report, advance_contract, contract_reminder_due
 from .finance_pro import recurring_candidates, cashflow, change_split, change_settlement, ledger_projection, change_opening_balance, clean_archive, activate_archive, expense_analysis
 
 PAGE=40
@@ -195,6 +195,7 @@ def detail(data,module,user,payload,now):
         view["has_account"]=bool(record.get("account"))
         # Only the page that shows the household account asks for it.
         if isinstance(payload.get("account"),dict): view["account"]=finance_pots.view(record,user,payload["account"],now,finance_pots.income_of(data,record["id"],user))
+        elif view["has_account"]: view["account_summary"]=finance_pots.summary(record,view["month"])
     if module=="finance" and base["can_manage"]:
         # These milestones never enter shared XP, HA events, or household records.
         reviews=record.get('budget_reviews',[])
@@ -345,6 +346,6 @@ def due_reminders(data,now,enabled_modules,breaks=()):
                 summary=family_detail(record,{},now)
                 due=any(not row.get("manually_cancelled",False) and datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() and not (row.get("kind")=="lesson" and row.get("school_break_pause") is True and in_school_break(now.date(),breaks)) for row in summary["upcoming"]) or any(datetime.fromisoformat(row["start"]).astimezone(now.tzinfo).date()<=now.date() for row in summary["organization"]["open_todos"])
             else:
-                due=any(row["next_date"]<=day_key or bool(row.get("cancellation_date") and row["cancellation_date"]<=day_key) for row in record["contracts"].values())
+                due=any(contract_reminder_due(row,day_key) for row in record["contracts"].values())
             if due: result.append((module,record["id"],record["owner"]))
     return result

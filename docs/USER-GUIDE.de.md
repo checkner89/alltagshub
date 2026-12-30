@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.93.0-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.93.0-beta.7 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -597,6 +597,31 @@ Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal e
 ![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping.png)
 
 ![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png)
+### Kompakte Einkaufsliste
+
+Viele Artikel, und du willst sie auf einen Blick sehen? Die kompakte Ansicht zeigt je Artikel eine kleine Zeile, sortiert nach Supermarkt, und öffnet Fenster statt langer Abschnitte. Du wählst sie für dein eigenes Gerät: Tippe auf der Einkaufsseite auf **⋯** und dann auf **Kompakte Ansicht**, oder schalte unter **Einstellungen → Einkauf** die **Kompakte Einkaufsliste** ein. **Klassische Ansicht** unten auf der Seite oder im selben Menü bringt dich zurück. Für die anderen im Haushalt ändert sich nichts, und beide Ansichten zeigen dieselbe Liste.
+
+- **Oben auf der Seite:** Die Liste wählst du als Auswahlfeld neben Bon, Barcode und **Preise & mehr**. Nutzt du auch Listen aus Home Assistant, steht dort ein zweites Feld für die Quelle. Diese Listen zeigen die Werkzeuge und einen Textfilter, alles andere bleibt bei Home Assistant.
+- **Artikel hinzufügen:** Beim Tippen erscheinen Vorschläge. **Menge**, **Kategorie**, **Supermarkt** und **Mehr** öffnen kleine Menüs und zeigen, was du gewählt hast.
+- **Mehrere:** Schreibe oder füge einen Artikel je Zeile ein, zum Beispiel „Milch 2 l“ oder „Eier 10“. Alltagshub liest die Menge und übernimmt Kategorie und Supermarkt aus deinen Produkten. Was schon auf der Liste steht, wird ausgelassen.
+- **Filter:** Tippe ein paar Buchstaben oder wähle Kategorien und Läden. **Filter zurücksetzen** zeigt wieder alles.
+- **Bearbeiten:** Tippe in einer Zeile auf **⋯** und dann auf **Bearbeiten**. Das öffnet ein Fenster mit Name, Bild, Notiz, Menge, Kategorie, Supermarkt, Preis, Barcode und Favorit. Für Produkte öffnet sich dasselbe Fenster.
+- **Produkte & Favoriten** und **Zahlen zu dieser Liste** öffnen sich als Fenster.
+
+![Kompakte Einkaufsliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-compact-shopping-desktop.png)
+
+![Fenster zum Bearbeiten eines Artikels](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-compact-shopping-edit-desktop.png)
+
+**Bilder:** Ein Bild fügst du im Fenster **Bearbeiten** hinzu. Ein kleines Symbol in der Zeile zeigt, dass es eins gibt, ein Tipp öffnet es. Das Bild gehört zum Produkt und ist beim nächsten Mal wieder da. Bilder werden verkleinert und bleiben in deinem Home Assistant.
+
+**Wie oft braucht ihr das?** Im Fenster **Bearbeiten** wählst du, was nach dem Einkauf passiert. Das gilt in beiden Ansichten.
+
+- **Einmalig:** Nach dem Einkauf verschwindet der Artikel mit den erledigten.
+- **Immer im Haus:** Sobald ihr Erledigte entfernt, steht der Artikel wieder offen auf der Liste.
+- **Regelmäßig:** Wähle jede Woche, alle 2 Wochen, jeden Monat oder eine eigene Zahl an Tagen. Nach dem Einkauf wartet der Artikel unter **Kommt wieder auf die Liste** und kehrt von selbst auf die Liste zurück. **Jetzt auf die Liste** holt ihn früher zurück.
+
+![Mehrere Artikel auf einmal am Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-compact-shopping-many-mobile.png)
+
 **Was der Einkauf kostet**
 
 Unter der internen Einkaufsliste steht, was die offenen Artikel ungefähr kosten, und im Einkaufsmodus, was schon im Wagen liegt. Die Preise stammen aus euren eigenen Kassenbons und aus **Produkte & Favoriten**, nicht aus dem Internet. Artikel ohne bekannten Preis werden gezählt und nicht geschätzt.
@@ -1395,7 +1420,7 @@ Jede Freigabe kannst du pausieren, ändern oder beenden. Beim Beenden wird drüb
 
 ### Finanzen
 
-Verwaltung → Finanzen. Oben stehen das gewählte Finanzbuch und **Buchung hinzufügen**. Ein weiteres Buch legst du über die Buchauswahl mit **+ Neues Finanzbuch anlegen** an. Monat wählen und Einnahmen oder Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optional **Spätestens kündigen am** erfassen. Die Fälligkeit kann ohne Buchung weitergesetzt werden.
+Verwaltung → Finanzen. Oben stehen das gewählte Finanzbuch und **Buchung hinzufügen**. Ein weiteres Buch legst du über die Buchauswahl mit **+ Neues Finanzbuch anlegen** an. Monat wählen und Einnahmen oder Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. **Verträge & Abos** ist eine eigene Ansicht: Sie zeigt, was eure Verträge im Monat und im Jahr kosten, die nächsten Kündigungsfristen, das Ende einer Testphase und die nächste Zahlung, und findet einen Vertrag nach Name oder Anbieter. Beendete Verträge bleiben dort eingeklappt. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optional **Spätestens kündigen am** erfassen. Die Fälligkeit kann ohne Buchung weitergesetzt werden.
 
 **Kostenteilung:** In einem gemeinsamen Haushaltsbuch kann der Eigentümer gebuchte Ausgaben gleichmäßig, nach festen Beträgen oder prozentual aufteilen. Wähle die zahlende Person und die Teilnehmenden. Salden und erfasste Ausgleichszahlungen sehen nur Mitglieder dieses Buchs. Erfasse Zahlungen erst, wenn sie erfolgt sind. Entferne zugehörige Aufteilungen, bevor du den Buchungsbetrag änderst oder Personen entfernst. Private JSON-Exporte enthalten ein pseudonymisiertes Archiv der Kostenteilung. Beim Wiederherstellen bleibt es inaktiv. Gib das neue Buch bewusst frei, ordne unter Kostenteilung wiederherstellen jede archivierte Person einem anderen berechtigten Mitglied zu und bestätige. Der Ausgabenvergleich zeigt gebuchte Kategorieausgaben und Änderungen zum Vormonat. Unter Finanzplanung kannst du mögliche Fixkosten prüfen und als Vorlagenentwurf übernehmen. Geplante Geldflüsse enthalten Verträge und Vorlagen erst als geplante Buchung. Sie sind kein Live-Kontostand. Gib den Anfangssaldo für den gewählten Monat ein, um die erwarteten Monatsendstände zu sehen.
 
@@ -1429,6 +1454,8 @@ Gespeichert wird erst mit **Fertig**. Brichst du vorher ab, bleibt alles, wie es
 **Kosten:** Für jeden Posten wählst du, ob der Betrag für einen Monat oder ein ganzes Jahr gilt und wann das Geld abgeht: **In festen Monaten**, **Laufend, zum Beispiel Essen** oder **Nur zurücklegen**. Dann wählst du, wer einzahlt: alle gleich, eine Person, feste Beträge oder in Prozent. Ein ungerader Cent wechselt reihum. Übers Jahr stimmt die Summe auf den Cent.
 
 ![Kosten mit Zahlungsmonaten, Anteilen und Topf](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-account-setup.png)
+
+**Übersicht:** Das Haushaltskonto öffnet sich mit einem Monat. **Kontostand** zeigt den errechneten Stand, was davon zu Rücklagen gehört, den Puffer und was noch einzuzahlen ist. **Monatsbilanz** zeigt, was hereinkam und hinausging. Darunter stehen die Einzahlungen je Person, die Rücklagen nach Kategorie und die fälligen Kosten. Sind mehrere Beiträge da, trägst du sie mit **Jetzt einzahlen** zusammen ein. Es wird kein Geld überwiesen.
 
 **Kostenplan:** Oben steht, was jede Person in diesem Monat einzahlt. Ist das Geld da, tippe auf **Eingezahlt**. Darunter stehen alle Kosten. Wird etwas teurer, tippe auf **⋯ → Ändern ab einem Monat**. Vor dem Speichern siehst du, was sich für wen ändert. Die Monate davor bleiben, wie sie waren.
 

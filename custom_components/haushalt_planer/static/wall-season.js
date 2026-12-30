@@ -1,6 +1,6 @@
 // The house on the wall display through the year: nine drawn motifs, each for day and night.
 // Everything is generated here from fixed values. Nothing is loaded and no household data is drawn.
-import {MOTIFS,motifOf} from './seasonal-greetings.js?v=0.93.0-beta.2';
+import {MOTIFS,motifOf} from './seasonal-greetings.js?v=0.93.0-beta.7';
 
 export {MOTIFS};
 /** Which motif belongs to a household day. Null means: draw nothing. */

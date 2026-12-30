@@ -10,7 +10,7 @@ from .rooms import clean_rooms, assign_rooms, task_room_fields
 from .shopping import clean_item,clean_completed_lists
 from .pantry import clean_stock, amount, UNITS
 from .household_sources import FACTS
-from . import store_pictures
+from . import store_pictures,item_pictures
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
 from .recipe_library import clean_cookbook,clean_ratings
@@ -24,7 +24,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','year_tally','year_counts','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','store_pictures','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves','trips'),'shopping':('shopping_lists','shopping_stores','store_pictures','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','year_tally','year_counts','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','store_pictures','item_pictures','shopping_waiting','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves','trips'),'shopping':('shopping_lists','shopping_stores','store_pictures','item_pictures','shopping_waiting','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -45,6 +45,7 @@ def shopping_row(rid,x):
         unit=x.get('ingredient_unit')
         check(unit in ('g','ml','piece'))
         result.update(ingredient_week=week.isoformat(),ingredient_unit=unit)
+    if result.get('repeat')=='recurring' and result['done'] and 'repeat_from' in x: result['repeat_from']=day(x['repeat_from']).isoformat()
     return result
 def rows(v,n):
     check(isinstance(v,list) and len(v)<=n and all(isinstance(x,dict) for x in v))
@@ -236,6 +237,10 @@ def validated(data,scope,current,today):
         validate_batches(out['meals'])
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
     if 'shopping_stores' in data: out['shopping_stores']=[{'id':rid,**clean_store({**x,'enabled':False})} for rid,x in identified(data['shopping_stores'],30)]
+    if 'item_pictures' in data: out['item_pictures']=item_pictures.restore(data['item_pictures'])
+    if 'shopping_waiting' in data:
+        out['shopping_waiting']=[{**shopping_row(rid,{**x,'done':False}),'due':day(x['due']).isoformat()} for rid,x in identified(data['shopping_waiting'],200)]
+        check(all(x.get('repeat')=='recurring' for x in out['shopping_waiting']))
     if 'store_pictures' in data: out['store_pictures']=store_pictures.restore(data['store_pictures'])
     if 'shopping_products' in data:
         out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':x['source'] if x.get('source') in FACTS.values() else '',**({'price_history':clean_price_history(x['price_history'])} if 'price_history' in x else {})} for rid,x in identified(data['shopping_products'],500)]
@@ -282,7 +287,7 @@ def validated(data,scope,current,today):
                 if 'batch_index' in row: entries[-1]['batch_index']=integer(row['batch_index'],0,len(entries)-2)
             check(bool(entries)); out['meal_templates'].append({'id':rid,'name':txt(x['name'],80,True),'rows':entries})
     valid_lists={x['id'] for x in out.get('shopping_lists',[])}
-    for group in ('shopping','shopping_products','pantry'):
+    for group in ('shopping','shopping_waiting','shopping_products','pantry'):
         for row in out.get(group,[]):
             if row.get('list_id') and row['list_id'] not in valid_lists: row['list_id']=''
             if group=='pantry' and 'pantry' in data and row.get('auto_restock'): row['auto_restock']=False

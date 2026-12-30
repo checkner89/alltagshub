@@ -1,26 +1,26 @@
 // Pages that the first screen does not need. Name, menu entry and switch are there from the start; the page itself
 // is fetched in a quiet moment after the start, or at once when somebody opens it. Areas nobody uses are never fetched.
-import {clearPage,installOwnPage} from './own-page.js?v=0.93.0-beta.2';
-import {timetableChild,timetableOn} from './timetable-card.js?v=0.93.0-beta.2';
-import {swapChild} from './task-swap.js?v=0.93.0-beta.2';
-import {flatChild} from './flat-cards.js?v=0.93.0-beta.2';
-import {tripChild,tripsOn} from './trips-card.js?v=0.93.0-beta.2';
-import {vitalsChild,vitalsOn} from './vitals-card.js?v=0.93.0-beta.2';
-import {leashNote,petChild,petsOn} from './pets-card.js?v=0.93.0-beta.2';
-import {loadGroceries} from './experience-ui.js?v=0.93.0-beta.2';
+import {clearPage,installOwnPage} from './own-page.js?v=0.93.0-beta.7';
+import {timetableChild,timetableOn} from './timetable-card.js?v=0.93.0-beta.7';
+import {swapChild} from './task-swap.js?v=0.93.0-beta.7';
+import {flatChild} from './flat-cards.js?v=0.93.0-beta.7';
+import {tripChild,tripsOn,tripToday} from './trips-card.js?v=0.93.0-beta.7';
+import {vitalsChild,vitalsOn} from './vitals-card.js?v=0.93.0-beta.7';
+import {leashNote,petChild,petsOn} from './pets-card.js?v=0.93.0-beta.7';
+import {loadGroceries} from './experience-ui.js?v=0.93.0-beta.7';
 // Many browsers remember that an address failed and never ask for it again, so every new try has an address of its own.
 const LOAD={
- timetable:again=>import('./timetable-ui.js?v=0.93.0-beta.2'+again),
- pets:again=>import('./pets-ui.js?v=0.93.0-beta.2'+again),
- homeoffice:again=>import('./homeoffice-ui.js?v=0.93.0-beta.2'+again),
- kitty:again=>import('./kitty-ui.js?v=0.93.0-beta.2'+again),
- booking:again=>import('./booking-ui.js?v=0.93.0-beta.2'+again),
- polls:again=>import('./polls-ui.js?v=0.93.0-beta.2'+again),
- board:again=>import('./board-ui.js?v=0.93.0-beta.2'+again),
- trips:again=>import('./trips-ui.js?v=0.93.0-beta.2'+again),
- vitals:again=>import('./vitals-ui.js?v=0.93.0-beta.2'+again),
- moves:again=>import('./moves-ui.js?v=0.93.0-beta.2'+again),
- account:again=>import('./account-ui.js?v=0.93.0-beta.2'+again)
+ timetable:again=>import('./timetable-ui.js?v=0.93.0-beta.7'+again),
+ pets:again=>import('./pets-ui.js?v=0.93.0-beta.7'+again),
+ homeoffice:again=>import('./homeoffice-ui.js?v=0.93.0-beta.7'+again),
+ kitty:again=>import('./kitty-ui.js?v=0.93.0-beta.7'+again),
+ booking:again=>import('./booking-ui.js?v=0.93.0-beta.7'+again),
+ polls:again=>import('./polls-ui.js?v=0.93.0-beta.7'+again),
+ board:again=>import('./board-ui.js?v=0.93.0-beta.7'+again),
+ trips:again=>import('./trips-ui.js?v=0.93.0-beta.7'+again),
+ vitals:again=>import('./vitals-ui.js?v=0.93.0-beta.7'+again),
+ moves:again=>import('./moves-ui.js?v=0.93.0-beta.7'+again),
+ account:again=>import('./account-ui.js?v=0.93.0-beta.7'+again)
 };
 const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={},failed={};
 export function loadPage(id){return coming[id]??=LOAD[id](failed[id]?'&again='+failed[id]:'').then(m=>ready[id]=m.page).catch(e=>{delete coming[id];failed[id]=(failed[id]||0)+1;throw e})}
@@ -39,7 +39,7 @@ function accountPage(Panel,lang){
  Panel.prototype.hasActiveEditor=function(...args){return open(this)&&!!ready.account?.editing(this)||active.apply(this,args)};
  Panel.prototype.click=async function(e){
   const hit=e.composedPath?.().find(x=>x?.matches?.('[data-action]')),a=hit?.dataset.action;
-  if(a==='finance-account'){if(!this.busy&&!this.privateDraft&&this.privateRecord){this.accountBook=this.privateRecord.id;this.notice='';this.privateError='';this.render()}return}
+  if(['finance-account','finance-shortcut','finance-contributions'].includes(a)){if(!this.busy&&!this.privateDraft&&this.privateRecord){this.accountRequest={month:hit.dataset.contributionMonth||this.privateRecord.account_summary?.target,part:hit.dataset.accountPart||'month'};this.accountBook=this.privateRecord.id;this.notice='';this.privateError='';this.render()}return}
   if(open(this)&&(a==='finance-account-back'||a==='finance')){
    if(ready.account?.editing(this)&&!await this.confirmDialog(t('Ungespeicherte Änderungen verwerfen?','Discard unsaved changes?')))return;
    ready.account?.leave(this,true);this.accountBook='';this.notice='';this.error='';this.render();await this.privateFetch?.();return;
@@ -48,7 +48,17 @@ function accountPage(Panel,lang){
  };
  Panel.prototype.render=function(...args){
   if(!open(this)){if(this.accountBook){ready.account?.leave(this,false);this.accountBook=''}if(this.pagePlace?.startsWith('account|'))this.pagePlace=''}
-  const out=render.apply(this,args);if(!open(this)||this.activeDialog||this.accessGate)return out;
+  const out=render.apply(this,args);
+  if(this.tab==='dashboard'&&!this.wallMode&&!this.activeDialog&&!this.accessGate&&!this.data?.access?.restricted&&tripsOn(this))tripToday(this,t);
+  const search=this.tab==='finance'&&this.shadowRoot?.querySelector('[data-contract-search]');
+  if(search)search.oninput=()=>{
+   const q=search.value.trim().toLocaleLowerCase(),box=search.closest('section');
+   for(const row of box.querySelectorAll('[data-contract-row]')){
+    row.hidden=!!q&&!row.querySelector('.private-row-main').textContent.toLocaleLowerCase().includes(q);
+    if(q&&!row.hidden&&row.closest('details'))row.closest('details').open=true;
+   }
+  };
+  if(!open(this)||this.activeDialog||this.accessGate)return out;
   // The book is gone or no longer shared: nothing of it may stay on the screen.
   if(!this.privatePending&&this.privateItems&&!this.privateItems.some(x=>x.id===this.accountBook)){ready.account?.leave(this,false);this.accountBook='';return render.apply(this,args)}
   const main=this.shadowRoot?.querySelector('main');if(!main)return out;

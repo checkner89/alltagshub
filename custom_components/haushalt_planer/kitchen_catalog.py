@@ -4,7 +4,7 @@ from uuid import uuid4
 from datetime import date, timedelta
 from . import store_pictures
 from .household_sources import FACTS
-from .shopping import CATEGORIES, SUPERMARKETS, clean_text, clean_item, change_shopping
+from .shopping import CATEGORIES, SUPERMARKETS, clean_text, clean_item, change_shopping, set_repeat
 from .meals import change_meals, week_start, meal_week
 
 def lookup(rows,rid):
@@ -124,7 +124,7 @@ def change_catalog(data,p,today):
             store=lookup(stores,p.get('id'))
             if store['name']!=row['name']:
                 store_pictures.renamed(data,store['name'],row['name'])
-                for item in data.get('shopping',[]):
+                for item in (*data.get('shopping',[]),*data.get('shopping_waiting',[]),*products):
                     if item.get('supermarket','').casefold()==store['name'].casefold():
                         item['supermarket']=row['name']
             store.update(row)
@@ -141,7 +141,7 @@ def change_catalog(data,p,today):
     elif action=="list_delete":
         if p.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         row=lookup(lists,p.get("id"))
-        for group in ("shopping","shopping_products","pantry"):
+        for group in ("shopping","shopping_waiting","shopping_products","pantry"):
             for item in data.get(group,[]):
                 if item.get("list_id")==row["id"]: item["list_id"]=""
         lists.remove(row)
@@ -167,7 +167,7 @@ def change_catalog(data,p,today):
         else:
             previous=lookup(products,p.get("id"))
             record_price(data,row,previous,today)
-            previous.update(row)
+            previous.update(row); set_repeat(previous,p)
     elif action=="product_delete":
         if p.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         products.remove(lookup(products,p.get("id")))
